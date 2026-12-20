@@ -1,5 +1,11 @@
 # Knightfall
 
+[![CI](https://github.com/TfxNexus/knightfall-chess/actions/workflows/ci.yml/badge.svg)](https://github.com/TfxNexus/knightfall-chess/actions/workflows/ci.yml)
+
+**[Play it live](https://knightfall-chess-eight.vercel.app)**
+
+![Knightfall screenshot](docs/screenshot.png)
+
 A chess.com style chess app that runs entirely in the browser. The rules engine, the search
 algorithm, the piece artwork and the sound effects are all written from scratch. The only runtime
 dependencies are React and React DOM.
