@@ -1,0 +1,22 @@
+const PATHS = {
+  first: <path d="M6 5v14M18 5l-9 7 9 7" />,
+  prev: <path d="M15 5l-8 7 8 7" />,
+  next: <path d="M9 5l8 7-8 7" />,
+  last: <path d="M18 5v14M6 5l9 7-9 7" />,
+  flip: <path d="M7 4v14M3.5 14.5L7 18l3.5-3.5M17 20V6M13.5 9.5L17 6l3.5 3.5" />,
+  undo: <path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" />,
+  flag: <path d="M5 21V4M5 5h12l-2.5 4L17 13H5" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 012-2h9" /></>,
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  trash: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />,
+  x: <path d="M6 6l12 12M18 6L6 18" />,
+}
+
+export function Icon({ name, size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {PATHS[name]}
+    </svg>
+  )
+}

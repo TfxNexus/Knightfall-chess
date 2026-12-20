@@ -1,0 +1,73 @@
+// Original piece artwork, drawn as inline SVG so it stays crisp at any board size.
+// Each piece is drawn once on a 45x45 grid and filled per colour.
+const SHAPES = {
+  p: (
+    <>
+      <circle cx="22.5" cy="12.5" r="5.2" />
+      <path d="M17.5 20.5h10v2.2h-10z" />
+      <path d="M18.6 22.7c0 5-3.6 7.4-4.6 13.3h17c-1-5.9-4.6-8.3-4.6-13.3z" />
+      <rect x="11.5" y="35.5" width="22" height="3.6" rx="1.4" />
+    </>
+  ),
+  r: (
+    <>
+      <path d="M12.5 10.5h4.2v3h3.3v-3h5v3h3.3v-3h4.2v7.5h-20z" />
+      <path d="M15 18h15l-1.3 17.5h-12.4z" />
+      <rect x="11.5" y="35.5" width="22" height="3.6" rx="1.4" />
+    </>
+  ),
+  n: (
+    <>
+      <path d="M12.8 35.5c-.3-9 2.2-14.5 8.2-18.6-1.7-1.1-2.3-2.6-2.1-4.5l-1.7-.6.7-2.6 2.5.2c1.1-2.5 2.7-3.7 4.8-4.2l.4 2.9c6.3 2.8 9.7 9.4 9.7 27.4z" />
+      <path d="M14.3 24.4c1.7-.8 3.1-2.2 4-4.2" fill="none" />
+      <circle cx="24.3" cy="14.7" r="1.15" className="eye" />
+      <path d="M17.8 16.8l-3.2 3.4" fill="none" />
+      <rect x="11.5" y="35.5" width="22" height="3.6" rx="1.4" />
+    </>
+  ),
+  b: (
+    <>
+      <circle cx="22.5" cy="7.2" r="2.4" />
+      <path d="M22.5 9c4.6 3.9 7 8.1 7 11.7 0 2.7-1.8 4.4-3.3 6.3h-7.4c-1.5-1.9-3.3-3.6-3.3-6.3 0-3.6 2.4-7.8 7-11.7z" />
+      <path d="M22.5 13.5l2.6 4.8" fill="none" className="slit" />
+      <path d="M17.8 27h9.4l3.5 8.5H14.3z" />
+      <rect x="11.5" y="35.5" width="22" height="3.6" rx="1.4" />
+    </>
+  ),
+  q: (
+    <>
+      <circle cx="8.8" cy="13.6" r="2.3" />
+      <circle cx="16.2" cy="9.8" r="2.3" />
+      <circle cx="22.5" cy="8.2" r="2.3" />
+      <circle cx="28.8" cy="9.8" r="2.3" />
+      <circle cx="36.2" cy="13.6" r="2.3" />
+      <path d="M10.5 17l5.5 11 1.6-14.5 4.9 12.8 4.9-12.8 1.6 14.5 5.5-11-2.4 18.5h-20.2z" />
+      <rect x="11.5" y="35.5" width="22" height="3.6" rx="1.4" />
+    </>
+  ),
+  k: (
+    <>
+      <path d="M22.5 3.5v8M18.8 7h7.4" fill="none" className="cross" />
+      <path d="M22.5 13c5.8 0 9.8 3.7 9.8 8.2 0 2.7-1.8 4.6-3.5 6.2l3 8.1h-18.6l3-8.1c-1.7-1.6-3.5-3.5-3.5-6.2 0-4.5 4-8.2 9.8-8.2z" />
+      <path d="M16.5 27.4h12" fill="none" className="slit" />
+      <rect x="11.5" y="35.5" width="22" height="3.6" rx="1.4" />
+    </>
+  ),
+}
+
+const FILL = { w: '#f6f3ea', b: '#3a3835' }
+const STROKE = { w: '#2b2926', b: '#0f0e0d' }
+
+export function Piece({ type, color, className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 45 45"
+      className={`kf-piece ${className}`}
+      aria-hidden="true"
+      focusable="false"
+      style={{ '--fill': FILL[color], '--stroke': STROKE[color], '--accent': color === 'w' ? '#2b2926' : '#f6f3ea' }}
+    >
+      <g className="shape" strokeLinejoin="round" strokeLinecap="round">{SHAPES[type]}</g>
+    </svg>
+  )
+}
