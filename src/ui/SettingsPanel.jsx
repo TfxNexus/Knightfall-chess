@@ -1,0 +1,46 @@
+const THEMES = [
+  ['green', 'Classic green', '#eeeed2', '#769656'],
+  ['walnut', 'Walnut', '#f0d9b5', '#b58863'],
+  ['ocean', 'Ocean', '#dee3e6', '#8ca2ad'],
+  ['slate', 'Slate', '#e4e2dd', '#6c7a94'],
+]
+
+function Toggle({ id, label, hint, checked, onChange }) {
+  return (
+    <label className="kf-toggle" htmlFor={id}>
+      <span><b>{label}</b>{hint && <small>{hint}</small>}</span>
+      <input id={id} type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
+      <i aria-hidden="true" />
+    </label>
+  )
+}
+
+export function SettingsPanel({ settings, onChange }) {
+  return (
+    <div className="kf-settings">
+      <h3>Board</h3>
+      <div className="kf-themes" role="radiogroup" aria-label="Board theme">
+        {THEMES.map(([id, label, light, dark]) => (
+          <button key={id} type="button" role="radio" aria-checked={settings.theme === id} className={settings.theme === id ? 'on' : ''} onClick={() => onChange({ theme: id })}>
+            <span className="swatch" style={{ background: `conic-gradient(${dark} 25%, ${light} 0 50%, ${dark} 0 75%, ${light} 0)` }} />
+            {label}
+          </button>
+        ))}
+      </div>
+      <Toggle id="kf-hints" label="Show legal moves" hint="Dots on squares a selected piece can reach" checked={settings.hints} onChange={v => onChange({ hints: v })} />
+      <Toggle id="kf-coords" label="Board coordinates" checked={settings.coords} onChange={v => onChange({ coords: v })} />
+      <Toggle id="kf-eval" label="Evaluation bar" hint="Shows who is better, calculated by the engine" checked={settings.evalBar} onChange={v => onChange({ evalBar: v })} />
+      <h3>Game</h3>
+      <Toggle id="kf-sound" label="Sound effects" checked={settings.sound} onChange={v => onChange({ sound: v })} />
+      <Toggle id="kf-autoflip" label="Flip board each turn" hint="In pass and play, face the player who is moving" checked={settings.autoFlip} onChange={v => onChange({ autoFlip: v })} />
+      <h3>Shortcuts</h3>
+      <dl className="kf-keys">
+        <dt>← →</dt><dd>Step through moves</dd>
+        <dt>↑ ↓</dt><dd>Jump to start or end</dd>
+        <dt>F</dt><dd>Flip the board</dd>
+        <dt>Right-drag</dt><dd>Draw an arrow</dd>
+        <dt>Right-click</dt><dd>Mark a square</dd>
+      </dl>
+    </div>
+  )
+}
