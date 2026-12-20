@@ -1,0 +1,193 @@
+import { useState } from 'react'
+import { useChessApp, tcById } from './hooks/useChessApp.js'
+import { Board } from './ui/Board.jsx'
+import { PlayerBar } from './ui/PlayerBar.jsx'
+import { EvalBar } from './ui/EvalBar.jsx'
+import { MovePanel } from './ui/MovePanel.jsx'
+import { SetupPanel } from './ui/SetupPanel.jsx'
+import { GamesPanel } from './ui/GamesPanel.jsx'
+import { SettingsPanel } from './ui/SettingsPanel.jsx'
+import { ConfirmDialog, GameOver } from './ui/Dialogs.jsx'
+import { Piece } from './ui/pieces.jsx'
+import { levelById } from './engine/levels.js'
+import { WHITE } from './engine/constants.js'
+import { MATE } from './engine/search.js'
+import './chess.css'
+
+export const APP_NAME = 'Knightfall'
+
+const TABS = [['play', 'Play'], ['games', 'Games'], ['settings', 'Settings']]
+
+function statusLine(app) {
+  const { phase, mode, game, aiToMove, session, shownPly, live } = app
+  if (phase === 'setup') return 'Choose how you want to play'
+  if (phase === 'over') return 'Game over'
+  if (!live) return `Reviewing move ${shownPly} of ${game.history.length}`
+  if (aiToMove) return `${levelById(session.level).name} is thinking`
+  if (game.inCheck) return `${game.turn === WHITE ? 'White' : 'Black'} is in check`
+  if (mode === 'computer') return 'Your move'
+  return `${game.turn === WHITE ? 'White' : 'Black'} to move`
+}
+
+export default function ChessApp({ embedded = false }) {
+  const app = useChessApp()
+  const { settings, setup, session, game, phase, mode, orientation, actions } = app
+  const [tab, setTab] = useState('play')
+  const [confirm, setConfirm] = useState(null)
+
+  // before a game starts the board previews the colour the player picked
+  const boardOrientation = phase === 'setup' ? (setup.mode === 'computer' && setup.color === 'b' ? 'b' : 'w') : orientation
+  const topColor = boardOrientation === 'w' ? 'b' : 'w'
+
+  const previewNames = setup.mode === 'computer'
+    ? (setup.color === 'b' ? { w: `Computer (${levelById(setup.level).name})`, b: 'You' } : { w: 'You', b: `Computer (${levelById(setup.level).name})` })
+    : { w: 'White', b: 'Black' }
+  const names = session ? session.names : previewNames
+  const tc = session ? session.tc : tcById(setup.tcId)
+  const showClocks = tc.base > 0 && mode !== 'analysis'
+  const clockOf = c => (session ? app.clockView[c] : tc.base * 1000)
+  const turnColor = game.turn === WHITE ? 'w' : 'b'
+
+  const bar = c => {
+    const material = app.material
+    const own = material.captured[c]
+    const diff = material.balance * (c === 'w' ? 1 : -1)
+    return (
+      <PlayerBar
+        key={c}
+        name={names[c]}
+        color={c}
+        captured={own}
+        advantage={diff > 0 ? diff : 0}
+        clockMs={clockOf(c)}
+        timed={showClocks}
+        active={phase === 'playing' && turnColor === c}
+        thinking={app.aiToMove && turnColor === c}
+        low={showClocks && session && phase === 'playing' && clockOf(c) < 10000}
+      />
+    )
+  }
+
+  const evalScore = game.result && game.result.reason === 'checkmate' && app.live
+    ? (game.result.winner === 'w' ? MATE : -MATE)
+    : app.evalScore
+
+  return (
+    <div className={`kf${embedded ? ' embedded' : ''}`} data-theme={settings.theme} data-eval={settings.evalBar ? 'on' : 'off'}>
+      {!embedded && (
+        <header className="kf-top">
+          <Piece type="n" color="w" className="kf-logo" />
+          <span className="kf-brand">{APP_NAME}</span>
+        </header>
+      )}
+
+      <div className="kf-layout">
+        <section className="kf-stage" aria-label="Game board">
+          {bar(topColor)}
+          <div className="kf-boardline">
+            {settings.evalBar && <EvalBar score={evalScore} orientation={boardOrientation} />}
+            <Board
+              board={app.viewPos.board}
+              orientation={boardOrientation}
+              lastMove={app.lastMove}
+              checkSq={app.checkSq}
+              turn={game.turn}
+              interactive={app.canInteract}
+              getTargets={actions.targetsFor}
+              onMove={actions.tryMove}
+              showCoords={settings.coords}
+              hints={settings.hints}
+              animate={app.animate}
+              positionKey={`${session ? session.id : 'setup'}:${app.viewPos.fen()}`}
+              promotion={app.promotion}
+              onPromote={actions.choosePromotion}
+              onCancelPromotion={actions.cancelPromotion}
+            >
+              {phase === 'over' && !app.overDismissed && app.live && (
+                <GameOver
+                  result={game.result}
+                  showRematch={mode !== 'analysis'}
+                  onNew={() => { actions.newGame(); setTab('play') }}
+                  onRematch={actions.rematch}
+                  onAnalyse={() => { actions.analyseCurrent(); setTab('play') }}
+                  onClose={actions.dismissOver}
+                />
+              )}
+            </Board>
+          </div>
+          {bar(boardOrientation)}
+        </section>
+
+        <aside className="kf-panel">
+          <div className="kf-tabs" role="tablist">
+            {TABS.map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
+            ))}
+          </div>
+          <div className="kf-status" role="status" aria-live="polite">{tab === 'play' ? statusLine(app) : ''}</div>
+
+          <div className="kf-tabbody">
+            {tab === 'play' && (phase === 'setup' ? (
+              <SetupPanel setup={setup} onChange={actions.updateSetup} onStart={() => actions.startGame(setup)} />
+            ) : (
+              <MovePanel
+                game={game}
+                shownPly={app.shownPly}
+                phase={phase}
+                mode={mode}
+                canUndo={app.plies > 0 && (phase === 'playing' || mode === 'analysis')}
+                onGoTo={actions.goTo}
+                onFlip={actions.flip}
+                onUndo={actions.undo}
+                onDraw={() => (mode === 'computer' ? actions.offerDraw() : setConfirm('draw'))}
+                onResign={() => setConfirm('resign')}
+                onNew={() => (phase === 'playing' && mode !== 'analysis' ? setConfirm('new') : actions.newGame())}
+                onRematch={actions.rematch}
+                onAnalyse={actions.analyseCurrent}
+              />
+            ))}
+            {tab === 'games' && (
+              <GamesPanel
+                archive={app.archive}
+                game={game}
+                session={session}
+                notify={actions.notify}
+                onReview={id => { actions.reviewArchived(id); setTab('play') }}
+                onDelete={actions.deleteArchived}
+                onClear={actions.clearArchive}
+                onImportPgn={t => { const r = actions.importPgn(t); if (r.ok) setTab('play'); return r }}
+                onImportFen={t => { const r = actions.importFen(t); if (r.ok) setTab('play'); return r }}
+              />
+            )}
+            {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
+          </div>
+        </aside>
+      </div>
+
+      {app.message && <div className="kf-toast" role="status">{app.message}</div>}
+
+      {confirm === 'resign' && (
+        <ConfirmDialog
+          danger title="Resign this game?"
+          body={mode === 'computer' ? 'The computer will be awarded the win.' : `${game.turn === WHITE ? 'White' : 'Black'} will resign and ${game.turn === WHITE ? 'Black' : 'White'} wins.`}
+          confirmLabel="Resign"
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => { setConfirm(null); actions.resign() }}
+        />
+      )}
+      {confirm === 'draw' && (
+        <ConfirmDialog
+          title="Agree a draw?" body="Both players agree to end the game as a draw." confirmLabel="Agree draw"
+          onCancel={() => setConfirm(null)} onConfirm={() => { setConfirm(null); actions.agreeDraw() }}
+        />
+      )}
+      {confirm === 'new' && (
+        <ConfirmDialog
+          danger title="Leave this game?" body="Your current game will be lost. Finished games are saved, but this one is still in progress."
+          confirmLabel="New game" onCancel={() => setConfirm(null)}
+          onConfirm={() => { setConfirm(null); actions.newGame() }}
+        />
+      )}
+    </div>
+  )
+}
