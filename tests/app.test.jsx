@@ -31,3 +31,16 @@ describe('ChessApp', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 })
+
+describe('opening names', () => {
+  it('shows the ECO code and name for a loaded game and updates when stepping back', () => {
+    render(<ChessApp />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Games' }))
+    fireEvent.change(screen.getByLabelText('Paste a PGN'), { target: { value: '1. e4 e5 2. Nf3 Nc6 3. Bb5' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Load PGN' }))
+    expect(screen.getByText('C60')).toBeInTheDocument()
+    expect(screen.getByText(/^Ruy Lopez$/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'First position' }))
+    expect(screen.queryByText('C60')).toBeNull()
+  })
+})
