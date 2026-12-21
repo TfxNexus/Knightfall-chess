@@ -27,6 +27,7 @@ dependencies are React and React DOM.
 - Eight board themes (including high contrast), two original piece sets (Classic and Flat) and a thin outline style for either set
 - Installable PWA: works offline after the first visit and can be added to a home screen. A small service worker is written by hand and its file list is filled in at build time by `scripts/pwa.js`
 - Stronger engine: a small opening book (levels Club and up), evaluation with mobility, king safety and rooks on open files, and time management that budgets the clock in timed games
+- Measured difficulty: `npm run bench:levels` plays the five levels against each other, and the README table shows the results
 - Hints: three per side per game (against the computer and in pass and play). The engine draws a blue arrow for its best move, or press H
 - Analysis board: load any FEN or paste a PGN, then explore either side
 - Finished games are saved locally for review; PGN export and import
@@ -81,6 +82,36 @@ they make human-like mistakes.
 
 **Threading**: searches run in a module Web Worker. If workers are unavailable the app falls back
 to searching on the main thread.
+
+## Difficulty levels
+
+The five levels are measured, not guessed. `npm run bench:levels` plays the levels against each
+other through the same code path the app uses, then prints win rates and an Elo fit. The saved
+results are in `docs/level-strength.json` and a test checks that every level beats every weaker one.
+
+| Level | Beginner | Casual | Club | Strong | Master |
+|---|---|---|---|---|---|
+| Casual | 94% | | | | |
+| Club | 100% | 100% | | | |
+| Strong | 100% | 100% | 100% | | |
+| Master | 100% | 100% | 88% | 75% | |
+
+Each cell is the row level's score against the column level (wins plus half of the draws).
+These are small samples (6 to 8 games per pairing), and every pairing but one was played with
+time limits cut to a tenth so the whole table could be produced quickly. Master against Strong
+was played at 30 percent of real time because a tenth hides the gap between them. The fitted Elo
+numbers are only meaningful relative to each other and cannot be compared with human ratings.
+The saved run was played before the script de-duplicated its opening choices, so it used fewer distinct openings than a new run would.
+
+To run it yourself:
+
+```
+npm run bench:levels -- --games 8 --time-scale 0.1 --pairs 2v3,3v4 --seed 1 --out docs/level-strength.json
+npm run bench:levels -- --report docs/level-strength.json
+```
+
+Results are merged into `--out`, so a long run can be split into several short ones.
+Use `--time-scale 1` for real time limits (slow: a Master game can take several minutes).
 
 ## Testing
 

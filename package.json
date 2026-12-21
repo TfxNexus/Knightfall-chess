@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest --run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "bench:levels": "node scripts/levels-match.js"
   },
   "dependencies": {
     "react": "^19.2.4",

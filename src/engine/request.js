@@ -8,13 +8,14 @@ import { allocateTime } from './timing.js'
 
 const toWire = m => m && { from: m.from, to: m.to, promo: m.promo }
 
+// `levels` is optional too: a map of level id to preset that replaces the built-in ones.
 // `clock` is optional: { ms, incMs } for the side the engine plays, so it can budget its time.
 export function handleRequest(searcher, data) {
-  const { type, startFen, moves, level, depth, timeMs, clock } = data
+  const { type, startFen, moves, level, depth, timeMs, clock, levels } = data
   const pos = Game.fromMoves(startFen, moves).pos
   const sign = pos.turn === WHITE ? 1 : -1 // convert scores to White's point of view
   if (type === 'best') {
-    const lvl = levelById(level)
+    const lvl = (levels && levels[level]) || levelById(level) // `levels` lets the benchmark scale time limits
     if (lvl.book) {
       const m = bookMove(pos)
       if (m) return { move: toWire(m), score: 0, depth: 0, book: true }
