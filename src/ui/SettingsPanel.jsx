@@ -1,9 +1,5 @@
-const THEMES = [
-  ['green', 'Classic green', '#eeeed2', '#769656'],
-  ['walnut', 'Walnut', '#f0d9b5', '#b58863'],
-  ['ocean', 'Ocean', '#dee3e6', '#8ca2ad'],
-  ['slate', 'Slate', '#e4e2dd', '#6c7a94'],
-]
+import { Piece } from './pieces.jsx'
+import { THEMES, PIECE_SETS } from './appearance.js'
 
 function Toggle({ id, label, hint, checked, onChange }) {
   return (
@@ -27,6 +23,17 @@ export function SettingsPanel({ settings, onChange }) {
           </button>
         ))}
       </div>
+      <h3>Pieces</h3>
+      <div className="kf-themes kf-sets" role="radiogroup" aria-label="Piece set">
+        {PIECE_SETS.map(([id, label]) => (
+          <button key={id} type="button" role="radio" aria-checked={settings.pieceSet === id} className={settings.pieceSet === id ? 'on' : ''} onClick={() => onChange({ pieceSet: id })}>
+            <span className="swatch kf-preview" data-pieces={id}><Piece type="n" color="w" set={id} /><Piece type="n" color="b" set={id} /></span>
+            {label}
+          </button>
+        ))}
+      </div>
+      <Toggle id="kf-outline" label="Thin outline style" hint="Lighter pieces drawn with a thinner line" checked={settings.outlinePieces} onChange={v => onChange({ outlinePieces: v })} />
+      <h3>Board options</h3>
       <Toggle id="kf-hints" label="Show legal moves" hint="Dots on squares a selected piece can reach" checked={settings.hints} onChange={v => onChange({ hints: v })} />
       <Toggle id="kf-coords" label="Board coordinates" checked={settings.coords} onChange={v => onChange({ coords: v })} />
       <Toggle id="kf-eval" label="Evaluation bar" hint="Shows who is better, calculated by the engine" checked={settings.evalBar} onChange={v => onChange({ evalBar: v })} />
@@ -38,6 +45,8 @@ export function SettingsPanel({ settings, onChange }) {
         <dt>← →</dt><dd>Step through moves</dd>
         <dt>↑ ↓</dt><dd>Jump to start or end</dd>
         <dt>F</dt><dd>Flip the board</dd>
+        <dt>/</dt><dd>Type a move</dd>
+        <dt>H</dt><dd>Show a hint</dd>
         <dt>Right-drag</dt><dd>Draw an arrow</dd>
         <dt>Right-click</dt><dd>Mark a square</dd>
       </dl>

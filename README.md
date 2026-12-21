@@ -20,6 +20,13 @@ dependencies are React and React DOM.
 - Right-click to mark squares, right-drag to draw arrows
 - Move list with figurine notation and full history navigation (arrow keys, buttons or clicking)
 - Evaluation bar, takeback, board flip, four board themes, synthesised sound effects
+- Opening names (ECO code and name, such as C60 Ruy Lopez) shown as you play, matched by position so transpositions count
+- Share link: copy a URL that holds the whole game in its hash, so anyone can open the exact game in the analysis board. No server involved
+- Stats tab: win, loss and draw record per difficulty, kept on this device
+- Keyboard move entry: type e4, Nf3, O-O or e7e8q into the move field (press / to jump to it). A screen reader live region announces every move in plain words, including while stepping through history
+- Eight board themes (including high contrast), two original piece sets (Classic and Flat) and a thin outline style for either set
+- Installable PWA: works offline after the first visit and can be added to a home screen. A small service worker is written by hand and its file list is filled in at build time by `scripts/pwa.js`
+- Hints: three per side per game (against the computer and in pass and play). The engine draws a blue arrow for its best move, or press H
 - Analysis board: load any FEN or paste a PGN, then explore either side
 - Finished games are saved locally for review; PGN export and import
 - An unfinished game survives a page reload
@@ -45,11 +52,18 @@ src/
     position.js    0x88 board, legal move generation, make/unmake, Zobrist hashing
     san.js         Algebraic notation and parsing
     game.js        Move history, results, PGN import and export
+    entry.js       Turns typed text (e4, nf3, 0-0, e7e8q) into a legal move, with clear errors
+    openings.js    Small ECO table, looked up by position so transpositions are named too
     evaluate.js    Material, piece-square tables, pawn structure, king safety by game phase
     search.js      Iterative deepening alpha-beta with a transposition table
     ai.worker.js   Runs the search in a Web Worker so the UI never freezes
+  stats.js         Win, loss and draw record per difficulty level
+  pwa.js           Registers the service worker (standalone page only)
+  share.js         Encodes a game into a URL hash and reads it back
   hooks/useChessApp.js   Game lifecycle, clocks, computer turns, persistence
   ui/              Board, move list, panels and dialogs
+public/sw.js       Hand-written service worker (offline support)
+scripts/pwa.js     Build step that fills in the service worker's file list
 ```
 
 **Move generation** generates pseudo-legal moves and rejects those that leave the king attacked.

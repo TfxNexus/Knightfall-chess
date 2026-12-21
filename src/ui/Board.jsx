@@ -18,7 +18,7 @@ function fromDisplay(col, row, orientation) {
   return rank * 16 + file
 }
 
-function Arrow({ from, to, orientation }) {
+function Arrow({ from, to, orientation, className = 'kf-arrow' }) {
   const a = toDisplay(from, orientation), b = toDisplay(to, orientation)
   const x1 = a.col + 0.5, y1 = a.row + 0.5, x2 = b.col + 0.5, y2 = b.row + 0.5
   const dx = x2 - x1, dy = y2 - y1
@@ -28,7 +28,7 @@ function Arrow({ from, to, orientation }) {
   const bx = x2 - ux * head, by = y2 - uy * head
   const sx = x1 + ux * 0.25, sy = y1 + uy * 0.25
   return (
-    <g className="kf-arrow">
+    <g className={className}>
       <line x1={sx} y1={sy} x2={bx} y2={by} strokeWidth="0.17" strokeLinecap="round" />
       <polygon points={`${x2 - ux * 0.05},${y2 - uy * 0.05} ${bx - uy * half},${by + ux * half} ${bx + uy * half},${by - ux * half}`} />
     </g>
@@ -37,7 +37,7 @@ function Arrow({ from, to, orientation }) {
 
 export function Board({
   board, orientation, lastMove, checkSq, turn, interactive, getTargets, onMove,
-  showCoords, hints, animate, positionKey, promotion, onPromote, onCancelPromotion, children,
+  showCoords, hints, hint, animate, positionKey, promotion, onPromote, onCancelPromotion, children,
 }) {
   const boardRef = useRef(null)
   const [sel, setSel] = useState({ key: '', sq: -1 })
@@ -230,6 +230,7 @@ export function Board({
       >
         <div className="kf-squares">{squares}</div>
         <svg className="kf-marks" viewBox="0 0 8 8" aria-hidden="true">
+          {hint && <Arrow from={hint.from} to={hint.to} orientation={orientation} className="kf-arrow kf-hint-arrow" />}
           {activeMarks.arrows.map(([f, t]) => <Arrow key={`${f}-${t}`} from={f} to={t} orientation={orientation} />)}
         </svg>
         <div className="kf-pieces">{pieces}</div>

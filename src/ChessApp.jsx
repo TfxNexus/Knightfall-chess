@@ -7,16 +7,20 @@ import { MovePanel } from './ui/MovePanel.jsx'
 import { SetupPanel } from './ui/SetupPanel.jsx'
 import { GamesPanel } from './ui/GamesPanel.jsx'
 import { SettingsPanel } from './ui/SettingsPanel.jsx'
+import { StatsPanel } from './ui/StatsPanel.jsx'
 import { ConfirmDialog, GameOver } from './ui/Dialogs.jsx'
 import { Piece } from './ui/pieces.jsx'
+import { PieceSetContext } from './ui/pieceSet.js'
 import { levelById } from './engine/levels.js'
 import { WHITE } from './engine/constants.js'
 import { MATE } from './engine/search.js'
+import { openingFor } from './engine/openings.js'
+import { announcementFor } from './ui/announce.js'
 import './chess.css'
 
 export const APP_NAME = 'Knightfall'
 
-const TABS = [['play', 'Play'], ['games', 'Games'], ['settings', 'Settings']]
+const TABS = [['play', 'Play'], ['games', 'Games'], ['stats', 'Stats'], ['settings', 'Settings']]
 
 function statusLine(app) {
   const { phase, mode, game, aiToMove, session, shownPly, live } = app
@@ -47,6 +51,7 @@ export default function ChessApp({ embedded = false }) {
   const showClocks = tc.base > 0 && mode !== 'analysis'
   const clockOf = c => (session ? app.clockView[c] : tc.base * 1000)
   const turnColor = game.turn === WHITE ? 'w' : 'b'
+  const opening = openingFor(game.startFen, game.history.slice(0, app.shownPly))
 
   const bar = c => {
     const material = app.material
@@ -73,7 +78,8 @@ export default function ChessApp({ embedded = false }) {
     : app.evalScore
 
   return (
-    <div className={`kf${embedded ? ' embedded' : ''}`} data-theme={settings.theme} data-eval={settings.evalBar ? 'on' : 'off'}>
+    <div className={`kf${embedded ? ' embedded' : ''}`} data-theme={settings.theme} data-pieces={settings.pieceSet} data-piece-style={settings.outlinePieces ? 'outline' : 'solid'} data-eval={settings.evalBar ? 'on' : 'off'}>
+      <PieceSetContext.Provider value={settings.pieceSet}>
       {!embedded && (
         <header className="kf-top">
           <Piece type="n" color="w" className="kf-logo" />
@@ -97,6 +103,7 @@ export default function ChessApp({ embedded = false }) {
               onMove={actions.tryMove}
               showCoords={settings.coords}
               hints={settings.hints}
+              hint={app.hint}
               animate={app.animate}
               positionKey={`${session ? session.id : 'setup'}:${app.viewPos.fen()}`}
               promotion={app.promotion}
@@ -144,6 +151,9 @@ export default function ChessApp({ embedded = false }) {
                 onNew={() => (phase === 'playing' && mode !== 'analysis' ? setConfirm('new') : actions.newGame())}
                 onRematch={actions.rematch}
                 onAnalyse={actions.analyseCurrent}
+                opening={opening}
+                moveInput={{ onSubmit: actions.playTyped, inputRef: app.moveInputRef }}
+                hint={{ enabled: mode === 'computer' || mode === 'local', available: app.hintInfo.available, left: app.hintInfo.left, onClick: actions.requestHint }}
               />
             ))}
             {tab === 'games' && (
@@ -159,10 +169,13 @@ export default function ChessApp({ embedded = false }) {
                 onImportFen={t => { const r = actions.importFen(t); if (r.ok) setTab('play'); return r }}
               />
             )}
+            {tab === 'stats' && <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />}
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
         </aside>
       </div>
+
+      <div className="kf-sr" role="status" aria-live="polite" aria-atomic="true" data-testid="kf-announcer">{announcementFor(game, app.shownPly)}</div>
 
       {app.message && <div className="kf-toast" role="status">{app.message}</div>}
 
@@ -181,6 +194,13 @@ export default function ChessApp({ embedded = false }) {
           onCancel={() => setConfirm(null)} onConfirm={() => { setConfirm(null); actions.agreeDraw() }}
         />
       )}
+      {confirm === 'stats' && (
+        <ConfirmDialog
+          danger title="Reset your stats?" body="Your win, loss and draw counts for every level go back to zero. Saved games are not affected."
+          confirmLabel="Reset" onCancel={() => setConfirm(null)}
+          onConfirm={() => { setConfirm(null); actions.resetStats() }}
+        />
+      )}
       {confirm === 'new' && (
         <ConfirmDialog
           danger title="Leave this game?" body="Your current game will be lost. Finished games are saved, but this one is still in progress."
@@ -188,6 +208,7 @@ export default function ChessApp({ embedded = false }) {
           onConfirm={() => { setConfirm(null); actions.newGame() }}
         />
       )}
+      </PieceSetContext.Provider>
     </div>
   )
 }
