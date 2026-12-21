@@ -37,6 +37,15 @@ export class Searcher {
     return moves.sort((a, b) => b.score - a.score)
   }
 
+  // Takes back everything played since the search began. A search can be cut off in the middle
+  // of a null move, which is stored as null on the move stack and needs undoNull instead.
+  unwind(pos) {
+    while (pos.moveStack.length > this.baseLen) {
+      if (pos.moveStack[pos.moveStack.length - 1] === null) pos.undoNull()
+      else pos.undoMove()
+    }
+  }
+
   checkTime() {
     if ((this.nodes & 2047) === 0 && Date.now() > this.deadline) throw new Timeout()
   }
@@ -154,7 +163,8 @@ export class Searcher {
   think(pos, { maxDepth = 4, timeMs = 1000, noise = 0, blunder = 0 } = {}) {
     this.nodes = 0
     this.baseLen = pos.moveStack.length
-    this.deadline = Date.now() + timeMs
+    this.startedAt = Date.now()
+    this.deadline = this.startedAt + timeMs
     this.killers.forEach(k => { k[0] = k[1] = null })
     this.history.fill(0)
     const root = pos.legalMoves()
@@ -192,11 +202,13 @@ export class Searcher {
         }
         best = { move: pick.m, score: scored[0].s, depth }
         if (Math.abs(scored[0].s) > MATE - 200) break // forced mate found
+        // The next depth usually takes several times longer than this one, so when about half the
+        // time is gone it is better to move now than to be cut off halfway through a deeper search.
+        if (!noise && Date.now() - this.startedAt > timeMs * 0.5) break
       }
     } catch (e) {
       if (!(e instanceof Timeout)) throw e
-      // restore the position after an interrupted search
-      while (pos.moveStack.length > this.baseLen) pos.undoMove()
+      this.unwind(pos) // restore the position after an interrupted search
     }
     return { ...best, nodes: this.nodes }
   }

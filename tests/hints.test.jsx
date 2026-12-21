@@ -67,8 +67,13 @@ describe('hints', () => {
 })
 
 describe('hint engine request', () => {
-  it('level 4 returns a legal best move for the start position', () => {
+  it('level 4 returns a legal best move for the start position (from the book)', () => {
     const r = handleRequest(createSearcher(), { type: 'best', startFen: START_FEN, moves: [], level: 4 })
+    expect(r.move).toBeTruthy()
+  })
+
+  it('level 4 searches when the position is out of book', () => {
+    const r = handleRequest(createSearcher(), { type: 'best', startFen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', moves: [], level: 4 })
     expect(r.move).toBeTruthy()
     expect(r.depth).toBeGreaterThan(0)
   }, 10000)

@@ -71,6 +71,60 @@ const KING_END = [
 
 const PASSED_BONUS = [0, 5, 10, 20, 35, 60, 100, 0]
 
+// ---- mobility, king safety and rook placement ----
+const KNIGHT_OFFSETS = [33, 31, 18, 14, -33, -31, -18, -14]
+const BISHOP_DIRS = [17, 15, -17, -15]
+const ROOK_DIRS = [1, -1, 16, -16]
+const QUEEN_DIRS = [...BISHOP_DIRS, ...ROOK_DIRS]
+// a piece is worth more when it has room: centipawns per square above a typical count
+const MOBILITY = { [KNIGHT]: [4, 4], [BISHOP]: [6, 4], [ROOK]: [6, 2], [QUEEN]: [12, 1] } // [typical, weight]
+const TROPISM = { [KNIGHT]: 2, [BISHOP]: 2, [ROOK]: 3, [QUEEN]: 5 } // how dangerous a piece near the king is
+const ROOK_OPEN = 20, ROOK_SEMI = 10
+const SHIELD_NEAR = 12, SHIELD_FAR = 6, SHIELD_MISSING = -10, SHIELD_OPEN_FILE = -10
+
+// Squares a piece can move to, counting captures and stopping at blockers. Ignores pins and checks.
+function mobility(b, s, type, white) {
+  let n = 0
+  if (type === KNIGHT) {
+    for (const o of KNIGHT_OFFSETS) {
+      const t = s + o
+      if (t & 0x88) continue
+      const q = b[t]
+      if (q === 0 || (q > 0) !== white) n++
+    }
+    return n
+  }
+  const dirs = type === BISHOP ? BISHOP_DIRS : type === ROOK ? ROOK_DIRS : QUEEN_DIRS
+  for (const d of dirs) {
+    for (let t = s + d; !(t & 0x88); t += d) {
+      const q = b[t]
+      if (q === 0) { n++; continue }
+      if ((q > 0) !== white) n++
+      break
+    }
+  }
+  return n
+}
+
+// Pawns shielding the king, from the king's own point of view. Positive is safe.
+function pawnShield(b, ks, white, mine, theirs) {
+  const kf = ks & 7, fwd = white ? 16 : -16, pawn = white ? PAWN : -PAWN
+  let score = 0
+  for (let f = Math.max(0, kf - 1); f <= Math.min(7, kf + 1); f++) {
+    const one = ks - kf + f + fwd, two = one + fwd
+    if (!(one & 0x88) && b[one] === pawn) score += SHIELD_NEAR
+    else if (!(two & 0x88) && b[two] === pawn) score += SHIELD_FAR
+    else {
+      score += SHIELD_MISSING
+      if (!mine[f] && !theirs[f]) score += SHIELD_OPEN_FILE
+    }
+  }
+  return score
+}
+
+// Scratch space for the pieces found in the board scan, reused between calls.
+const PSQ = new Int16Array(32), PTY = new Int8Array(32), PWH = new Uint8Array(32)
+
 // Static evaluation in centipawns from the side to move's point of view.
 export function evaluate(pos) {
   const b = pos.board
@@ -80,6 +134,7 @@ export function evaluate(pos) {
   const pawnRanks = [[], []]
   const bishops = [0, 0]
   const kingSq = pos.kings
+  let npieces = 0
 
   for (let s = 0; s < 128; s++) {
     if (s & 0x88) { s += 7; continue }
@@ -92,6 +147,9 @@ export function evaluate(pos) {
     if (type === KING) continue
     const v = VALUE[type] + PST[type][idx]
     score += white ? v : -v
+    if (type !== PAWN && npieces < 32) {
+      PSQ[npieces] = s; PTY[npieces] = type; PWH[npieces] = white ? 1 : 0; npieces++
+    }
     if (type === PAWN) {
       const side = white ? 0 : 1
       pawnFiles[side][file]++
@@ -109,6 +167,28 @@ export function evaluate(pos) {
     const idx = side === 0 ? (7 - (s >> 4)) * 8 + (s & 7) : (s >> 4) * 8 + (s & 7)
     const v = Math.round(KING_MID[idx] * phase + KING_END[idx] * (1 - phase))
     score += side === 0 ? v : -v
+  }
+
+  // mobility, rooks on open files and attackers near each king
+  const danger = [0, 0] // how much the enemy pieces threaten the king of side 0 (white) and 1 (black)
+  for (let i = 0; i < npieces; i++) {
+    const s = PSQ[i], type = PTY[i], white = PWH[i] === 1
+    const sign = white ? 1 : -1
+    const [typical, weight] = MOBILITY[type]
+    score += sign * (mobility(b, s, type, white) - typical) * weight
+    if (type === ROOK) {
+      const own = pawnFiles[white ? 0 : 1][s & 7], enemy = pawnFiles[white ? 1 : 0][s & 7]
+      if (!own) score += sign * (enemy ? ROOK_SEMI : ROOK_OPEN)
+    }
+    const ek = kingSq[white ? 1 : 0] // the king this piece is aiming at
+    const dist = Math.max(Math.abs((s & 7) - (ek & 7)), Math.abs((s >> 4) - (ek >> 4)))
+    if (dist < 4) danger[white ? 1 : 0] += TROPISM[type] * (4 - dist)
+  }
+  for (const side of [0, 1]) {
+    const white = side === 0
+    const safety = pawnShield(b, kingSq[side], white, pawnFiles[side], pawnFiles[1 - side]) - danger[side]
+    const v = Math.round(safety * phase)
+    score += white ? v : -v
   }
 
   if (bishops[0] >= 2) score += 30

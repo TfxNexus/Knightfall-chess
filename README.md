@@ -26,6 +26,7 @@ dependencies are React and React DOM.
 - Keyboard move entry: type e4, Nf3, O-O or e7e8q into the move field (press / to jump to it). A screen reader live region announces every move in plain words, including while stepping through history
 - Eight board themes (including high contrast), two original piece sets (Classic and Flat) and a thin outline style for either set
 - Installable PWA: works offline after the first visit and can be added to a home screen. A small service worker is written by hand and its file list is filled in at build time by `scripts/pwa.js`
+- Stronger engine: a small opening book (levels Club and up), evaluation with mobility, king safety and rooks on open files, and time management that budgets the clock in timed games
 - Hints: three per side per game (against the computer and in pass and play). The engine draws a blue arrow for its best move, or press H
 - Analysis board: load any FEN or paste a PGN, then explore either side
 - Finished games are saved locally for review; PGN export and import
@@ -53,6 +54,8 @@ src/
     san.js         Algebraic notation and parsing
     game.js        Move history, results, PGN import and export
     entry.js       Turns typed text (e4, nf3, 0-0, e7e8q) into a legal move, with clear errors
+    book.js        Small opening book, matched by position, weighted random choice
+    timing.js      How long the engine may think, given the clock
     openings.js    Small ECO table, looked up by position so transpositions are named too
     evaluate.js    Material, piece-square tables, pawn structure, king safety by game phase
     search.js      Iterative deepening alpha-beta with a transposition table

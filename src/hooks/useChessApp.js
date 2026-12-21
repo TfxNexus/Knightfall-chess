@@ -469,8 +469,12 @@ export function useChessApp() {
     if (!aiToMove) return
     let cancelled = false
     const started = performance.now()
+    // when the game is timed, tell the engine how much time it has so it can budget
+    const c = clock.current
+    const side = game.turn === WHITE ? 'w' : 'b'
+    const engineClock = timed ? { ms: c[side] - (c.running === side ? performance.now() - c.last : 0), incMs: (session.tc.inc || 0) * 1000 } : null
     aiRef.current.request({
-      type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: session.level,
+      type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: session.level, clock: engineClock,
     }).then(r => {
       if (cancelled || !r.move) return
       const wait = Math.max(0, 450 - (performance.now() - started))
@@ -481,7 +485,7 @@ export function useChessApp() {
       }, wait)
     }).catch(() => { if (!cancelled) notify('The engine hit an error. Try undo or a new game.') })
     return () => { cancelled = true }
-  }, [aiToMove, plies, game, session])
+  }, [aiToMove, plies, game, session, timed])
 
   // ---------- clocks ----------
   useEffect(() => {
