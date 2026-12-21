@@ -28,6 +28,7 @@ dependencies are React and React DOM.
 - Installable PWA: works offline after the first visit and can be added to a home screen. A small service worker is written by hand and its file list is filled in at build time by `scripts/pwa.js`
 - Stronger engine: a small opening book (levels Club and up), evaluation with mobility, king safety and rooks on open files, and time management that budgets the clock in timed games
 - Measured difficulty: `npm run bench:levels` plays the five levels against each other, and the README table shows the results
+- Game review: after a game (or for a loaded PGN) the engine classifies each move as best, good, inaccuracy, mistake or blunder, shows an accuracy score per side and an eval graph, marks moves in the list and draws the better move as an arrow. Reviews run in their own worker, and verdicts are also read out by the screen reader live region
 - Hints: three per side per game (against the computer and in pass and play). The engine draws a blue arrow for its best move, or press H
 - Analysis board: load any FEN or paste a PGN, then explore either side
 - Finished games are saved locally for review; PGN export and import
@@ -55,6 +56,7 @@ src/
     san.js         Algebraic notation and parsing
     game.js        Move history, results, PGN import and export
     entry.js       Turns typed text (e4, nf3, 0-0, e7e8q) into a legal move, with clear errors
+    review.js      Game review: winning chances, move classes, accuracy and the review loop
     book.js        Small opening book, matched by position, weighted random choice
     timing.js      How long the engine may think, given the clock
     openings.js    Small ECO table, looked up by position so transpositions are named too

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Icon } from './Icon.jsx'
 import { describeResult } from './format.js'
 import { MoveInput } from './MoveInput.jsx'
+import { ReviewSummary } from './ReviewSummary.jsx'
+import { reviewMark, reviewLabel } from './reviewText.js'
 
 const PIECE_GLYPH = { N: '♘', B: '♗', R: '♖', Q: '♕', K: '♔' }
 
@@ -10,7 +12,7 @@ function figurine(san) {
   return PIECE_GLYPH[first] ? PIECE_GLYPH[first] + san.slice(1) : san
 }
 
-export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip, onUndo, onDraw, onResign, onNew, onRematch, onAnalyse, hint, opening, moveInput }) {
+export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip, onUndo, onDraw, onResign, onNew, onRematch, onAnalyse, hint, opening, moveInput, review, onReview, onCancelReview }) {
   const listRef = useRef(null)
   const entries = game.history
   const parts = game.startFen.split(' ')
@@ -38,14 +40,21 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
       onClick={() => onGoTo(slot.ply)}
     >
       {figurine(slot.entry.san)}
+      {mark(slot.ply) && <span className={`kf-mark ${marked(slot.ply)}`} role="img" aria-label={reviewLabel(marked(slot.ply))}>{mark(slot.ply)}</span>}
     </button>
   )
 
   const res = game.result ? describeResult(game.result) : null
+  const reviewDone = review && review.status === 'done' ? review.result : null
+  const marked = ply => (reviewDone ? reviewDone.moves[ply - 1].cls : null)
+  const mark = ply => (reviewDone ? reviewMark(reviewDone.moves[ply - 1].cls) : null)
+  const canReview = entries.length >= 2 && (phase !== 'playing' || mode === 'analysis') && !review
+  const reviewButton = canReview && <button type="button" onClick={onReview}><Icon name="chart" /> Review game</button>
 
   return (
     <div className="kf-moves">
       {opening && <p className="kf-opening"><b>{opening.eco}</b> {opening.name}</p>}
+      <ReviewSummary review={review} shownPly={shownPly} onGoTo={onGoTo} onCancel={onCancelReview} />
       <div className="kf-movelist" ref={listRef} tabIndex={0} aria-label="Move list">
         {rows.length === 0 && <p className="kf-empty">Moves will appear here. Use the arrow keys to step through the game.</p>}
         {rows.map((pair, r) => (
@@ -83,6 +92,7 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
           )}
           {mode !== 'analysis' && <button type="button" onClick={onDraw}><span className="half">½</span> Draw</button>}
           {mode !== 'analysis' && <button type="button" className="danger" onClick={onResign}><Icon name="flag" /> Resign</button>}
+          {reviewButton}
           {mode === 'analysis' && <button type="button" onClick={onNew}><Icon name="plus" /> New game</button>}
         </div>
       ) : (
@@ -90,6 +100,7 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
           <button type="button" className="primary" onClick={onNew}><Icon name="plus" /> New game</button>
           {mode !== 'analysis' && <button type="button" onClick={onRematch}>Rematch</button>}
           {mode !== 'analysis' && <button type="button" onClick={onAnalyse}>Analyse</button>}
+          {reviewButton}
         </div>
       )}
     </div>

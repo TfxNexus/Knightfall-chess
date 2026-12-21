@@ -3,6 +3,8 @@ import { Game } from '../engine/game.js'
 import { Position } from '../engine/position.js'
 import { moveToSan } from '../engine/san.js'
 import { parseTypedMove } from '../engine/entry.js'
+import { runReview } from '../engine/review.js'
+import { parseSquare } from '../engine/constants.js'
 import { cleanAppearance } from '../ui/appearance.js'
 import { openingFor } from '../engine/openings.js'
 import { START_FEN, WHITE, BLACK, F_KCASTLE, F_QCASTLE, F_PROMO } from '../engine/constants.js'
@@ -30,6 +32,8 @@ export const DEFAULT_SETTINGS = { theme: 'green', pieceSet: 'classic', outlinePi
 export const DEFAULT_SETUP = { mode: 'computer', color: 'w', level: 3, tcId: 'rapid-10' }
 
 export const HINTS_PER_SIDE = 3
+export const REVIEW_DEPTH = 8
+export const REVIEW_MS = 150 // per position
 const freshHints = () => ({ w: HINTS_PER_SIDE, b: HINTS_PER_SIDE })
 const validHints = h => h && Number.isInteger(h.w) && Number.isInteger(h.b) && h.w >= 0 && h.b >= 0 && h.w <= HINTS_PER_SIDE && h.b <= HINTS_PER_SIDE
 
@@ -90,6 +94,7 @@ export function useChessApp() {
   const [hintsLeft, setHintsLeft] = useState(() => (boot ? boot.hints : freshHints()))
   const [hintState, setHintState] = useState(null) // { fen, from, to }
   const [hintBusy, setHintBusy] = useState(false)
+  const [review, setReview] = useState(null) // { key, status, done, total, result }
   const [clockView, setClockView] = useState(() => (boot && boot.clock ? { w: boot.clock.w, b: boot.clock.b } : { w: 0, b: 0 }))
 
   const clock = useRef({ w: 0, b: 0, running: null, last: 0 })
@@ -98,6 +103,7 @@ export function useChessApp() {
   const api = useRef({})
   const settingsRef = useRef(settings)
   const moveInputRef = useRef(null)
+  const reviewToken = useRef(0) // bumped to cancel a running review
   const recordedRef = useRef(new Set()) // session ids already counted in the stats
   const hintsRef = useRef(boot ? boot.hints : freshHints())
   const hintToken = useRef(0) // bumped whenever a pending hint request becomes stale
@@ -143,6 +149,15 @@ export function useChessApp() {
   const hintCount = mode === 'computer' || mode === 'local' ? hintsLeft[hintSide] : 0
   const canHint = (mode === 'computer' || mode === 'local') && canInteract && hintCount > 0 && !hintBusy
   const hint = hintState && live && hintState.fen === viewFen ? hintState : null
+
+  // A review belongs to one exact game, so it disappears when the game changes.
+  const gameKey = `${game.startFen}|${game.history.map(h => h.uci).join(' ')}`
+  const reviewHere = review && review.key === gameKey ? review : null
+  const reviewMove = reviewHere && reviewHere.status === 'done' && shownPly > 0 ? reviewHere.result.moves[shownPly - 1] : null
+  const reviewArrow = reviewMove && reviewMove.bestUci && reviewMove.cls !== 'best' && reviewMove.cls !== 'good'
+    ? { from: parseSquare(reviewMove.bestUci.slice(0, 2)), to: parseSquare(reviewMove.bestUci.slice(2, 4)) }
+    : null
+  useEffect(() => () => { reviewToken.current++ }, [gameKey])
 
   // ---------- helpers ----------
   const notify = text => {
@@ -379,6 +394,32 @@ export function useChessApp() {
     return { ok: true }
   }
 
+  const startReview = async () => {
+    if (reviewHere && reviewHere.status === 'running') return
+    const key = gameKey
+    const token = ++reviewToken.current
+    const startFen = game.startFen
+    const moves = game.history.map(h => h.uci)
+    setReview({ key, status: 'running', done: 0, total: moves.length + 1 })
+    const client = new AiClient() // its own worker, so the eval bar and hints keep working
+    const current = () => token === reviewToken.current
+    try {
+      const result = await runReview({
+        startFen, moves,
+        analyse: so_far => client.request({ type: 'analyse', startFen, moves: so_far, depth: REVIEW_DEPTH, timeMs: REVIEW_MS }),
+        onProgress: done => { if (current()) setReview(r => (r && r.key === key ? { ...r, done } : r)) },
+        isCancelled: () => !current(),
+      })
+      if (result && current()) setReview({ key, status: 'done', done: moves.length + 1, total: moves.length + 1, result })
+    } catch {
+      if (current()) setReview({ key, status: 'error' })
+    } finally {
+      client.terminate()
+    }
+  }
+
+  const cancelReview = () => { reviewToken.current++; setReview(null) }
+
   const choosePromotion = piece => {
     if (!promotion) return
     const m = game.pos.findMove(promotion.from, promotion.to, piece)
@@ -551,13 +592,13 @@ export function useChessApp() {
   return {
     settings, setup, session, game, phase, mode, plies, live, shownPly, viewPos, lastMove, checkSq,
     orientation, canInteract, aiToMove, timed, clockView, promotion, message, animate, evalScore,
-    archive, stats, material, overDismissed, humanColor, hint,
+    archive, stats, material, overDismissed, humanColor, hint, review: reviewHere, reviewArrow,
     hintInfo: { available: canHint, left: hintCount }, moveInputRef,
     actions: {
       startGame, newGame, rematch, tryMove, choosePromotion, cancelPromotion: () => setPromotion(null),
       targetsFor, undo, resign, offerDraw, agreeDraw, goTo, flip, updateSettings, updateSetup,
       importPgn, importFen, analyseCurrent, reviewArchived, deleteArchived, clearArchive, resetStats,
-      dismissOver: () => setOverDismissed(true), notify, requestHint, playTyped,
+      dismissOver: () => setOverDismissed(true), notify, requestHint, playTyped, startReview, cancelReview,
     },
   }
 }

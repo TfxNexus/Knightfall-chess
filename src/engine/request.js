@@ -25,5 +25,7 @@ export function handleRequest(searcher, data) {
     return { move: toWire(r.move), score: sign * r.score, depth: r.depth }
   }
   const r = searcher.think(pos, { maxDepth: depth || 4, timeMs: timeMs || 600 })
+  // 'analyse' is like 'eval' but also returns the engine's preferred move, for game review
+  if (type === 'analyse') return { move: toWire(r.move), score: sign * r.score, depth: r.depth }
   return { score: sign * r.score, depth: r.depth }
 }

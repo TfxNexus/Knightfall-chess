@@ -223,6 +223,32 @@
 .kf-moveinput label { color: var(--kf-muted); font-size: 12px; font-weight: 700; }
 .kf-moveinput input { font-size: 14px; }
 .kf-moveinput .kf-error { margin: 0; }
+.kf-review { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: #2b2926; border-bottom: 1px solid #3b3935; }
+.kf-review p { margin: 0; font-size: 13px; }
+.kf-review > button { align-self: flex-start; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--kf-raised); font-weight: 700; }
+.kf-review progress { width: 100%; height: 8px; accent-color: var(--kf-accent); }
+.kf-accuracy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.kf-accuracy span { color: var(--kf-muted); font-size: 12px; font-weight: 700; }
+.kf-graph { display: block; width: 100%; height: 64px; border-radius: 6px; background: #3a3835; cursor: pointer; }
+.kf-graph .area { fill: #e6e2d6; stroke: none; }
+.kf-graph .line { fill: none; stroke: #ffffff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.kf-graph .mid { stroke: rgba(0, 0, 0, 0.35); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.kf-graph .tick { stroke-width: 3; vector-effect: non-scaling-stroke; }
+.kf-graph .tick.mistake { stroke: #e58f2a; }
+.kf-graph .tick.blunder { stroke: #ca3431; }
+.kf-graph .now { stroke: var(--kf-accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.kf-review-note { min-height: 1.3em; color: var(--kf-muted); }
+.kf-review-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.kf-review-table th, .kf-review-table td { padding: 3px 6px; text-align: right; }
+.kf-review-table th:first-child { text-align: left; }
+.kf-review-table thead th { color: var(--kf-muted); font-weight: 700; }
+.kf-review-table .cls-inaccuracy th { color: #e6b422; }
+.kf-review-table .cls-mistake th { color: #e58f2a; }
+.kf-review-table .cls-blunder th { color: #e8605c; }
+.kf-mark { margin-left: 3px; font-size: 12px; font-weight: 800; }
+.kf-mark.inaccuracy { color: #e6b422; }
+.kf-mark.mistake { color: #e58f2a; }
+.kf-mark.blunder { color: #e8605c; }
 .kf-stats { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
 .kf-stats h3 { font-size: 13px; font-weight: 800; color: var(--kf-muted); }
 .kf-tablewrap { overflow-x: auto; }

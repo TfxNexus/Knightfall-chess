@@ -16,6 +16,7 @@ import { WHITE } from './engine/constants.js'
 import { MATE } from './engine/search.js'
 import { openingFor } from './engine/openings.js'
 import { announcementFor } from './ui/announce.js'
+import { reviewNote } from './ui/reviewText.js'
 import './chess.css'
 
 export const APP_NAME = 'Knightfall'
@@ -103,7 +104,7 @@ export default function ChessApp({ embedded = false }) {
               onMove={actions.tryMove}
               showCoords={settings.coords}
               hints={settings.hints}
-              hint={app.hint}
+              hint={app.hint || app.reviewArrow}
               animate={app.animate}
               positionKey={`${session ? session.id : 'setup'}:${app.viewPos.fen()}`}
               promotion={app.promotion}
@@ -152,6 +153,9 @@ export default function ChessApp({ embedded = false }) {
                 onRematch={actions.rematch}
                 onAnalyse={actions.analyseCurrent}
                 opening={opening}
+                review={app.review}
+                onReview={actions.startReview}
+                onCancelReview={actions.cancelReview}
                 moveInput={{ onSubmit: actions.playTyped, inputRef: app.moveInputRef }}
                 hint={{ enabled: mode === 'computer' || mode === 'local', available: app.hintInfo.available, left: app.hintInfo.left, onClick: actions.requestHint }}
               />
@@ -175,7 +179,7 @@ export default function ChessApp({ embedded = false }) {
         </aside>
       </div>
 
-      <div className="kf-sr" role="status" aria-live="polite" aria-atomic="true" data-testid="kf-announcer">{announcementFor(game, app.shownPly)}</div>
+      <div className="kf-sr" role="status" aria-live="polite" aria-atomic="true" data-testid="kf-announcer">{announcementFor(game, app.shownPly)}{app.review && app.review.status === 'done' ? ` ${reviewNote(app.review.result, app.shownPly)}` : ''}</div>
 
       {app.message && <div className="kf-toast" role="status">{app.message}</div>}
 
