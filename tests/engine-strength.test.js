@@ -174,7 +174,7 @@ describe('time management', () => {
     const fake = { think: (_pos, opts) => { seen = opts; return { move: null, score: 0, depth: 0 } } }
     handleRequest(fake, { type: 'best', startFen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', moves: [], level: 5, clock: { ms: 4000, incMs: 0 } })
     expect(seen.timeMs).toBeLessThanOrEqual(1000)
-    expect(seen.maxDepth).toBe(9)
+    expect(seen.maxDepth).toBe(LEVELS[4].maxDepth)
   })
 
   it('stops early enough that a search with a small budget returns on time', () => {
