@@ -249,6 +249,16 @@
 .kf-mark.inaccuracy { color: #e6b422; }
 .kf-mark.mistake { color: #e58f2a; }
 .kf-mark.blunder { color: #e8605c; }
+.kf-puzzles { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.kf-puzzles h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; }
+.kf-chip-level { padding: 1px 8px; border-radius: 10px; background: var(--kf-raised); color: var(--kf-muted); font-size: 11px; font-weight: 700; }
+.kf-puzzle-feedback { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--kf-panel-2); font-weight: 600; }
+.kf-puzzle-feedback.good { background: #34502a; }
+.kf-puzzle-feedback.bad { background: #5a2b29; }
+.kf-puzzle-record { display: flex; gap: 8px; margin: 0; }
+.kf-puzzle-record div { flex: 1; padding: 8px 10px; border-radius: 6px; background: var(--kf-panel-2); }
+.kf-puzzle-record dt { color: var(--kf-muted); font-size: 11px; font-weight: 700; }
+.kf-puzzle-record dd { margin: 2px 0 0; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .kf-stats { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
 .kf-stats h3 { font-size: 13px; font-weight: 800; color: var(--kf-muted); }
 .kf-tablewrap { overflow-x: auto; }

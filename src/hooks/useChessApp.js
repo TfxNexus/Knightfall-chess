@@ -5,6 +5,7 @@ import { moveToSan } from '../engine/san.js'
 import { parseTypedMove } from '../engine/entry.js'
 import { runReview } from '../engine/review.js'
 import { parseSquare } from '../engine/constants.js'
+import { PUZZLES, cleanPuzzleStats, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved, uciToMove } from '../puzzles/puzzles.js'
 import { cleanAppearance } from '../ui/appearance.js'
 import { openingFor } from '../engine/openings.js'
 import { START_FEN, WHITE, BLACK, F_KCASTLE, F_QCASTLE, F_PROMO } from '../engine/constants.js'
@@ -95,6 +96,9 @@ export function useChessApp() {
   const [hintState, setHintState] = useState(null) // { fen, from, to }
   const [hintBusy, setHintBusy] = useState(false)
   const [review, setReview] = useState(null) // { key, status, done, total, result }
+  const [puzzleStats, setPuzzleStats] = useState(() => cleanPuzzleStats(load('puzzles', null)))
+  const [puzzle, setPuzzle] = useState(null) // { id, step, status, mistakes, hinted, busy, feedback }
+  const [puzzleHint, setPuzzleHint] = useState(null) // { fen, from, to }
   const [clockView, setClockView] = useState(() => (boot && boot.clock ? { w: boot.clock.w, b: boot.clock.b } : { w: 0, b: 0 }))
 
   const clock = useRef({ w: 0, b: 0, running: null, last: 0 })
@@ -103,6 +107,7 @@ export function useChessApp() {
   const api = useRef({})
   const settingsRef = useRef(settings)
   const moveInputRef = useRef(null)
+  const puzzleTimer = useRef(0) // the pending opponent reply in a puzzle
   const reviewToken = useRef(0) // bumped to cancel a running review
   const recordedRef = useRef(new Set()) // session ids already counted in the stats
   const hintsRef = useRef(boot ? boot.hints : freshHints())
@@ -140,7 +145,9 @@ export function useChessApp() {
   const lastMove = shownPly > 0 ? game.history[shownPly - 1].move : null
   const checkSq = viewPos.inCheck() ? viewPos.kings[viewPos.turn === WHITE ? 0 : 1] : -1
   const aiToMove = phase === 'playing' && mode === 'computer' && game.turn !== humanColor
-  const canInteract = phase === 'playing' && live && !promotion && !aiToMove
+  const puzzleDef = mode === 'puzzle' && puzzle ? PUZZLES.find(p => p.id === puzzle.id) : null
+  const puzzleOpen = !!puzzleDef && puzzle.status === 'solving' && !puzzle.busy
+  const canInteract = phase === 'playing' && live && !promotion && !aiToMove && (mode !== 'puzzle' || puzzleOpen)
   const orientation = phase === 'playing' && mode === 'local' && settings.autoFlip && live
     ? (game.turn === WHITE ? 'w' : 'b')
     : (flipped ? 'b' : 'w')
@@ -149,6 +156,7 @@ export function useChessApp() {
   const hintCount = mode === 'computer' || mode === 'local' ? hintsLeft[hintSide] : 0
   const canHint = (mode === 'computer' || mode === 'local') && canInteract && hintCount > 0 && !hintBusy
   const hint = hintState && live && hintState.fen === viewFen ? hintState : null
+  const shownPuzzleHint = puzzleHint && live && puzzleHint.fen === viewFen ? puzzleHint : null
 
   // A review belongs to one exact game, so it disappears when the game changes.
   const gameKey = `${game.startFen}|${game.history.map(h => h.uci).join(' ')}`
@@ -167,7 +175,7 @@ export function useChessApp() {
   }
 
   const persistActive = (g, sess) => {
-    if (!sess || sess.mode === 'analysis' || g.result) return
+    if (!sess || sess.mode === 'analysis' || sess.mode === 'puzzle' || g.result) return
     save('active', {
       startFen: g.startFen, moves: g.history.map(h => h.uci), session: sess,
       clock: { w: clock.current.w, b: clock.current.b },
@@ -177,6 +185,7 @@ export function useChessApp() {
 
   const finish = (g, sess) => {
     clock.current.running = null
+    if (sess.mode === 'puzzle') return // puzzles are not games: nothing to save or count
     remove('active')
     setOverDismissed(false)
     setTimeout(() => playSound('end', settingsRef.current.sound), 280)
@@ -224,6 +233,7 @@ export function useChessApp() {
   }
 
   const commit = (m, viaDrag) => {
+    if (mode === 'puzzle') return puzzleCommit(m, viaDrag)
     setAnimate(!viaDrag)
     hintToken.current++
     const entry = game.play(m)
@@ -378,8 +388,7 @@ export function useChessApp() {
       setPromotion({ from, to, color: game.turn === WHITE ? 'w' : 'b', drag })
       return true
     }
-    commit(options[0], drag)
-    return true
+    return commit(options[0], drag) !== false
   }
 
   // Typed move entry: returns { ok } or { ok: false, message } for the move field to show.
@@ -392,6 +401,91 @@ export function useChessApp() {
     if (!r.move) return { ok: false, message: r.message }
     commit(r.move, false)
     return { ok: true }
+  }
+
+  // ---------- puzzles ----------
+  const updatePuzzleStats = fn => setPuzzleStats(prev => { const next = fn(prev); save('puzzles', next); return next })
+
+  const startPuzzle = id => {
+    if (phase === 'playing' && mode !== 'analysis' && mode !== 'puzzle') { notify('Finish your current game first'); return }
+    clearTimeout(puzzleTimer.current)
+    const def = (id && PUZZLES.find(p => p.id === id)) || pickPuzzle(puzzleStats, puzzle && puzzle.id)
+    const g = new Game(def.fen)
+    const side = g.turn === WHITE ? 'w' : 'b'
+    const sess = { id: Date.now().toString(36), mode: 'puzzle', humanColor: side, level: 3, tc: tcById('none'), names: { w: 'White', b: 'Black' } }
+    resetHints()
+    clock.current.running = null
+    setGame(g)
+    setSession(sess)
+    setViewPly(null)
+    setFlipped(side === 'b')
+    setPromotion(null)
+    setEvalState(null)
+    setOverDismissed(true)
+    setAnimate(true)
+    setPuzzleHint(null)
+    setPuzzle({ id: def.id, step: 0, status: 'solving', mistakes: 0, hinted: false, busy: false, feedback: null })
+    playSound('start', settingsRef.current.sound)
+  }
+
+  const puzzleCommit = (m, viaDrag) => {
+    if (!puzzleOpen) return false
+    const verdict = judgeMove(game.pos, puzzleDef, puzzle.step, m)
+    if (verdict === 'wrong') {
+      playSound('illegal', settingsRef.current.sound)
+      if (puzzle.mistakes === 0) updatePuzzleStats(recordMistake) // the streak ends on the first mistake
+      setPuzzle(p => ({ ...p, mistakes: p.mistakes + 1, feedback: 'wrong' }))
+      setPuzzleHint(null)
+      return false
+    }
+    setAnimate(!viaDrag)
+    setPuzzleHint(null)
+    const entry = game.play(m)
+    afterMove(entry, game, session)
+    if (verdict === 'solved') {
+      const clean = puzzle.mistakes === 0 && !puzzle.hinted
+      updatePuzzleStats(s => recordSolved(s, puzzle.id, { clean }))
+      setPuzzle(p => ({ ...p, status: 'solved', feedback: 'solved' }))
+      return true
+    }
+    // the opponent answers after a short pause
+    const reply = puzzleDef.solution[puzzle.step + 1]
+    setPuzzle(p => ({ ...p, step: p.step + 2, busy: true, feedback: 'correct' }))
+    puzzleTimer.current = setTimeout(() => {
+      const rm = uciToMove(game.pos, reply)
+      if (rm) { setAnimate(true); afterMove(game.play(rm), game, session) }
+      setPuzzle(p => (p ? { ...p, busy: false } : p))
+    }, 550)
+    return true
+  }
+
+  const puzzleHintAction = () => {
+    if (!puzzleOpen) return
+    const m = uciToMove(game.pos, puzzleDef.solution[puzzle.step])
+    if (!m) return
+    setPuzzleHint({ fen: game.fen, from: m.from, to: m.to })
+    setPuzzle(p => ({ ...p, hinted: true }))
+  }
+
+  const showPuzzleSolution = () => {
+    if (!puzzleOpen) return
+    const m = uciToMove(game.pos, puzzleDef.solution[puzzle.step])
+    if (m) setPuzzleHint({ fen: game.fen, from: m.from, to: m.to })
+    updatePuzzleStats(recordGaveUp)
+    setPuzzle(p => ({ ...p, status: 'gaveup' }))
+  }
+
+  const skipPuzzle = () => {
+    if (!puzzleOpen) return
+    updatePuzzleStats(recordGaveUp)
+    startPuzzle()
+  }
+
+  const exitPuzzles = () => {
+    clearTimeout(puzzleTimer.current)
+    setPuzzle(null)
+    setPuzzleHint(null)
+    newGame()
   }
 
   const startReview = async () => {
@@ -490,7 +584,7 @@ export function useChessApp() {
   const flip = () => setFlipped(f => !f)
 
   // keep the latest closures reachable from long-lived effects
-  useEffect(() => { api.current = { commit, finish, goTo, flip, shownPly, plies, requestHint, loadShared, notify, moveInputRef } })
+  useEffect(() => { api.current = { commit, finish, goTo, flip, shownPly, plies, requestHint: mode === 'puzzle' ? puzzleHintAction : requestHint, loadShared, notify, moveInputRef } })
 
   // ---------- share links opened while the app is running ----------
   useEffect(() => {
@@ -557,7 +651,7 @@ export function useChessApp() {
 
   // ---------- evaluation bar ----------
   useEffect(() => {
-    if (!settings.evalBar || !session) return
+    if (!settings.evalBar || !session || session.mode === 'puzzle') return
     let cancelled = false
     const t = setTimeout(() => {
       evalRef.current.request({
@@ -593,12 +687,14 @@ export function useChessApp() {
     settings, setup, session, game, phase, mode, plies, live, shownPly, viewPos, lastMove, checkSq,
     orientation, canInteract, aiToMove, timed, clockView, promotion, message, animate, evalScore,
     archive, stats, material, overDismissed, humanColor, hint, review: reviewHere, reviewArrow,
+    puzzleHint: shownPuzzleHint, puzzle, puzzleDef, puzzleStats,
     hintInfo: { available: canHint, left: hintCount }, moveInputRef,
     actions: {
       startGame, newGame, rematch, tryMove, choosePromotion, cancelPromotion: () => setPromotion(null),
       targetsFor, undo, resign, offerDraw, agreeDraw, goTo, flip, updateSettings, updateSetup,
       importPgn, importFen, analyseCurrent, reviewArchived, deleteArchived, clearArchive, resetStats,
       dismissOver: () => setOverDismissed(true), notify, requestHint, playTyped, startReview, cancelReview,
+      startPuzzle, puzzleHint: puzzleHintAction, showPuzzleSolution, skipPuzzle, exitPuzzles,
     },
   }
 }

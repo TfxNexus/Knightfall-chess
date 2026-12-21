@@ -29,6 +29,7 @@ dependencies are React and React DOM.
 - Stronger engine: a small opening book (levels Club and up), evaluation with mobility, king safety and rooks on open files, and time management that budgets the clock in timed games
 - Measured difficulty: `npm run bench:levels` plays the five levels against each other, and the README table shows the results
 - Game review: after a game (or for a loaded PGN) the engine classifies each move as best, good, inaccuracy, mistake or blunder, shows an accuracy score per side and an eval graph, marks moves in the list and draws the better move as an arrow. Reviews run in their own worker, and verdicts are also read out by the screen reader live region
+- Puzzle mode: 50 tactics (mate in one, win material) with a find the best move flow, hints, show solution, skip and a streak that only grows on clean solves. The record is kept on this device
 - Hints: three per side per game (against the computer and in pass and play). The engine draws a blue arrow for its best move, or press H
 - Analysis board: load any FEN or paste a PGN, then explore either side
 - Finished games are saved locally for review; PGN export and import
@@ -56,6 +57,7 @@ src/
     san.js         Algebraic notation and parsing
     game.js        Move history, results, PGN import and export
     entry.js       Turns typed text (e4, nf3, 0-0, e7e8q) into a legal move, with clear errors
+    (puzzles live in src/puzzles: data.js holds the positions, puzzles.js the rules and streak)
     review.js      Game review: winning chances, move classes, accuracy and the review loop
     book.js        Small opening book, matched by position, weighted random choice
     timing.js      How long the engine may think, given the clock
@@ -114,6 +116,24 @@ npm run bench:levels -- --report docs/level-strength.json
 
 Results are merged into `--out`, so a long run can be split into several short ones.
 Use `--time-scale 1` for real time limits (slow: a Master game can take several minutes).
+
+## Puzzles
+
+`src/puzzles/data.js` holds 50 puzzles, ordered from easiest to hardest. None were copied from a
+puzzle database. They were found by the engine in weak, noisy self-play with `scripts/mine-puzzles.js`
+and kept only when the solution is the single clearly best move at every step (or the only forced
+mate) and a very shallow search does not see it. A test asks the engine to solve every puzzle again.
+
+Be aware of what that gives you: most puzzles are single move "win material" tactics, five are
+mate in one, and there are no named themes (fork, pin and so on). The mix leans easy (39 easy,
+7 medium, 4 hard). Any move that gives checkmate is accepted, even if it is not the stored one.
+
+To check your own positions or mine more:
+
+```
+node scripts/mine-puzzles.js --fens my-positions.txt --out checked.json
+node scripts/mine-puzzles.js --games 80 --seed 1 --seconds 280 --out mined.json
+```
 
 ## Testing
 

@@ -8,6 +8,7 @@ import { SetupPanel } from './ui/SetupPanel.jsx'
 import { GamesPanel } from './ui/GamesPanel.jsx'
 import { SettingsPanel } from './ui/SettingsPanel.jsx'
 import { StatsPanel } from './ui/StatsPanel.jsx'
+import { PuzzlePanel } from './ui/PuzzlePanel.jsx'
 import { ConfirmDialog, GameOver } from './ui/Dialogs.jsx'
 import { Piece } from './ui/pieces.jsx'
 import { PieceSetContext } from './ui/pieceSet.js'
@@ -21,7 +22,7 @@ import './chess.css'
 
 export const APP_NAME = 'Knightfall'
 
-const TABS = [['play', 'Play'], ['games', 'Games'], ['stats', 'Stats'], ['settings', 'Settings']]
+const TABS = [['play', 'Play'], ['games', 'Games'], ['puzzles', 'Puzzles'], ['stats', 'Stats'], ['settings', 'Settings']]
 
 function statusLine(app) {
   const { phase, mode, game, aiToMove, session, shownPly, live } = app
@@ -104,14 +105,14 @@ export default function ChessApp({ embedded = false }) {
               onMove={actions.tryMove}
               showCoords={settings.coords}
               hints={settings.hints}
-              hint={app.hint || app.reviewArrow}
+              hint={app.hint || app.reviewArrow || app.puzzleHint}
               animate={app.animate}
               positionKey={`${session ? session.id : 'setup'}:${app.viewPos.fen()}`}
               promotion={app.promotion}
               onPromote={actions.choosePromotion}
               onCancelPromotion={actions.cancelPromotion}
             >
-              {phase === 'over' && !app.overDismissed && app.live && (
+              {phase === 'over' && mode !== 'puzzle' && !app.overDismissed && app.live && (
                 <GameOver
                   result={game.result}
                   showRematch={mode !== 'analysis'}
@@ -135,7 +136,7 @@ export default function ChessApp({ embedded = false }) {
           <div className="kf-status" role="status" aria-live="polite">{tab === 'play' ? statusLine(app) : ''}</div>
 
           <div className="kf-tabbody">
-            {tab === 'play' && (phase === 'setup' ? (
+            {tab === 'play' && mode !== 'puzzle' && (phase === 'setup' ? (
               <SetupPanel setup={setup} onChange={actions.updateSetup} onStart={() => actions.startGame(setup)} />
             ) : (
               <MovePanel
@@ -171,6 +172,21 @@ export default function ChessApp({ embedded = false }) {
                 onClear={actions.clearArchive}
                 onImportPgn={t => { const r = actions.importPgn(t); if (r.ok) setTab('play'); return r }}
                 onImportFen={t => { const r = actions.importFen(t); if (r.ok) setTab('play'); return r }}
+              />
+            )}
+            {(tab === 'puzzles' || (tab === 'play' && mode === 'puzzle')) && (
+              <PuzzlePanel
+                active={mode === 'puzzle'}
+                puzzle={app.puzzle}
+                def={app.puzzleDef}
+                stats={app.puzzleStats}
+                blocked={phase === 'playing' && mode !== 'analysis' && mode !== 'puzzle'}
+                onStart={() => { actions.startPuzzle(); setTab('puzzles') }}
+                onHint={actions.puzzleHint}
+                onSolution={actions.showPuzzleSolution}
+                onSkip={actions.skipPuzzle}
+                onNext={() => actions.startPuzzle()}
+                onExit={() => { actions.exitPuzzles(); setTab('play') }}
               />
             )}
             {tab === 'stats' && <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />}
