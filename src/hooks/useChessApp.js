@@ -4,7 +4,7 @@ import { Position } from '../engine/position.js'
 import { moveToSan } from '../engine/san.js'
 import { parseTypedMove } from '../engine/entry.js'
 import { runReview } from '../engine/review.js'
-import { parseSquare } from '../engine/constants.js'
+import { parseSquare, squareName, QUEEN } from '../engine/constants.js'
 import { PUZZLES, cleanPuzzleStats, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved, uciToMove } from '../puzzles/puzzles.js'
 import { cleanAppearance } from '../ui/appearance.js'
 import { openingFor } from '../engine/openings.js'
@@ -29,7 +29,7 @@ export const TIME_CONTROLS = [
 ]
 export const tcById = id => TIME_CONTROLS.find(t => t.id === id) || TIME_CONTROLS[8]
 
-export const DEFAULT_SETTINGS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
+export const DEFAULT_SETTINGS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, premoves: true, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
 export const DEFAULT_SETUP = { mode: 'computer', color: 'w', level: 3, tcId: 'rapid-10' }
 
 export const HINTS_PER_SIDE = 3
@@ -99,6 +99,7 @@ export function useChessApp() {
   const [puzzleStats, setPuzzleStats] = useState(() => cleanPuzzleStats(load('puzzles', null)))
   const [puzzle, setPuzzle] = useState(null) // { id, step, status, mistakes, hinted, busy, feedback }
   const [puzzleHint, setPuzzleHint] = useState(null) // { fen, from, to }
+  const [premove, setPremove] = useState(null) // { from, to } queued while the computer thinks
   const [clockView, setClockView] = useState(() => (boot && boot.clock ? { w: boot.clock.w, b: boot.clock.b } : { w: 0, b: 0 }))
 
   const clock = useRef({ w: 0, b: 0, running: null, last: 0 })
@@ -156,6 +157,11 @@ export function useChessApp() {
   const hintCount = mode === 'computer' || mode === 'local' ? hintsLeft[hintSide] : 0
   const canHint = (mode === 'computer' || mode === 'local') && canInteract && hintCount > 0 && !hintBusy
   const hint = hintState && live && hintState.fen === viewFen ? hintState : null
+  // A premove: while the computer is thinking you can queue one move. It is played the moment
+  // it is your turn, if it is legal by then, and dropped quietly if it is not.
+  const humanSign = session && session.humanColor === 'b' ? BLACK : WHITE
+  const canPremove = settings.premoves && mode === 'computer' && phase === 'playing' && live && aiToMove && !promotion
+  const shownPremove = premove && canPremove ? premove : null
   const shownPuzzleHint = puzzleHint && live && puzzleHint.fen === viewFen ? puzzleHint : null
 
   // A review belongs to one exact game, so it disappears when the game changes.
@@ -185,6 +191,7 @@ export function useChessApp() {
 
   const finish = (g, sess) => {
     clock.current.running = null
+    setPremove(null)
     if (sess.mode === 'puzzle') return // puzzles are not games: nothing to save or count
     remove('active')
     setOverDismissed(false)
@@ -242,6 +249,7 @@ export function useChessApp() {
 
   // ---------- actions ----------
   const resetHints = () => {
+    setPremove(null) // every new game or position also clears a queued premove
     hintToken.current++
     hintsRef.current = freshHints()
     setHintsLeft(hintsRef.current)
@@ -381,6 +389,12 @@ export function useChessApp() {
   const resetStats = () => { const e = emptyStats(); setStats(e); save('stats', e) }
 
   const tryMove = (from, to, { drag = false } = {}) => {
+    if (canPremove) {
+      if (!premoveMoves(from).some(m => m.to === to)) { playSound('illegal', settings.sound); return false }
+      setPremove({ from, to })
+      notify(`Premove ${squareName(from)} to ${squareName(to)}. Press Escape to cancel.`)
+      return true
+    }
     if (!canInteract) return false
     const options = game.movesFrom(from).filter(m => m.to === to)
     if (!options.length) { playSound('illegal', settings.sound); return false }
@@ -522,7 +536,21 @@ export function useChessApp() {
     if (m) commit(m, viaDrag)
   }
 
+  // Where a piece could go if it were your move now. Checks are ignored here and tested when
+  // the premove is actually played.
+  const premoveMoves = sq => {
+    const pos = new Position(game.fen)
+    pos.turn = humanSign
+    pos.ep = -1
+    return pos.pseudoMoves().filter(m => m.from === sq)
+  }
+
   const targetsFor = sq => {
+    if (canPremove) {
+      const seen = new Map()
+      for (const m of premoveMoves(sq)) seen.set(m.to, { to: m.to, capture: m.captured !== 0 })
+      return [...seen.values()]
+    }
     if (!canInteract) return []
     const seen = new Map()
     for (const m of game.movesFrom(sq)) seen.set(m.to, { to: m.to, capture: m.captured !== 0 })
@@ -530,6 +558,7 @@ export function useChessApp() {
   }
 
   const undo = () => {
+    setPremove(null)
     if (!session || (game.result && mode !== 'analysis') || !plies) return
     hintToken.current++
     setHintBusy(false)
@@ -584,7 +613,19 @@ export function useChessApp() {
   const flip = () => setFlipped(f => !f)
 
   // keep the latest closures reachable from long-lived effects
-  useEffect(() => { api.current = { commit, finish, goTo, flip, shownPly, plies, requestHint: mode === 'puzzle' ? puzzleHintAction : requestHint, loadShared, notify, moveInputRef } })
+  useEffect(() => { api.current = { cancelPremove: () => setPremove(null), commit, finish, goTo, flip, shownPly, plies, requestHint: mode === 'puzzle' ? puzzleHintAction : requestHint, loadShared, notify, moveInputRef } })
+
+  // ---------- premove: play it as soon as it is our turn ----------
+  useEffect(() => {
+    if (!premove || aiToMove || phase !== 'playing' || mode !== 'computer' || !live || promotion) return undefined
+    const t = setTimeout(() => {
+      setPremove(null)
+      const m = game.legalMoves().find(x => x.from === premove.from && x.to === premove.to && (!x.promo || x.promo === QUEEN))
+      if (m) api.current.commit(m, false)
+      else api.current.notify('Premove cancelled, it is not legal any more')
+    }, 120)
+    return () => clearTimeout(t)
+  }, [premove, aiToMove, phase, mode, live, promotion, game, plies])
 
   // ---------- share links opened while the app is running ----------
   useEffect(() => {
@@ -673,6 +714,7 @@ export function useChessApp() {
       else if (e.key === 'ArrowUp' || e.key === 'Home') { e.preventDefault(); a.goTo(0) }
       else if (e.key === 'ArrowDown' || e.key === 'End') { e.preventDefault(); a.goTo(a.plies) }
       else if (e.key === 'f' || e.key === 'F') a.flip()
+      else if (e.key === 'Escape') a.cancelPremove()
       else if (e.key === 'h' || e.key === 'H') a.requestHint()
       else if (e.key === '/' && a.moveInputRef.current) { e.preventDefault(); a.moveInputRef.current.focus() }
     }
@@ -688,6 +730,7 @@ export function useChessApp() {
     orientation, canInteract, aiToMove, timed, clockView, promotion, message, animate, evalScore,
     archive, stats, material, overDismissed, humanColor, hint, review: reviewHere, reviewArrow,
     puzzleHint: shownPuzzleHint, puzzle, puzzleDef, puzzleStats,
+    premove: shownPremove, canPremove, humanSign,
     hintInfo: { available: canHint, left: hintCount }, moveInputRef,
     actions: {
       startGame, newGame, rematch, tryMove, choosePromotion, cancelPromotion: () => setPromotion(null),

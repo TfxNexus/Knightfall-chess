@@ -22,7 +22,7 @@ async function copy(text, notify, label) {
   }
 }
 
-export function GamesPanel({ archive, game, session, onReview, onDelete, onClear, onImportPgn, onImportFen, notify }) {
+export function GamesPanel({ archive, game, session, onReview, onDelete, onClear, onImportPgn, onImportFen, onEditor, notify }) {
   const [pgn, setPgn] = useState('')
   const [fen, setFen] = useState('')
   const [pgnError, setPgnError] = useState('')
@@ -49,6 +49,7 @@ export function GamesPanel({ archive, game, session, onReview, onDelete, onClear
           <button type="button" disabled={!hasGame} onClick={() => copy(sessionPgn(), notify, 'PGN')}><Icon name="copy" /> Copy PGN</button>
           <button type="button" disabled={!hasGame} onClick={() => download('knightfall-game.pgn', sessionPgn())}><Icon name="download" /> Download</button>
           <button type="button" disabled={!hasGame} onClick={copyShareLink}><Icon name="link" /> Share link</button>
+          {onEditor && <button type="button" onClick={onEditor}><Icon name="hand" /> Edit position</button>}
           <button type="button" onClick={() => copy(game.fen, notify, 'FEN')}><Icon name="copy" /> Copy FEN</button>
         </div>
       </section>

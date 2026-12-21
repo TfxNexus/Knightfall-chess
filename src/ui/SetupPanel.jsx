@@ -4,7 +4,7 @@ import { Piece } from './pieces.jsx'
 
 const GROUPS = ['Bullet', 'Blitz', 'Rapid', 'Untimed']
 
-export function SetupPanel({ setup, onChange, onStart }) {
+export function SetupPanel({ setup, onChange, onStart, onEditor }) {
   return (
     <div className="kf-setup">
       <div className="kf-seg" role="radiogroup" aria-label="Opponent">
@@ -57,6 +57,7 @@ export function SetupPanel({ setup, onChange, onStart }) {
       </fieldset>
 
       <button type="button" className="kf-start" onClick={onStart}>Start game</button>
+      {onEditor && <button type="button" className="kf-linkbtn" onClick={onEditor}>Set up a position in the board editor</button>}
     </div>
   )
 }

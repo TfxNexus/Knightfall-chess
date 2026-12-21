@@ -9,6 +9,7 @@ import { GamesPanel } from './ui/GamesPanel.jsx'
 import { SettingsPanel } from './ui/SettingsPanel.jsx'
 import { StatsPanel } from './ui/StatsPanel.jsx'
 import { PuzzlePanel } from './ui/PuzzlePanel.jsx'
+import { BoardEditor } from './ui/BoardEditor.jsx'
 import { ConfirmDialog, GameOver } from './ui/Dialogs.jsx'
 import { Piece } from './ui/pieces.jsx'
 import { PieceSetContext } from './ui/pieceSet.js'
@@ -29,7 +30,7 @@ function statusLine(app) {
   if (phase === 'setup') return 'Choose how you want to play'
   if (phase === 'over') return 'Game over'
   if (!live) return `Reviewing move ${shownPly} of ${game.history.length}`
-  if (aiToMove) return `${levelById(session.level).name} is thinking`
+  if (aiToMove) return `${levelById(session.level).name} is thinking${app.premove ? '. Premove set, Escape cancels it' : app.canPremove ? '. You can queue a premove' : ''}`
   if (game.inCheck) return `${game.turn === WHITE ? 'White' : 'Black'} is in check`
   if (mode === 'computer') return 'Your move'
   return `${game.turn === WHITE ? 'White' : 'Black'} to move`
@@ -39,6 +40,7 @@ export default function ChessApp({ embedded = false }) {
   const app = useChessApp()
   const { settings, setup, session, game, phase, mode, orientation, actions } = app
   const [tab, setTab] = useState('play')
+  const [editor, setEditor] = useState(null) // { fen } while the board editor is open
   const [confirm, setConfirm] = useState(null)
 
   // before a game starts the board previews the colour the player picked
@@ -90,6 +92,16 @@ export default function ChessApp({ embedded = false }) {
       )}
 
       <div className="kf-layout">
+        {editor ? (
+          <BoardEditor
+            initialFen={editor.fen}
+            canStart={!(phase === 'playing' && mode !== 'analysis' && mode !== 'puzzle')}
+            notify={actions.notify}
+            onClose={() => setEditor(null)}
+            onPlay={fen => { actions.startGame({ ...setup, mode: 'computer', fen }); setEditor(null); setTab('play') }}
+            onAnalyse={fen => { const r = actions.importFen(fen); if (r.ok) { setEditor(null); setTab('play') } }}
+          />
+        ) : (<>
         <section className="kf-stage" aria-label="Game board">
           {bar(topColor)}
           <div className="kf-boardline">
@@ -99,13 +111,14 @@ export default function ChessApp({ embedded = false }) {
               orientation={boardOrientation}
               lastMove={app.lastMove}
               checkSq={app.checkSq}
-              turn={game.turn}
-              interactive={app.canInteract}
+              turn={app.canPremove ? app.humanSign : game.turn}
+              interactive={app.canInteract || app.canPremove}
               getTargets={actions.targetsFor}
               onMove={actions.tryMove}
               showCoords={settings.coords}
               hints={settings.hints}
               hint={app.hint || app.reviewArrow || app.puzzleHint}
+              premove={app.premove}
               animate={app.animate}
               positionKey={`${session ? session.id : 'setup'}:${app.viewPos.fen()}`}
               promotion={app.promotion}
@@ -137,7 +150,7 @@ export default function ChessApp({ embedded = false }) {
 
           <div className="kf-tabbody">
             {tab === 'play' && mode !== 'puzzle' && (phase === 'setup' ? (
-              <SetupPanel setup={setup} onChange={actions.updateSetup} onStart={() => actions.startGame(setup)} />
+              <SetupPanel setup={setup} onChange={actions.updateSetup} onStart={() => actions.startGame(setup)} onEditor={() => setEditor({ fen: null })} />
             ) : (
               <MovePanel
                 game={game}
@@ -170,6 +183,7 @@ export default function ChessApp({ embedded = false }) {
                 onReview={id => { actions.reviewArchived(id); setTab('play') }}
                 onDelete={actions.deleteArchived}
                 onClear={actions.clearArchive}
+                onEditor={() => setEditor({ fen: game.fen })}
                 onImportPgn={t => { const r = actions.importPgn(t); if (r.ok) setTab('play'); return r }}
                 onImportFen={t => { const r = actions.importFen(t); if (r.ok) setTab('play'); return r }}
               />
@@ -193,6 +207,7 @@ export default function ChessApp({ embedded = false }) {
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
         </aside>
+        </>)}
       </div>
 
       <div className="kf-sr" role="status" aria-live="polite" aria-atomic="true" data-testid="kf-announcer">{announcementFor(game, app.shownPly)}{app.review && app.review.status === 'done' ? ` ${reviewNote(app.review.result, app.shownPly)}` : ''}</div>

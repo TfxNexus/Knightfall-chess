@@ -30,6 +30,8 @@ dependencies are React and React DOM.
 - Measured difficulty: `npm run bench:levels` plays the five levels against each other, and the README table shows the results
 - Game review: after a game (or for a loaded PGN) the engine classifies each move as best, good, inaccuracy, mistake or blunder, shows an accuracy score per side and an eval graph, marks moves in the list and draws the better move as an arrow. Reviews run in their own worker, and verdicts are also read out by the screen reader live region
 - Puzzle mode: 50 tactics (mate in one, win material) with a find the best move flow, hints, show solution, skip and a streak that only grows on clean solves. The record is kept on this device
+- Premoves: while the computer is thinking, queue one move (a red arrow shows it). It plays the instant it is your turn if it is still legal, and Escape cancels it. Can be switched off in settings
+- Board editor: set up any position by dragging pieces from a tray or around the board, or by clicking. Drop a piece off the board to remove it. It checks the position is valid, and you can analyse it or play the computer from it
 - Hints: three per side per game (against the computer and in pass and play). The engine draws a blue arrow for its best move, or press H
 - Analysis board: load any FEN or paste a PGN, then explore either side
 - Finished games are saved locally for review; PGN export and import
@@ -56,6 +58,7 @@ src/
     position.js    0x88 board, legal move generation, make/unmake, Zobrist hashing
     san.js         Algebraic notation and parsing
     game.js        Move history, results, PGN import and export
+    editor.js      Board editor helpers: squares to FEN, castling rights and position checks
     entry.js       Turns typed text (e4, nf3, 0-0, e7e8q) into a legal move, with clear errors
     (puzzles live in src/puzzles: data.js holds the positions, puzzles.js the rules and streak)
     review.js      Game review: winning chances, move classes, accuracy and the review loop

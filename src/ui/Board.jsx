@@ -37,7 +37,7 @@ function Arrow({ from, to, orientation, className = 'kf-arrow' }) {
 
 export function Board({
   board, orientation, lastMove, checkSq, turn, interactive, getTargets, onMove,
-  showCoords, hints, hint, animate, positionKey, promotion, onPromote, onCancelPromotion, children,
+  showCoords, hints, hint, premove, animate, positionKey, promotion, onPromote, onCancelPromotion, children,
 }) {
   const boardRef = useRef(null)
   const [sel, setSel] = useState({ key: '', sq: -1 })
@@ -138,6 +138,7 @@ export function Board({
       const cls = ['kf-sq', dark ? 'dark' : 'light']
       if (isLast) cls.push('last')
       if (sq === selected) cls.push('selected')
+      if (premove && (premove.from === sq || premove.to === sq)) cls.push('premove')
       if (activeMarks.hl.includes(sq)) cls.push('marked')
       squares.push(
         <div key={sq} className={cls.join(' ')} data-square={FILES[sq & 7] + ((sq >> 4) + 1)}>
@@ -230,6 +231,7 @@ export function Board({
       >
         <div className="kf-squares">{squares}</div>
         <svg className="kf-marks" viewBox="0 0 8 8" aria-hidden="true">
+          {premove && <Arrow from={premove.from} to={premove.to} orientation={orientation} className="kf-arrow kf-premove-arrow" />}
           {hint && <Arrow from={hint.from} to={hint.to} orientation={orientation} className="kf-arrow kf-hint-arrow" />}
           {activeMarks.arrows.map(([f, t]) => <Arrow key={`${f}-${t}`} from={f} to={t} orientation={orientation} />)}
         </svg>

@@ -39,6 +39,7 @@ export function SettingsPanel({ settings, onChange }) {
       <Toggle id="kf-eval" label="Evaluation bar" hint="Shows who is better, calculated by the engine" checked={settings.evalBar} onChange={v => onChange({ evalBar: v })} />
       <h3>Game</h3>
       <Toggle id="kf-sound" label="Sound effects" checked={settings.sound} onChange={v => onChange({ sound: v })} />
+      <Toggle id="kf-premoves" label="Premoves" hint="Queue a move while the computer is thinking" checked={settings.premoves} onChange={v => onChange({ premoves: v })} />
       <Toggle id="kf-autoflip" label="Flip board each turn" hint="In pass and play, face the player who is moving" checked={settings.autoFlip} onChange={v => onChange({ autoFlip: v })} />
       <h3>Shortcuts</h3>
       <dl className="kf-keys">
@@ -46,6 +47,7 @@ export function SettingsPanel({ settings, onChange }) {
         <dt>↑ ↓</dt><dd>Jump to start or end</dd>
         <dt>F</dt><dd>Flip the board</dd>
         <dt>/</dt><dd>Type a move</dd>
+        <dt>Esc</dt><dd>Cancel a premove</dd>
         <dt>H</dt><dd>Show a hint</dd>
         <dt>Right-drag</dt><dd>Draw an arrow</dd>
         <dt>Right-click</dt><dd>Mark a square</dd>
