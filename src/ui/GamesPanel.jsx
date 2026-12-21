@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Icon } from './Icon.jsx'
 import { resultBadge } from './format.js'
 import { levelById } from '../engine/levels.js'
+import { shareUrl, LONG_LINK } from '../share.js'
 
 function download(name, text) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/x-chess-pgn' }))
@@ -30,6 +31,16 @@ export function GamesPanel({ archive, game, session, onReview, onDelete, onClear
   const sessionPgn = () => game.pgn(session ? { White: session.names.w, Black: session.names.b } : {})
   const hasGame = game.history.length > 0
 
+  const copyShareLink = async () => {
+    const url = shareUrl(sessionPgn())
+    try {
+      await navigator.clipboard.writeText(url)
+      notify(url.length > LONG_LINK ? 'Share link copied. It is long, so some apps may cut it off.' : 'Share link copied')
+    } catch {
+      notify('Copy was blocked by the browser')
+    }
+  }
+
   return (
     <div className="kf-games">
       <section>
@@ -37,6 +48,7 @@ export function GamesPanel({ archive, game, session, onReview, onDelete, onClear
         <div className="kf-row">
           <button type="button" disabled={!hasGame} onClick={() => copy(sessionPgn(), notify, 'PGN')}><Icon name="copy" /> Copy PGN</button>
           <button type="button" disabled={!hasGame} onClick={() => download('knightfall-game.pgn', sessionPgn())}><Icon name="download" /> Download</button>
+          <button type="button" disabled={!hasGame} onClick={copyShareLink}><Icon name="link" /> Share link</button>
           <button type="button" onClick={() => copy(game.fen, notify, 'FEN')}><Icon name="copy" /> Copy FEN</button>
         </div>
       </section>

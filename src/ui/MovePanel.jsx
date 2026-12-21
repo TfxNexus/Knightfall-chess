@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Icon } from './Icon.jsx'
 import { describeResult } from './format.js'
+import { MoveInput } from './MoveInput.jsx'
 
 const PIECE_GLYPH = { N: '♘', B: '♗', R: '♖', Q: '♕', K: '♔' }
 
@@ -9,7 +10,7 @@ function figurine(san) {
   return PIECE_GLYPH[first] ? PIECE_GLYPH[first] + san.slice(1) : san
 }
 
-export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip, onUndo, onDraw, onResign, onNew, onRematch, onAnalyse }) {
+export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip, onUndo, onDraw, onResign, onNew, onRematch, onAnalyse, hint, opening, moveInput }) {
   const listRef = useRef(null)
   const entries = game.history
   const parts = game.startFen.split(' ')
@@ -44,6 +45,7 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
 
   return (
     <div className="kf-moves">
+      {opening && <p className="kf-opening"><b>{opening.eco}</b> {opening.name}</p>}
       <div className="kf-movelist" ref={listRef} tabIndex={0} aria-label="Move list">
         {rows.length === 0 && <p className="kf-empty">Moves will appear here. Use the arrow keys to step through the game.</p>}
         {rows.map((pair, r) => (
@@ -61,6 +63,8 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
         </div>
       )}
 
+      {phase === 'playing' && moveInput && <MoveInput onSubmit={moveInput.onSubmit} inputRef={moveInput.inputRef} />}
+
       <div className="kf-nav" role="toolbar" aria-label="Move navigation">
         <button type="button" onClick={() => onGoTo(0)} aria-label="First position" disabled={shownPly === 0}><Icon name="first" /></button>
         <button type="button" onClick={() => onGoTo(shownPly - 1)} aria-label="Previous move" disabled={shownPly === 0}><Icon name="prev" /></button>
@@ -72,6 +76,11 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
       {phase === 'playing' ? (
         <div className="kf-actions">
           <button type="button" onClick={onUndo} disabled={!canUndo}><Icon name="undo" /> {mode === 'analysis' ? 'Undo' : 'Takeback'}</button>
+          {hint && hint.enabled && (
+            <button type="button" onClick={hint.onClick} disabled={!hint.available} title="Show a hint (H)" aria-label={`Hint, ${hint.left} left`}>
+              <Icon name="bulb" /> Hint ({hint.left})
+            </button>
+          )}
           {mode !== 'analysis' && <button type="button" onClick={onDraw}><span className="half">½</span> Draw</button>}
           {mode !== 'analysis' && <button type="button" className="danger" onClick={onResign}><Icon name="flag" /> Resign</button>}
           {mode === 'analysis' && <button type="button" onClick={onNew}><Icon name="plus" /> New game</button>}

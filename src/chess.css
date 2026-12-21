@@ -28,6 +28,10 @@
 .kf[data-theme='walnut'] { --sq-light: #f0d9b5; --sq-dark: #b58863; }
 .kf[data-theme='ocean'] { --sq-light: #dee3e6; --sq-dark: #8ca2ad; }
 .kf[data-theme='slate'] { --sq-light: #e4e2dd; --sq-dark: #6c7a94; }
+.kf[data-theme='midnight'] { --sq-light: #a9b4cf; --sq-dark: #3f4a6b; }
+.kf[data-theme='lavender'] { --sq-light: #ebe6f3; --sq-dark: #8f7fb5; }
+.kf[data-theme='sand'] { --sq-light: #f5e9c8; --sq-dark: #c9a15a; }
+.kf[data-theme='contrast'] { --sq-light: #f4f4f4; --sq-dark: #555555; }
 .kf.embedded { min-height: 0; --chrome: 300px; border-radius: 14px; margin: 16px 0 32px; padding: 4px 0; }
 
 .kf *, .kf *::before, .kf *::after { box-sizing: border-box; }
@@ -76,8 +80,16 @@
 .kf-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
 .kf-arrow line { stroke: rgba(255, 170, 0, 0.85); }
 .kf-arrow polygon { fill: rgba(255, 170, 0, 0.85); }
+.kf-hint-arrow line { stroke: rgba(66, 165, 245, 0.92); }
+.kf-hint-arrow polygon { fill: rgba(66, 165, 245, 0.92); }
 
 .kf-piece { display: block; width: 100%; height: 100%; overflow: visible; }
+.kf-piece[data-c='w'] { --fill: #f6f3ea; --stroke: #2b2926; --accent: #2b2926; }
+.kf-piece[data-c='b'] { --fill: #3a3835; --stroke: #0f0e0d; --accent: #f6f3ea; }
+.kf[data-piece-style='outline'] .kf-piece[data-c='w'] { --fill: #fffdf8; --stroke: #1f1d1b; }
+.kf[data-piece-style='outline'] .kf-piece[data-c='b'] { --fill: #262422; --stroke: #a8a396; }
+.kf[data-piece-style='outline'] .kf-piece .shape * { stroke-width: 0.8; }
+.kf[data-piece-style='outline'] .kf-piece .shape .cross { stroke-width: 1.4; }
 .kf-piece .shape * { fill: var(--fill); stroke: var(--stroke); stroke-width: 1.5; }
 .kf-piece .shape [fill='none'] { fill: none; }
 .kf-piece .shape .eye { fill: var(--accent); stroke: none; }
@@ -136,6 +148,8 @@
 
 .kf-moves { display: flex; flex-direction: column; height: 100%; }
 .kf-movelist { flex: 1; min-height: 80px; overflow-y: auto; background: var(--kf-panel-2); position: relative; }
+.kf-opening { padding: 8px 16px; background: #2b2926; border-bottom: 1px solid #3b3935; font-weight: 600; font-size: 13px; }
+.kf-opening b { margin-right: 6px; padding: 1px 6px; border-radius: 4px; background: var(--kf-raised); color: var(--kf-muted); font-size: 12px; }
 .kf-empty { color: var(--kf-muted); padding: 16px; font-size: 13px; }
 .kf-moverow { display: grid; grid-template-columns: 44px 1fr 1fr; align-items: center; padding: 1px 6px 1px 0; }
 .kf-moverow:nth-child(odd) { background: rgba(255, 255, 255, 0.025); }
@@ -149,8 +163,8 @@
 .kf-nav { display: flex; gap: 4px; padding: 8px 10px 0; }
 .kf-nav button { flex: 1; display: grid; place-items: center; padding: 8px; border: 0; border-radius: 6px; background: var(--kf-raised); }
 .kf-nav button:hover:not(:disabled) { background: var(--kf-raised-hover); }
-.kf-actions { display: flex; gap: 6px; padding: 8px 10px 12px; }
-.kf-actions button, .kf-row button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; padding: 10px 12px; border: 0; border-radius: 6px; background: var(--kf-raised); font-weight: 700; }
+.kf-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 12px; }
+.kf-actions button, .kf-row button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto; padding: 10px 12px; border: 0; border-radius: 6px; background: var(--kf-raised); font-weight: 700; }
 .kf-actions button:hover:not(:disabled), .kf-row button:hover:not(:disabled) { background: var(--kf-raised-hover); }
 .kf-actions .half { font-size: 17px; line-height: 1; }
 .kf button.primary { background: var(--kf-accent); color: var(--kf-accent-ink); }
@@ -205,6 +219,21 @@
 .kf-archive-main small { color: var(--kf-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kf-archive button { border: 0; border-radius: 6px; background: var(--kf-raised); padding: 6px 10px; font-weight: 700; font-size: 12px; }
 .kf-archive button.icon { padding: 6px; display: grid; place-items: center; }
+.kf-moveinput { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 0; }
+.kf-moveinput label { color: var(--kf-muted); font-size: 12px; font-weight: 700; }
+.kf-moveinput input { font-size: 14px; }
+.kf-moveinput .kf-error { margin: 0; }
+.kf-stats { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.kf-stats h3 { font-size: 13px; font-weight: 800; color: var(--kf-muted); }
+.kf-tablewrap { overflow-x: auto; }
+.kf-stats table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.kf-stats th, .kf-stats td { padding: 9px 8px; text-align: right; }
+.kf-stats th:first-child { text-align: left; }
+.kf-stats thead th { color: var(--kf-muted); font-size: 12px; font-weight: 700; border-bottom: 1px solid #3b3935; }
+.kf-stats tbody tr:nth-child(odd) { background: var(--kf-panel-2); }
+.kf-stats tfoot th, .kf-stats tfoot td { border-top: 1px solid #4a4845; font-weight: 800; }
+.kf-note { color: var(--kf-muted); font-size: 12px; }
+.kf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .kf-chip { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; font-weight: 800; background: #5a5753; }
 .kf-chip.w { background: #4d7a2a; }
 .kf-chip.l { background: #a8433b; }
@@ -212,6 +241,8 @@
 .kf-themes button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid transparent; border-radius: 8px; background: var(--kf-raised); font-weight: 600; }
 .kf-themes button.on { border-color: var(--kf-accent); }
 .kf-themes .swatch { width: 30px; height: 30px; border-radius: 5px; flex: none; }
+.kf-themes .kf-preview { display: flex; align-items: center; width: auto; height: 34px; padding: 0 4px; background: #5d6b4a; }
+.kf-preview .kf-piece { width: 30px; height: 30px; }
 .kf-toggle { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; cursor: pointer; }
 .kf-toggle span { display: flex; flex-direction: column; }
 .kf-toggle small { color: var(--kf-muted); font-size: 12px; }
