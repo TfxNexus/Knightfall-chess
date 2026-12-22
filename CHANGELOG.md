@@ -13,6 +13,7 @@ History before these docs were added is in `git log`.
 - Level benchmark re-run with 20 to 24 games per pairing.
 
 ### Added
+- Optional sign-in with GitHub or Google and a display name. Needs OAuth keys on the server.
 - Online clocks kept by the server, with a time control picker and flag falls. Needs the server redeployed.
 - Online play by invite link, with a Cloudflare relay in `server/` that checks moves (not yet deployed).
 - Daily puzzle button in the Puzzles tab.

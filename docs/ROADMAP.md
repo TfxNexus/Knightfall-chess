@@ -32,8 +32,8 @@ Invite links always work without an account and are never rated.
 - [x] The server keeps the time, the host picks the time control, and a flag fall ends the game, also when a player has left.
 
 ## M7: Sign-in accounts
-- [ ] Sign in (Google or GitHub) with a display name. **Done when:** a player stays signed in across devices and can sign out.
-- [ ] Keep invite link play open to guests. **Done when:** two signed-out browsers can finish a link game.
+- [ ] Sign in (Google or GitHub) with a display name. Code is written; waiting for the owner's OAuth keys (`WORKFLOW.md`). **Done when:** a player stays signed in across devices and can sign out.
+- [x] Keep invite link play open to guests. **Done when:** two signed-out browsers can finish a link game.
 
 ## M8: Elo ratings
 - [ ] The server records results and updates both ratings for rated games between signed-in players. **Done when:** players cannot change their own rating.

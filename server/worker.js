@@ -3,7 +3,15 @@
 import { DurableObject } from 'cloudflare:workers'
 import { act, clockView, deadline, flagFall, newRoom, takeSeat } from '../src/online/room.js'
 
+import { displayName, handleAuth, verify } from './auth.js'
+
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000
+
+// One object per signed-in player.
+export class User extends DurableObject {
+  async getName() { return (await this.ctx.storage.get('name')) || null }
+  async setName(name) { await this.ctx.storage.put('name', name) }
+}
 
 export class Room extends DurableObject {
   fetch() {
@@ -14,14 +22,16 @@ export class Room extends DurableObject {
 
   async webSocketMessage(ws, data) {
     let msg
-    try { msg = JSON.parse(data.length < 300 ? data : '') } catch { return ws.close(1008, 'Bad message') }
+    try { msg = JSON.parse(data.length < 1000 ? data : '') } catch { return ws.close(1008, 'Bad message') }
     let room = (await this.ctx.storage.get('room')) || newRoom()
     let color = ws.deserializeAttachment()?.color
     if (msg?.type === 'join' && !color) {
       if (typeof msg.token !== 'string' || msg.token.length < 16) return ws.close(1008, 'Bad token')
       const seat = takeSeat(room, msg.token)
       if (!seat.color) return ws.close(4000, 'Room is full')
-      room = flagFall(seat.room)
+      // guests have no session; they play as before
+      const who = msg.session && await verify(msg.session, this.env.SESSION_SECRET, 'session')
+      room = flagFall({ ...seat.room, names: { ...seat.room.names, [seat.color]: who ? await displayName(this.env, who) : null } })
       color = seat.color
       ws.serializeAttachment({ color })
     } else {
@@ -60,7 +70,7 @@ export class Room extends DurableObject {
     for (const s of open) {
       const { color } = s.deserializeAttachment()
       try {
-        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, tc: room.tc, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
+        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
       } catch { /* the socket is closing */ }
     }
   }
@@ -68,6 +78,7 @@ export class Room extends DurableObject {
 
 export default {
   fetch(request, env) {
+    if (new URL(request.url).pathname.startsWith('/auth/')) return handleAuth(request, env)
     const id = new URL(request.url).pathname.match(/^\/room\/([a-z0-9]{12})$/)?.[1]
     if (!id) return new Response('Not found', { status: 404 })
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 })

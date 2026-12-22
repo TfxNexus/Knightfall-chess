@@ -75,3 +75,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 ## D-017: The server owns the clocks
 - **Decision:** Time is kept in the room, with a Durable Object alarm for flag falls. White's first move is free.
 - **Consequences:** The server must be redeployed with the site. Rooms created before this stay untimed.
+
+## D-018: Own OAuth sign-in on the Worker
+- **Decision:** GitHub and Google code flow, a 30 day signed token in localStorage, and one `User` Durable Object per player for the display name.
+- **Reason:** No new dependencies or paid service. A token is used because the site and server are on different domains.
+- **Consequences:** Sign out only forgets the token on that device. Changing `SESSION_SECRET` signs everyone out. GitHub and Google logins are separate players.

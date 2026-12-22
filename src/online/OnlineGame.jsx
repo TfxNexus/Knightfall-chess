@@ -8,10 +8,11 @@ import { load, save } from '../storage.js'
 import { WHITE } from '../engine/constants.js'
 import { moveToUci } from '../engine/san.js'
 import { replay } from './room.js'
+import { randomId } from './ids.js'
+import { session } from './account.js'
 
 const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false }
 const NAMES = { w: 'White', b: 'Black' }
-const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n => (n % 36).toString(36)).join('')
 
 // One token per room, so a reload or a dropped connection gets the same seat back.
 function seatToken(room) {
@@ -34,7 +35,7 @@ export function OnlineGame({ server, room }) {
     const connect = () => {
       const ws = new WebSocket(`${server}/room/${room}`)
       socket.current = ws
-      ws.onopen = () => ws.send(JSON.stringify({ type: 'join', token: seatToken(room) }))
+      ws.onopen = () => ws.send(JSON.stringify({ type: 'join', token: seatToken(room), session: session() || undefined }))
       ws.onmessage = e => {
         const msg = JSON.parse(e.data)
         if (msg.type === 'error') return setNote(msg.message)
@@ -91,7 +92,7 @@ export function OnlineGame({ server, room }) {
   const bar = side => {
     const running = state?.running === side
     const ms = state?.clock ? state.clock[side] - (running ? Math.max(0, now - state.at) : 0) : 0
-    return <PlayerBar name={side === color ? 'You' : 'Opponent'} color={side} captured={[]} advantage={0} clockMs={ms} timed={!!state?.clock} active={running} low={ms < 20000} />
+    return <PlayerBar name={state?.names?.[side] || (side === color ? 'You' : 'Opponent')} color={side} captured={[]} advantage={0} clockMs={ms} timed={!!state?.clock} active={running} low={ms < 20000} />
   }
 
   let status = 'Connecting…'

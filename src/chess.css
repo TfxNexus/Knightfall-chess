@@ -348,3 +348,8 @@
 .kf-online-link { text-align: center; margin: 0; padding: 8px; }
 .kf-online-link a, .kf-online-leave { color: #81b64c; font-weight: 600; }
 .kf-online-leave { align-self: center; }
+.kf-account { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 0; padding: 0 8px 8px; color: #81b64c; }
+.kf-account a { color: inherit; }
+.kf-online-link, .kf-account { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; }
+.kf-account button, .kf-account input { font: inherit; padding: 6px 12px; border: 0; border-radius: 5px; background: #3c3a37; color: #fff; }
+.kf-account button:not(:disabled) { cursor: pointer; }
