@@ -62,3 +62,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** `(day number * 37) % puzzle count`, using the player's local date.
 - **Reason:** No server (project pillar).
 - **Consequences:** Adding or removing puzzles changes which puzzle a date gets.
+
+## D-015: Online play through a Cloudflare Durable Object
+- **Decision:** One Durable Object per room, using the WebSocket hibernation API and the shared engine to check moves. Wrangler is run with `npx`, not added to `package.json`.
+- **Reason:** Has a free plan, adds no app dependencies, and the server can reuse `src/engine/`.
+- **Consequences:** The owner deploys it separately. No accounts: a random token in the browser holds the seat, and anyone with the link can take a free seat. Rooms are deleted 7 days after the last activity.

@@ -1,0 +1,120 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Board } from '../ui/Board.jsx'
+import { PieceSetContext } from '../ui/pieceSet.js'
+import { cleanAppearance } from '../ui/appearance.js'
+import { load, save } from '../storage.js'
+import { WHITE } from '../engine/constants.js'
+import { moveToUci } from '../engine/san.js'
+import { replay } from './room.js'
+
+const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false }
+const NAMES = { w: 'White', b: 'Black' }
+const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n => (n % 36).toString(36)).join('')
+
+// One token per room, so a reload or a dropped connection gets the same seat back.
+function seatToken(room) {
+  const token = load(`online:${room}`, null) || randomId() + randomId()
+  save(`online:${room}`, token)
+  return token
+}
+
+export function OnlineGame({ server, room }) {
+  const [state, setState] = useState(null)
+  const [link, setLink] = useState('connecting') // connecting, open, full
+  const [note, setNote] = useState('')
+  const [promotion, setPromotion] = useState(null)
+  const socket = useRef(null)
+  const [look] = useState(() => cleanAppearance({ ...DEFAULTS, ...load('settings', {}) }, DEFAULTS))
+
+  useEffect(() => {
+    let timer, done = false, wait = 1000
+    const connect = () => {
+      const ws = new WebSocket(`${server}/room/${room}`)
+      socket.current = ws
+      ws.onopen = () => ws.send(JSON.stringify({ type: 'join', token: seatToken(room) }))
+      ws.onmessage = e => {
+        const msg = JSON.parse(e.data)
+        if (msg.type === 'error') return setNote(msg.message)
+        wait = 1000
+        setState(msg)
+        setLink('open')
+        setNote('')
+        setPromotion(null)
+      }
+      ws.onclose = e => {
+        if (done) return
+        if (e.code === 4000) return setLink('full')
+        setLink('connecting')
+        timer = setTimeout(connect, wait)
+        wait = Math.min(wait * 2, 15000)
+      }
+    }
+    connect()
+    return () => { done = true; clearTimeout(timer); socket.current.close() }
+  }, [server, room])
+
+  const game = useMemo(() => replay(state?.moves || []), [state])
+  const color = state?.color || 'w'
+  const turn = game.turn === WHITE ? 'w' : 'b'
+  const over = !!(game.result || state?.resigned)
+  const myTurn = link === 'open' && !over && state.opponent && turn === color
+
+  const send = msg => socket.current.send(JSON.stringify(msg))
+  const options = (from, to) => game.pos.legalMoves().filter(m => m.from === from && m.to === to)
+  const onMove = (from, to) => {
+    const found = options(from, to)
+    if (found.length > 1) setPromotion({ from, to, color })
+    else if (found[0]) send({ type: 'move', uci: moveToUci(found[0]) })
+  }
+  const onPromote = piece => {
+    const m = game.pos.findMove(promotion.from, promotion.to, piece)
+    setPromotion(null)
+    if (m) send({ type: 'move', uci: moveToUci(m) })
+  }
+
+  let status = 'Connecting…'
+  if (link === 'full') status = 'This game already has two players.'
+  else if (link === 'open') {
+    if (state.resigned) status = `${NAMES[state.resigned]} resigned.`
+    else if (game.result) status = `Game over: ${game.result.reason}, ${game.resultToken()}`
+    else if (!state.opponent) status = 'Waiting for your opponent. Send them this page’s link.'
+    else status = myTurn ? 'Your move.' : 'Your opponent is thinking.'
+  }
+
+  return (
+    <div className="kf" data-theme={look.theme} data-pieces={look.pieceSet} data-piece-style={look.outlinePieces ? 'outline' : 'solid'} data-eval="off">
+      <PieceSetContext.Provider value={look.pieceSet}>
+        <div className="kf-layout">
+          <section className="kf-stage" aria-label="Game board">
+            <p role="status">{link === 'open' && `You are ${NAMES[color]}. `}{status} {note}</p>
+            <div className="kf-boardline">
+              <Board
+                board={game.pos.board}
+                orientation={color}
+                lastMove={game.history.at(-1)?.move || null}
+                checkSq={game.inCheck ? game.pos.kings[turn === 'w' ? 0 : 1] : -1}
+                turn={game.turn}
+                interactive={myTurn && !promotion}
+                getTargets={sq => (myTurn ? game.pos.legalMoves().filter(m => m.from === sq).map(m => ({ to: m.to, capture: m.captured !== 0 })) : [])}
+                onMove={onMove}
+                showCoords
+                hints
+                animate
+                positionKey={`${room}:${game.history.length}`}
+                promotion={promotion}
+                onPromote={onPromote}
+                onCancelPromotion={() => setPromotion(null)}
+              />
+            </div>
+            <p>{game.history.map((h, i) => `${i % 2 ? '' : `${i / 2 + 1}. `}${h.san}`).join(' ')}</p>
+            <div className="kf-row">
+              <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>
+              <button type="button" disabled={link !== 'open' || over || !state.opponent} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
+              <a className="kf-online-leave" href="#">Leave</a>
+            </div>
+          </section>
+        </div>
+      </PieceSetContext.Provider>
+    </div>
+  )
+}

@@ -5,13 +5,14 @@ _Last reviewed: 2026-12-22 (state of the default branch on that day)._
 ## Verified
 
 - `npm run lint` clean.
-- `npm test`: 26 files, 250 tests passed (about 4 minutes on one CPU core).
+- `npm test`: 27 files, 254 tests passed (about 4 minutes on one CPU core).
 - `npm run build` succeeds.
-- No manual browser testing was done (the theme dropdown is only tested in jsdom).
+- Online play was run locally (wrangler dev, two Chromium windows at phone width). It is not deployed.
+- No manual browser testing of the puzzles or computer games (the theme dropdown is only tested in jsdom).
 
 ## Known issues
 
-1. README's *Ideas for next steps* still lists an opening book and blunder annotations, which already exist.
+1. Online games have no clocks, draw offers or rematch yet.
 2. p033's solution is still the engine's choice, but it now leads the second-best move by 107 centipawns, under the miner's margin of 120.
 3. Many puzzles have no tactic tag (only Checkmate or Win material). No puzzle is tagged skewer.
 4. Master scores only 57% against Strong (20 games), too few to separate them. Other pairings are 24 games at a tenth of real time.
@@ -19,7 +20,7 @@ _Last reviewed: 2026-12-22 (state of the default branch on that day)._
 
 ## Next up (proposed, owner to confirm)
 
-Manual browser check of the puzzle theme filter and a few games against each level, then p033 (M1 in `ROADMAP.md`).
+Manual browser check of the puzzle theme filter and a few games against each level, then deploy online play (M5) and fix p033 (M1 in `ROADMAP.md`).
 
 ## Session log
 
@@ -31,3 +32,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-22 | M3: the portfolio now frames the live app (change made in the portfolio repo). |
 | 2026-12-22 | M1: material puzzle levels verified against the current engine; fixed depth grading in `mine-puzzles.js`. |
 | 2026-12-22 | M1: 21 two-move material puzzles (100 in total) and `mine-puzzles.js --lines`. || 2026-12-22 | M4: daily puzzle. |
+| 2026-12-22 | M5: online play by invite link, tested locally. |

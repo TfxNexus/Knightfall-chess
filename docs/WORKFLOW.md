@@ -30,3 +30,19 @@ Hosted on Vercel (see the live link). The Vercel project settings are not stored
 Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
 
 Small changes go straight to the default branch. Use a branch and pull request for risky work.
+
+## Online play
+Local, in two terminals:
+```bash
+npx wrangler@4.171.0 dev -c server/wrangler.jsonc
+VITE_ONLINE_URL=ws://localhost:8787 npm run dev
+```
+Open the app, choose *Play a friend online*, and open the invite link in a private window (two normal tabs share one seat).
+
+Deploy (needs a free Cloudflare account):
+1. `npx wrangler@4.171.0 login`
+2. `npx wrangler@4.171.0 deploy -c server/wrangler.jsonc`, then copy the `workers.dev` address it prints.
+3. In Vercel, Settings, Environment Variables: add `VITE_ONLINE_URL` = `wss://<that address>` (no trailing slash).
+4. Redeploy the site. Without the variable the online link stays hidden.
+
+If the site address changes, update `ALLOWED_ORIGINS` in `server/wrangler.jsonc` and deploy the server again. Preview deployments are not in that list.

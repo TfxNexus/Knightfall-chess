@@ -344,3 +344,7 @@
   .kf-slide, .kf-over, .kf-toast, .kf-thinking i { animation: none; }
   .kf-eval-white, .kf-toggle i, .kf-toggle i::after { transition: none; }
 }
+
+.kf-online-link { text-align: center; margin: 0; padding: 8px; }
+.kf-online-link a, .kf-online-leave { color: #81b64c; font-weight: 600; }
+.kf-online-leave { align-self: center; }

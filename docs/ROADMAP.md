@@ -18,10 +18,15 @@ Based on the README's limits and a review on 2026-12-22. The owner sets the orde
 ## M3: One source of truth
 - [x] Decide how the portfolio gets this app: it frames the live site (D-011).
 
-## M4: Features (proposed)
-- [x] Daily puzzle. **Done when:** one puzzle per date, marked once solved, no server.
-- [ ] Practise your mistakes: replay a blunder from game review and find the better move. **Done when:** it works from a finished review on a phone.
-- [ ] Daily puzzle streak (days in a row). **Done when:** it survives a reload and resets after a missed day.
+## M4: Daily puzzle
+- [x] One puzzle per local date from the Puzzles tab, marked once solved, no server.
+
+## M5: Online multiplayer
+- [x] Relay server that keeps each room and rejects illegal moves (`server/`).
+- [x] Invite link, two seats, live moves, resign, reconnect after a reload or dropped connection.
+- [ ] Deploy the server and set `VITE_ONLINE_URL` (owner, steps in `WORKFLOW.md`). **Done when:** two devices finish a game on the live site.
+- [ ] Clocks kept by the server. **Done when:** both screens agree and a flag fall ends the game.
+- [ ] Draw offers and rematch. **Done when:** both players must agree.
 
 ## Later
-Endgame tablebases, online play over WebSockets (needs a server and a decision).
+Endgame tablebases.

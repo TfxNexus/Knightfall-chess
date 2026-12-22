@@ -4,7 +4,7 @@
 
 ## 1. What this project is
 
-**Knightfall** is a browser chess app in React 19 and Vite. The rules engine, AI search, piece art and sounds are written from scratch. No backend. Live: https://knightfall-chess-eight.vercel.app
+**Knightfall** is a browser chess app in React 19 and Vite. The rules engine, AI search, piece art and sounds are written from scratch. The only backend is the optional relay for online games (`server/`). Live: https://knightfall-chess-eight.vercel.app
 
 - Owner: TfxNexus (Johnny Tran), solo developer and IT student. Explain steps clearly.
 - Repo: https://github.com/TfxNexus/Knightfall-chess

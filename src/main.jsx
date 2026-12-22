@@ -1,11 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import ChessApp from './ChessApp.jsx'
+import { Root } from './online/Root.jsx'
 import { registerServiceWorker } from './pwa.js'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ChessApp />
+    <Root />
   </StrictMode>,
 )
 
