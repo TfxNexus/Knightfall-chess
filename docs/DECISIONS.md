@@ -43,3 +43,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 ## D-010: Evaluation changes are checked by an old-against-new match
 - **Decision:** `scripts/eval-match.js` plays both versions at equal time per move, from openings and from endgames.
 - **Consequences:** A few hundred games only rule out large regressions and cannot confirm small gains.
+
+## D-011: The portfolio frames the live app
+- **Decision:** `/chess` on the portfolio is an iframe of https://knightfall-chess-eight.vercel.app. No copy, sync or package.
+- **Reason:** Least upkeep, and each deploy here reaches the portfolio with no change there.
+- **Consequences:** Don't send `X-Frame-Options` or a `frame-ancestors` rule that excludes https://tfxnexus.vercel.app. If the URL changes, update the portfolio.

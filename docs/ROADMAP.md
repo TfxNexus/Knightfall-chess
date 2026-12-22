@@ -15,7 +15,7 @@ Based on the README's limits and a review on 2026-12-22. The owner sets the orde
 - [ ] Widen the gap between Strong and Master. **Done when:** a larger run shows Master clearly ahead.
 
 ## M3: One source of truth
-- [ ] Decide how the portfolio gets this app (sync, package or link) and record it.
+- [x] Decide how the portfolio gets this app: it frames the live site (D-011).
 
 ## Later
 Endgame tablebases, online play over WebSockets (needs a server and a decision).

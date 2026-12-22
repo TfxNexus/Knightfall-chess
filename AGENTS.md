@@ -52,7 +52,7 @@ If the code and these docs disagree, **the code is the truth**. Tell the owner a
 5. Share links encode games in the URL hash (`src/share.js`). Keep old links readable.
 6. Changing `LEVELS` makes `docs/level-strength.json` and the README table outdated. Re-run `npm run bench:levels`.
 7. Puzzle changes must still pass the test that solves every puzzle. Run `node scripts/tag-puzzles.js` afterwards to refresh theme tags.
-8. The portfolio repo (`Tfxnexus`, `client/src/chess/`) holds an **older copy** of this app. Changes here don't appear there.
+8. The portfolio site frames the live app (D-011). Every deploy from here shows up there, so keep the app working inside an iframe.
 
 ## 6. How to work on a task
 
