@@ -1,0 +1,31 @@
+# Architecture
+
+## Layers
+```
+src/ui/ and src/ChessApp.jsx      components
+src/hooks/useChessApp.js          game lifecycle, clocks, computer turns, persistence
+src/ai.js  ->  engine/ai.worker.js  ->  engine/request.js
+src/engine/                       pure rules and search
+```
+
+## Engine (`src/engine/`)
+| File | Role |
+|---|---|
+| `position.js` | 0x88 board, legal moves, make/unmake, Zobrist hash |
+| `game.js`, `san.js` | History, results, PGN, algebraic notation |
+| `search.js` | Iterative deepening alpha-beta, transposition table, quiescence, null move, LMR, killers, history |
+| `evaluate.js` | Material, piece-square tables, pawns, mobility, king safety, rooks |
+| `levels.js`, `timing.js` | Difficulty presets and time budget |
+| `book.js`, `openings.js` | Opening book and ECO names |
+| `review.js` | Move classification and accuracy |
+| `editor.js`, `entry.js` | Board editor helpers and typed moves |
+| `constants.js` | Shared constants |
+
+## Other modules
+`src/puzzles/` (data and rules), `share.js`, `stats.js`, `storage.js`, `sound.js`, `pwa.js`.
+
+## Request flow
+`AiClient.request` posts `{type, startFen, moves, level, ...}`. `handleRequest` replays the moves, then handles `best`, `analyse` or evaluation. Scores are returned from White's point of view. If the worker fails, the same function runs on the main thread. Game review uses its own worker.
+
+## Build
+Vite builds to `dist/`; a small plugin then runs `scripts/pwa.js` to fill the service worker file list.
