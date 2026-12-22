@@ -14,7 +14,7 @@ src/engine/                       pure rules and search
 | `position.js` | 0x88 board, legal moves, make/unmake, Zobrist hash |
 | `game.js`, `san.js` | History, results, PGN, algebraic notation |
 | `search.js` | Iterative deepening alpha-beta, transposition table, quiescence, null move, LMR, killers, history |
-| `evaluate.js` | Material, piece-square tables, pawns, mobility, king safety, rooks |
+| `evaluate.js` | Material, piece-square tables, pawns (passers by phase and king distance), mobility, king safety, rooks, mop-up |
 | `levels.js`, `timing.js` | Difficulty presets and time budget |
 | `book.js`, `openings.js` | Opening book and ECO names |
 | `review.js` | Move classification and accuracy |

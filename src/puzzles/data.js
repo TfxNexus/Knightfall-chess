@@ -47,7 +47,7 @@ export const PUZZLES = [
   { id: 'p041', level: 2, theme: 'material', title: 'Win material', fen: '1rb3kr/1p1p2pp/p7/3P4/1bq1p3/1N2Q3/PBP2PPP/2R1R2K w - - 4 22', solution: ['e3g3'], tags: [] },
   { id: 'p042', level: 2, theme: 'material', title: 'Win material', fen: 'rn2k2r/pp3ppp/1qp1p3/2bpPb2/3P2n1/5N1P/1PPNKPPR/1RBQ1B2 w kq - 6 13', solution: ['h3g4'], tags: [] },
   { id: 'p043', level: 2, theme: 'material', title: 'Win material', fen: 'rq2k2r/1pp1ppbp/p1npbnp1/6B1/2PPP3/2NB1N2/PPQ2PPP/2KR3R w kq - 4 11', solution: ['d4d5'], tags: ['fork'] },
-  { id: 'p044', level: 2, theme: 'material', title: 'Win material', fen: 'r1bq1rk1/ppp2pp1/5n1p/n1bPp3/4P3/P1N2NP1/1PQP1P1P/R1B1KB1R w KQ - 1 10', solution: ['b2b4'], tags: [] },
+  { id: 'p044', level: 2, theme: 'material', title: 'Win material', fen: 'r1bq1rk1/ppp2pp1/5n1p/n1bPp3/4P3/P1N2NP1/1PQP1P1P/R1B1KB1R w KQ - 1 10', solution: ['b2b4'], tags: ['fork'] },
   { id: 'p045', level: 2, theme: 'material', title: 'Win material', fen: '3k2nr/6Rp/1pB5/4pp2/1P1p3P/5P2/1P1P1PK1/1qBR4 b - - 1 26', solution: ['b1c2'], tags: ['fork'] },
   { id: 'p046', level: 2, theme: 'material', title: 'Win material', fen: '3r2r1/ppk3p1/3p3p/2pb1pN1/3P3P/1P6/P2K1P1P/R4BR1 w - - 0 23', solution: ['f1g2'], tags: [] },
   { id: 'p051', level: 2, theme: 'mate', title: 'Mate in 2', fen: '2b4r/3k1p2/2p3pp/3p4/1b5P/5P1R/4nrP1/1K6 b - - 9 37', solution: ['e2c3', 'b1c1', 'b4a3'], tags: [] },

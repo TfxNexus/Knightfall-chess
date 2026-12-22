@@ -194,7 +194,9 @@ function main() {
   let data = load(args.out)
   for (const [a, b] of pairs) {
     const t0 = Date.now()
-    const r = { ...playPair(Math.min(a, b), Math.max(a, b), games, { levels }), timeScale }
+    // carry on through the openings, so a run split into pieces does not replay the same ones
+    const played = data.results.find(r => r.a === Math.min(a, b) && r.b === Math.max(a, b) && r.timeScale === timeScale)
+    const r = { ...playPair(Math.min(a, b), Math.max(a, b), games, { levels, seedOffset: played ? played.games : 0 }), timeScale }
     data.results = merge(data.results, r)
     console.log(`${levels[b - 1].name} vs ${levels[a - 1].name}: ${r.wins}W ${r.draws}D ${r.losses}L (${((Date.now() - t0) / 1000).toFixed(0)}s)`)
     if (args.out) {

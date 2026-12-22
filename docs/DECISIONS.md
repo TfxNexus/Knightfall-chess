@@ -39,3 +39,7 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 ## D-009: Theme tags are generated and stored
 - **Decision:** `scripts/tag-puzzles.js` writes tags into `data.js`; a test checks they match. A tactic is tagged only when the engine's continuation profits from it.
 - **Consequences:** Re-run the script after changing puzzles (or the search or evaluation, if the test fails). Supersedes the "no themes" consequence of D-006.
+
+## D-010: Evaluation changes are checked by an old-against-new match
+- **Decision:** `scripts/eval-match.js` plays both versions at equal time per move, from openings and from endgames.
+- **Consequences:** A few hundred games only rule out large regressions and cannot confirm small gains.

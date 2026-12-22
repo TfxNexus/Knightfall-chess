@@ -28,6 +28,8 @@ const FENS = [
   '2r3k1/pp3ppp/8/3p4/3P4/2R2P2/PP4PP/6K1 w - - 0 25',
   '8/5pk1/6p1/7p/P6P/6P1/5PK1/8 b - - 0 40',
   'rnbq1rk1/pp3ppp/4pn2/2bp4/2PP4/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8',
+  '6k1/R4ppp/8/3P4/8/8/r4PPP/6K1 w - - 0 1', // passed pawn and rooks on the seventh
+  '7k/8/5K2/8/8/8/8/Q7 w - - 0 1', // bare king
 ]
 
 describe('evaluation', () => {
@@ -214,5 +216,27 @@ describe('interrupted searches', () => {
         expect(pos.moveStack.length).toBe(0)
       }
     }
+  })
+})
+
+describe('endgame evaluation', () => {
+  const score = fen => evaluate(new Position(fen)) // every position here has White to move
+
+  it('likes a passed pawn more when its own king is near and the enemy king is far', () => {
+    const escorted = score('7k/8/8/3PK3/8/8/8/8 w - - 0 1')
+    const caught = score('3k4/8/8/3P4/8/8/8/4K3 w - - 0 1')
+    expect(escorted).toBeGreaterThan(caught + 50)
+  })
+
+  it('rewards a rook on the seventh rank that boxes the king in', () => {
+    const seventh = score('6k1/R7/8/8/8/8/5PPP/6K1 w - - 0 1')
+    const third = score('6k1/8/8/8/8/R7/5PPP/6K1 w - - 0 1')
+    expect(seventh).toBeGreaterThan(third)
+  })
+
+  it('drives a bare king to the edge with the stronger king close by', () => {
+    const cornered = score('7k/8/5K2/8/8/8/8/Q7 w - - 0 1')
+    const central = score('8/8/8/3k4/8/8/8/Q3K3 w - - 0 1')
+    expect(cornered).toBeGreaterThan(central + 30)
   })
 })

@@ -9,8 +9,10 @@ Based on the README's limits and a review on 2026-12-22. The owner sets the orde
 - [ ] Multi-move material tactics, so medium and hard are not only mates.
 
 ## M2: Strength and confidence
-- [ ] Re-run the level benchmark with more games and update the README table.
-- [ ] Improve evaluation. **Done when:** perft passes and a benchmark shows no regression.
+- [x] Re-run the level benchmark with more games and update the README table.
+- [x] Improve evaluation. **Done when:** perft passes and a benchmark shows no regression.
+
+- [ ] Widen the gap between Strong and Master. **Done when:** a larger run shows Master clearly ahead.
 
 ## M3: One source of truth
 - [ ] Decide how the portfolio gets this app (sync, package or link) and record it.

@@ -5,7 +5,7 @@ _Last reviewed: 2026-12-22 (state of the default branch on that day)._
 ## Verified
 
 - `npm run lint` clean.
-- `npm test`: 25 files, 242 tests passed.
+- `npm test`: 25 files, 245 tests passed.
 - `npm run build` succeeds.
 - No manual browser testing was done (the theme dropdown is only tested in jsdom).
 
@@ -14,12 +14,12 @@ _Last reviewed: 2026-12-22 (state of the default branch on that day)._
 1. README's *Ideas for next steps* still lists an opening book and blunder annotations, which already exist.
 2. The current engine grades the older medium and hard "win material" puzzles as easy. Their levels were left unchanged.
 3. Many puzzles have no tactic tag (only Checkmate or Win material). No puzzle is tagged skewer or discovered attack.
-4. Level strength results come from small samples.
+4. Master scores only 57% against Strong (20 games), too few to separate them. Other pairings are 24 games at a tenth of real time.
 5. The portfolio's copy of the app is behind this repo.
 
 ## Next up (proposed, owner to confirm)
 
-Manual browser check of the puzzle theme filter, then M2 in `ROADMAP.md`.
+Manual browser check of the puzzle theme filter and a few games against each level, then M3 in `ROADMAP.md`.
 
 ## Session log
 
@@ -27,3 +27,4 @@ Manual browser check of the puzzle theme filter, then M2 in `ROADMAP.md`.
 |---|---|
 | 2026-12-22 | Added AI handoff documentation. No code changed. |
 | 2026-12-22 | M1 puzzles: 29 mate puzzles, theme tags and filter. |
+| 2026-12-22 | M2: endgame evaluation terms (50.4% over 226 games from openings, 54.2% over 330 from endgames) and a new level benchmark. |

@@ -71,6 +71,10 @@ const KING_END = [
 
 const PASSED_BONUS = [0, 5, 10, 20, 35, 60, 100, 0]
 
+const ROOK_SEVENTH = 20
+
+const distance = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 4) - (b >> 4)))
+
 // ---- mobility, king safety and rook placement ----
 const KNIGHT_OFFSETS = [33, 31, 18, 14, -33, -31, -18, -14]
 const BISHOP_DIRS = [17, 15, -17, -15]
@@ -133,6 +137,7 @@ export function evaluate(pos) {
   const pawnFiles = [new Int8Array(8), new Int8Array(8)] // pawns per file for white/black
   const pawnRanks = [[], []]
   const bishops = [0, 0]
+  const material = [0, 0]
   const kingSq = pos.kings
   let npieces = 0
 
@@ -147,6 +152,7 @@ export function evaluate(pos) {
     if (type === KING) continue
     const v = VALUE[type] + PST[type][idx]
     score += white ? v : -v
+    material[white ? 0 : 1] += VALUE[type]
     if (type !== PAWN && npieces < 32) {
       PSQ[npieces] = s; PTY[npieces] = type; PWH[npieces] = white ? 1 : 0; npieces++
     }
@@ -179,6 +185,10 @@ export function evaluate(pos) {
     if (type === ROOK) {
       const own = pawnFiles[white ? 0 : 1][s & 7], enemy = pawnFiles[white ? 1 : 0][s & 7]
       if (!own) score += sign * (enemy ? ROOK_SEMI : ROOK_OPEN)
+      // on the seventh rank a rook attacks pawns or boxes the king in
+      const rank = white ? s >> 4 : 7 - (s >> 4)
+      const theirKing = kingSq[white ? 1 : 0] >> 4
+      if (rank === 6 && (pawnRanks[white ? 1 : 0].some(([, adv]) => adv === 1) || theirKing === (white ? 7 : 0))) score += sign * ROOK_SEVENTH
     }
     const ek = kingSq[white ? 1 : 0] // the king this piece is aiming at
     const dist = Math.max(Math.abs((s & 7) - (ek & 7)), Math.abs((s >> 4) - (ek >> 4)))
@@ -211,8 +221,24 @@ export function evaluate(pos) {
           if (ef === f && 7 - er > adv) { passed = false; break }
         }
       }
-      if (passed) score += sign * PASSED_BONUS[adv]
+      if (!passed) continue
+      // passed pawns matter more as pieces come off, and then the kings decide their fate
+      let bonus = PASSED_BONUS[adv] * (1.5 - phase)
+      if (adv >= 3) {
+        const stop = (side === 0 ? adv + 1 : 6 - adv) * 16 + file
+        bonus += (5 * distance(kingSq[1 - side], stop) - 3 * distance(kingSq[side], stop)) * (adv - 2) * (1 - phase)
+      }
+      score += sign * Math.round(bonus)
     }
+  }
+
+  // mop up: against a king with no pawns, push it to the edge and bring our own king closer
+  for (const side of [0, 1]) {
+    const other = 1 - side
+    if (pawnRanks[other].length || material[side] - material[other] < 500) continue
+    const k = kingSq[other]
+    const fromCentre = Math.max(3 - (k & 7), (k & 7) - 4) + Math.max(3 - (k >> 4), (k >> 4) - 4)
+    score += (side === 0 ? 1 : -1) * (10 * fromCentre + 4 * (7 - distance(kingSq[0], kingSq[1])))
   }
 
   return pos.turn === WHITE ? score : -score
