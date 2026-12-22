@@ -5,7 +5,7 @@ import { moveToSan } from '../engine/san.js'
 import { parseTypedMove } from '../engine/entry.js'
 import { runReview } from '../engine/review.js'
 import { parseSquare, squareName, QUEEN } from '../engine/constants.js'
-import { PUZZLES, cleanPuzzleStats, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved, uciToMove } from '../puzzles/puzzles.js'
+import { PUZZLES, cleanPuzzleStats, cleanTheme, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved, uciToMove } from '../puzzles/puzzles.js'
 import { cleanAppearance } from '../ui/appearance.js'
 import { openingFor } from '../engine/openings.js'
 import { START_FEN, WHITE, BLACK, F_KCASTLE, F_QCASTLE, F_PROMO } from '../engine/constants.js'
@@ -97,6 +97,7 @@ export function useChessApp() {
   const [hintBusy, setHintBusy] = useState(false)
   const [review, setReview] = useState(null) // { key, status, done, total, result }
   const [puzzleStats, setPuzzleStats] = useState(() => cleanPuzzleStats(load('puzzles', null)))
+  const [puzzleTheme, setPuzzleTheme] = useState(() => cleanTheme(load('puzzleTheme', 'all')))
   const [puzzle, setPuzzle] = useState(null) // { id, step, status, mistakes, hinted, busy, feedback }
   const [puzzleHint, setPuzzleHint] = useState(null) // { fen, from, to }
   const [premove, setPremove] = useState(null) // { from, to } queued while the computer thinks
@@ -423,7 +424,7 @@ export function useChessApp() {
   const startPuzzle = id => {
     if (phase === 'playing' && mode !== 'analysis' && mode !== 'puzzle') { notify('Finish your current game first'); return }
     clearTimeout(puzzleTimer.current)
-    const def = (id && PUZZLES.find(p => p.id === id)) || pickPuzzle(puzzleStats, puzzle && puzzle.id)
+    const def = (id && PUZZLES.find(p => p.id === id)) || pickPuzzle(puzzleStats, puzzle && puzzle.id, Math.random, puzzleTheme)
     const g = new Game(def.fen)
     const side = g.turn === WHITE ? 'w' : 'b'
     const sess = { id: Date.now().toString(36), mode: 'puzzle', humanColor: side, level: 3, tc: tcById('none'), names: { w: 'White', b: 'Black' } }
@@ -440,6 +441,12 @@ export function useChessApp() {
     setPuzzleHint(null)
     setPuzzle({ id: def.id, step: 0, status: 'solving', mistakes: 0, hinted: false, busy: false, feedback: null })
     playSound('start', settingsRef.current.sound)
+  }
+
+  const choosePuzzleTheme = id => {
+    const next = cleanTheme(id)
+    setPuzzleTheme(next)
+    save('puzzleTheme', next)
   }
 
   const puzzleCommit = (m, viaDrag) => {
@@ -729,7 +736,7 @@ export function useChessApp() {
     settings, setup, session, game, phase, mode, plies, live, shownPly, viewPos, lastMove, checkSq,
     orientation, canInteract, aiToMove, timed, clockView, promotion, message, animate, evalScore,
     archive, stats, material, overDismissed, humanColor, hint, review: reviewHere, reviewArrow,
-    puzzleHint: shownPuzzleHint, puzzle, puzzleDef, puzzleStats,
+    puzzleHint: shownPuzzleHint, puzzle, puzzleDef, puzzleStats, puzzleTheme,
     premove: shownPremove, canPremove, humanSign,
     hintInfo: { available: canHint, left: hintCount }, moveInputRef,
     actions: {
@@ -737,7 +744,7 @@ export function useChessApp() {
       targetsFor, undo, resign, offerDraw, agreeDraw, goTo, flip, updateSettings, updateSetup,
       importPgn, importFen, analyseCurrent, reviewArchived, deleteArchived, clearArchive, resetStats,
       dismissOver: () => setOverDismissed(true), notify, requestHint, playTyped, startReview, cancelReview,
-      startPuzzle, puzzleHint: puzzleHintAction, showPuzzleSolution, skipPuzzle, exitPuzzles,
+      startPuzzle, choosePuzzleTheme, puzzleHint: puzzleHintAction, showPuzzleSolution, skipPuzzle, exitPuzzles,
     },
   }
 }

@@ -5,11 +5,13 @@ import { createSearcher } from '../src/engine/search.js'
 import { moveToUci } from '../src/engine/san.js'
 import {
   PUZZLES, cleanPuzzleStats, emptyPuzzleStats, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved,
-  sideToMove, solutionSan, uciToMove,
+  sideToMove, solutionSan, uciToMove, cleanTheme, puzzlesFor, puzzleThemeNames, themeChoices,
 } from '../src/puzzles/puzzles.js'
+import { buildMatePuzzle, isMatingMove, matingMoves } from '../scripts/mine-puzzles.js'
+import { detectTags } from '../scripts/tag-puzzles.js'
 
 describe('puzzle data', () => {
-  it('has about fifty puzzles with unique ids, ordered from easiest to hardest', () => {
+  it('has at least fifty puzzles with unique ids, ordered from easiest to hardest', () => {
     expect(PUZZLES.length).toBeGreaterThanOrEqual(45)
     expect(new Set(PUZZLES.map(p => p.id)).size).toBe(PUZZLES.length)
     expect(new Set(PUZZLES.map(p => p.fen.split(' ').slice(0, 4).join(' '))).size).toBe(PUZZLES.length)
@@ -44,8 +46,28 @@ describe('puzzle data', () => {
   it('has a first move that the engine also finds, so no solution is wrong', () => {
     const searcher = createSearcher()
     for (const p of PUZZLES) {
-      const r = searcher.think(new Position(p.fen), { maxDepth: 5, timeMs: 4000 })
+      // a mate takes one ply more than its moves to be seen, so mate in 3 needs depth 6
+      const maxDepth = Math.max(5, p.solution.length + 1)
+      const r = searcher.think(new Position(p.fen), { maxDepth, timeMs: 4000 })
       expect(moveToUci(r.move), p.id).toBe(p.solution[0])
+    }
+  }, 120000)
+
+  it('has enough medium and hard puzzles', () => {
+    expect(PUZZLES.filter(p => p.level === 2).length).toBeGreaterThanOrEqual(20)
+    expect(PUZZLES.filter(p => p.level === 3).length).toBeGreaterThanOrEqual(15)
+  })
+
+  // tries every move and every defence, so no engine shortcut can hide a second answer
+  it('has exactly one first move in every mate puzzle, and no shorter mate', () => {
+    for (const p of PUZZLES.filter(p => p.theme === 'mate')) {
+      const n = (p.solution.length + 1) / 2
+      const pos = new Position(p.fen)
+      expect(p.title, p.id).toBe(`Mate in ${n}`)
+      if (n > 1) {
+        expect(matingMoves(pos, n - 1), p.id).toEqual([])
+        expect(matingMoves(pos, n).map(moveToUci), p.id).toEqual([p.solution[0]])
+      } else expect(isMatingMove(pos, uciToMove(pos, p.solution[0]), 1), p.id).toBe(true)
     }
   }, 120000)
 
@@ -136,5 +158,42 @@ describe('choosing the next puzzle', () => {
     expect(pickPuzzle(all, null, () => 0).id).toBe(PUZZLES[0].id)
     expect(pickPuzzle(all, null, () => 0.999).id).toBe(PUZZLES[PUZZLES.length - 1].id)
     expect(pickPuzzle(all, PUZZLES[0].id, () => 0).id).not.toBe(PUZZLES[0].id)
+  })
+})
+
+describe('themes', () => {
+  it('stores the tags that scripts/tag-puzzles.js works out', () => {
+    for (const p of PUZZLES) expect(p.tags, p.id).toEqual(detectTags(p))
+  }, 120000)
+
+  it('offers only themes that have puzzles, with matching counts', () => {
+    const choices = themeChoices()
+    expect(choices.map(t => t.id)).toEqual(expect.arrayContaining(['mate', 'material', 'fork', 'pin']))
+    for (const t of choices) expect(puzzlesFor(t.id).length).toBe(t.count)
+    for (const p of PUZZLES) for (const tag of p.tags) expect(choices.map(t => t.id)).toContain(tag)
+    expect(puzzleThemeNames(PUZZLES[0])).toEqual(['Checkmate', 'Back rank'])
+  })
+
+  it('falls back to all themes for anything unknown', () => {
+    for (const raw of [null, 7, 'gone', 'toString']) expect(cleanTheme(raw)).toBe('all')
+    expect(cleanTheme('fork')).toBe('fork')
+  })
+
+  it('picks only from the chosen theme, even when it is all solved', () => {
+    const forks = puzzlesFor('fork')
+    expect(pickPuzzle(emptyPuzzleStats(), null, Math.random, 'fork').id).toBe(forks[0].id)
+    const all = { ...emptyPuzzleStats(), solved: Object.fromEntries(PUZZLES.map(p => [p.id, true])) }
+    expect(pickPuzzle(all, forks[0].id, () => 0, 'fork').id).toBe(forks[1].id)
+    const [only] = puzzlesFor('promotion')
+    expect(pickPuzzle(all, only.id, () => 0, 'promotion').id).toBe(only.id)
+  })
+})
+
+describe('mate mining', () => {
+  it('turns a forced mate in two into a puzzle and rejects a mate in one', () => {
+    const two = PUZZLES.find(p => p.title === 'Mate in 2')
+    expect(buildMatePuzzle(two.fen)).toMatchObject({ level: 2, mateIn: 2, solution: two.solution })
+    expect(buildMatePuzzle(PUZZLES[0].fen)).toEqual({ reason: 'mate in one' })
+    expect(buildMatePuzzle('nonsense')).toEqual({ reason: 'bad fen' })
   })
 })

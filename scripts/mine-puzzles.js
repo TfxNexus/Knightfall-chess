@@ -2,10 +2,12 @@
 // has a solution that is verified rather than trusted.
 //
 //   node scripts/mine-puzzles.js --games 30 --seed 1 --out /tmp/mined.json     (mine from self-play)
+//   node scripts/mine-puzzles.js --mates --games 200 --seed 1 --out /tmp/mates.json (mate in 2 and 3 only)
 //   node scripts/mine-puzzles.js --fens candidates.txt --out /tmp/checked.json  (check your own FENs)
 //
 // A position becomes a puzzle when the side to move has one clearly best move (or one forced
 // mate) at every step of the solution, and the first move is not obvious to a very shallow search.
+// With --mates, mates in 2 and 3 are proven by trying every move and every reply instead.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { Game } from '../src/engine/game.js'
@@ -89,10 +91,76 @@ export function buildPuzzle(fen, { allowTrivial = false } = {}) {
   return { fen, solution: [best.uci], theme: 'material', gain: best.score, level: neededDepth <= 2 ? 1 : neededDepth === 3 ? 2 : 3 }
 }
 
+// ---- exhaustive mate proofs, with no pruning that could miss a defence ----
+
+// Does playing `m` force mate within `n` of the mover's moves?
+export function isMatingMove(pos, m, n) {
+  pos.makeMove(m)
+  let ok = false
+  // the last move has to give check, so most moves need no reply list at all
+  if (n > 1 || pos.inCheck()) {
+    const replies = pos.legalMoves()
+    if (!replies.length) ok = pos.inCheck()
+    else if (n > 1) {
+      ok = replies.every(r => {
+        pos.makeMove(r)
+        const forced = pos.legalMoves().some(x => isMatingMove(pos, x, n - 1))
+        pos.undoMove()
+        return forced
+      })
+    }
+  }
+  pos.undoMove()
+  return ok
+}
+
+export const matingMoves = (pos, n) => pos.legalMoves().filter(m => isMatingMove(pos, m, n))
+
+// A mate in exactly `n` with one key move. The defender's replies in the stored line put up the
+// longest resistance and leave one right answer (the final move may be any mate, as in the app).
+function mateLine(pos, n, key) {
+  if (n === 1) return [moveToUci(key)]
+  pos.makeMove(key)
+  let line = null
+  for (const r of pos.legalMoves()) {
+    pos.makeMove(r)
+    const shorter = n > 2 && pos.legalMoves().some(x => isMatingMove(pos, x, n - 2))
+    if (!shorter) {
+      const next = matingMoves(pos, n - 1)
+      if (next.length === 1 || (n === 2 && next.length)) {
+        const rest = mateLine(pos, n - 1, next[0])
+        if (rest) line = [moveToUci(key), moveToUci(r), ...rest]
+      }
+    }
+    pos.undoMove()
+    if (line) break
+  }
+  pos.undoMove()
+  return line
+}
+
+export function buildMatePuzzle(fen) {
+  let pos
+  try { pos = new Position(fen) } catch { return { reason: 'bad fen' } }
+  // cheap screen before the expensive proof
+  const quick = new Searcher().think(pos, { maxDepth: 6, timeMs: 250 })
+  if (!quick.move || !isMate(quick.score) || MATE - quick.score > 5) return { reason: 'no short mate' }
+  if (matingMoves(pos, 1).length) return { reason: 'mate in one' }
+  for (const n of [2, 3]) {
+    const keys = matingMoves(pos, n)
+    if (!keys.length) continue
+    if (keys.length > 1) return { reason: 'several mates' }
+    const solution = mateLine(pos, n, keys[0])
+    if (!solution) return { reason: 'mate not unique' }
+    return { fen, solution, theme: 'mate', mateIn: n, level: n }
+  }
+  return { reason: 'mate too deep' }
+}
+
 const keyOf = fen => fen.split(' ').slice(0, 4).join(' ')
 
 // Weak, noisy self-play creates the kind of mistakes that tactics grow from.
-export function* selfPlayPositions(games, rng = Math.random) {
+export function* selfPlayPositions(games, rng = Math.random, { all = false } = {}) {
   for (let g = 0; g < games; g++) {
     const game = new Game()
     const line = BOOK_LINES[Math.floor(rng() * BOOK_LINES.length)].split(' ')
@@ -103,7 +171,8 @@ export function* selfPlayPositions(games, rng = Math.random) {
       const pos = game.pos
       const ply = game.history.length
       // skip positions where the side to move is already clearly winning, or is in check
-      if (ply >= 8 && !pos.inCheck() && Math.abs(material(pos)) <= 2) yield game.fen
+      // (mate hunting keeps them: that is where most mates are)
+      if (ply >= 8 && (all || (!pos.inCheck() && Math.abs(material(pos)) <= 2))) yield game.fen
       const r = searcher.think(pos, { maxDepth: 2, timeMs: 30, noise: 170, blunder: 0.12 })
       if (!r.move) break
       game.play(game.pos.findMove(r.move.from, r.move.to, r.move.promo))
@@ -128,14 +197,14 @@ function main() {
   let tried = 0
   const source = args.fens
     ? readFileSync(args.fens, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
-    : selfPlayPositions(Number(args.games || 10), Math.random)
+    : selfPlayPositions(Number(args.games || 10), Math.random, { all: !!args.mates })
   const deadline = Date.now() + Number(args.seconds || 240) * 1000
   for (const fen of source) {
     if (Date.now() > deadline || found.length >= limit) break
     if (seen.has(keyOf(fen))) continue
     seen.add(keyOf(fen))
     tried++
-    const p = buildPuzzle(fen, { allowTrivial: !!args.fens })
+    const p = args.mates ? buildMatePuzzle(fen) : buildPuzzle(fen, { allowTrivial: !!args.fens })
     if (p.solution) found.push(p)
     else reasons[p.reason] = (reasons[p.reason] || 0) + 1
   }

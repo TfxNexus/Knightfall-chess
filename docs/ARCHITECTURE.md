@@ -22,7 +22,7 @@ src/engine/                       pure rules and search
 | `constants.js` | Shared constants |
 
 ## Other modules
-`src/puzzles/` (data and rules), `share.js`, `stats.js`, `storage.js`, `sound.js`, `pwa.js`.
+`src/puzzles/` (data, rules and theme filter; tags come from `scripts/tag-puzzles.js`), `share.js`, `stats.js`, `storage.js`, `sound.js`, `pwa.js`.
 
 ## Request flow
 `AiClient.request` posts `{type, startFen, moves, level, ...}`. `handleRequest` replays the moves, then handles `best`, `analyse` or evaluation. Scores are returned from White's point of view. If the worker fails, the same function runs on the main thread. Game review uses its own worker.

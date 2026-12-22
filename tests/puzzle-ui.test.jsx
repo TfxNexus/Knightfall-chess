@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import ChessApp from '../src/ChessApp.jsx'
-import { PUZZLES } from '../src/puzzles/puzzles.js'
+import { PUZZLES, puzzlesFor } from '../src/puzzles/puzzles.js'
 import { playMove } from './helpers.js'
 
 beforeEach(() => localStorage.clear())
@@ -126,5 +126,29 @@ describe('puzzle mode', () => {
     await new Promise(r => setTimeout(r, 900)) // long enough for an engine evaluation to have arrived
     expect(screen.getByRole('img', { name: 'Evaluation loading' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Type a move')).toBeNull()
+  })
+
+  it('filters by theme, remembers the choice and only names themes afterwards', () => {
+    const first = render(<ChessApp />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Puzzles' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Theme' }), { target: { value: 'fork' } })
+    first.unmount()
+
+    render(<ChessApp />)
+    openPuzzles()
+    expect(screen.queryByText(/^Themes:/)).toBeNull()
+    expect(screen.queryByRole('combobox', { name: 'Theme' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Show solution' }))
+    expect(screen.getByText(/^Themes: .*Fork/)).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveValue('fork')
+  })
+
+  it('uses a newly chosen theme for the next puzzle', () => {
+    render(<ChessApp />)
+    openPuzzles()
+    fireEvent.click(screen.getByRole('button', { name: 'Show solution' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Theme' }), { target: { value: 'promotion' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Next puzzle' }))
+    expect(screen.getByRole('heading', { name: new RegExp(puzzlesFor('promotion')[0].title) })).toBeInTheDocument()
   })
 })

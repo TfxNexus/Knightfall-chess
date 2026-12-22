@@ -6,6 +6,29 @@ import { PUZZLES } from './data.js'
 
 export { PUZZLES }
 
+// Filters on offer, in menu order. 'mate' and 'material' match a puzzle's kind, the rest its tags
+// (worked out by scripts/tag-puzzles.js).
+const THEME_NAMES = {
+  mate: 'Checkmate', material: 'Win material', fork: 'Fork', pin: 'Pin', skewer: 'Skewer',
+  discovered: 'Discovered attack', hanging: 'Hanging piece', sacrifice: 'Sacrifice',
+  backrank: 'Back rank', promotion: 'Promotion', quiet: 'Quiet first move',
+}
+
+export const puzzlesFor = theme =>
+  (theme === 'all' ? PUZZLES : PUZZLES.filter(p => p.theme === theme || p.tags?.includes(theme)))
+
+export const themeName = id => THEME_NAMES[id]
+
+// Only themes that have at least one puzzle, so no choice leads nowhere.
+export const themeChoices = () => Object.keys(THEME_NAMES)
+  .map(id => ({ id, name: THEME_NAMES[id], count: puzzlesFor(id).length }))
+  .filter(t => t.count > 0)
+
+export const cleanTheme = raw => (Object.hasOwn(THEME_NAMES, raw) && puzzlesFor(raw).length ? raw : 'all')
+
+// The tags of one puzzle as names, its kind first.
+export const puzzleThemeNames = p => [p.theme, ...(p.tags || [])].map(themeName).filter(Boolean)
+
 const PROMO_TYPE = { n: 2, b: 3, r: 4, q: 5 }
 
 export const emptyPuzzleStats = () => ({ solved: {}, streak: 0, best: 0, attempts: 0, clean: 0 })
@@ -25,13 +48,15 @@ export function cleanPuzzleStats(raw) {
   return out
 }
 
-// The next puzzle: the first one not solved yet (they are ordered easiest first). Once everything
-// has been solved, a random one. Never the same puzzle twice in a row if there is a choice.
-export function pickPuzzle(stats, lastId, rng = Math.random) {
-  const unsolved = PUZZLES.filter(p => !stats.solved[p.id] && p.id !== lastId)
+// The next puzzle within a theme: the first one not solved yet (they are ordered easiest first).
+// Once they have all been solved, a random one. Never the same puzzle twice in a row if there is a
+// choice.
+export function pickPuzzle(stats, lastId, rng = Math.random, theme = 'all') {
+  const pool = puzzlesFor(cleanTheme(theme))
+  const unsolved = pool.filter(p => !stats.solved[p.id] && p.id !== lastId)
   if (unsolved.length) return unsolved[0]
-  const others = PUZZLES.filter(p => p.id !== lastId)
-  return others[Math.floor(rng() * others.length)] || PUZZLES[0]
+  const others = pool.filter(p => p.id !== lastId)
+  return others[Math.floor(rng() * others.length)] || pool[0]
 }
 
 // 'wrong', 'correct' (right move, the puzzle goes on) or 'solved'. Any move that gives checkmate

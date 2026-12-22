@@ -31,3 +31,11 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 ## D-007: Share by URL hash
 - **Decision:** No server.
 - **Consequences:** Old links should stay valid.
+
+## D-008: Harder puzzles are proven mates
+- **Decision:** New medium and hard puzzles are mate in 2 and 3, proven by trying every move and reply.
+- **Reason:** The current engine solves the older medium and hard material puzzles at depth 2, so depth no longer separates levels.
+
+## D-009: Theme tags are generated and stored
+- **Decision:** `scripts/tag-puzzles.js` writes tags into `data.js`; a test checks they match. A tactic is tagged only when the engine's continuation profits from it.
+- **Consequences:** Re-run the script after changing puzzles (or the search or evaluation, if the test fails). Supersedes the "no themes" consequence of D-006.

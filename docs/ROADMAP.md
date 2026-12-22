@@ -3,8 +3,10 @@
 Based on the README's limits and a review on 2026-12-22. The owner sets the order.
 
 ## M1: Puzzles
-- [ ] Add more medium and hard puzzles. **Done when:** they pass the solver test.
-- [ ] Theme tags (fork, pin and so on) with a filter.
+- [x] Add more medium and hard puzzles. **Done when:** they pass the solver test.
+- [x] Theme tags (fork, pin and so on) with a filter.
+- [ ] Re-grade the "win material" puzzles. **Done when:** levels reflect the current engine.
+- [ ] Multi-move material tactics, so medium and hard are not only mates.
 
 ## M2: Strength and confidence
 - [ ] Re-run the level benchmark with more games and update the README table.

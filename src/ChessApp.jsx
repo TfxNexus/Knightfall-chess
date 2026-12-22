@@ -194,6 +194,8 @@ export default function ChessApp({ embedded = false }) {
                 puzzle={app.puzzle}
                 def={app.puzzleDef}
                 stats={app.puzzleStats}
+                theme={app.puzzleTheme}
+                onTheme={actions.choosePuzzleTheme}
                 blocked={phase === 'playing' && mode !== 'analysis' && mode !== 'puzzle'}
                 onStart={() => { actions.startPuzzle(); setTab('puzzles') }}
                 onHint={actions.puzzleHint}

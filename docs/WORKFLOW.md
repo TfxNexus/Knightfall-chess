@@ -10,6 +10,8 @@ npm run build
 npm run preview
 npm run bench:levels -- --games 8 --time-scale 0.1 --pairs 2v3,3v4 --seed 1 --out docs/level-strength.json
 node scripts/mine-puzzles.js --games 80 --seed 1 --seconds 280 --out mined.json
+node scripts/mine-puzzles.js --mates --games 500 --seed 101 --seconds 280 --out mates.json
+node scripts/tag-puzzles.js
 ```
 
 ## CI

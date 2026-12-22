@@ -51,7 +51,7 @@ If the code and these docs disagree, **the code is the truth**. Tell the owner a
 4. Saved data uses the `knightfall:` prefix through `src/storage.js`. Validate on load; don't call `localStorage` directly for app data.
 5. Share links encode games in the URL hash (`src/share.js`). Keep old links readable.
 6. Changing `LEVELS` makes `docs/level-strength.json` and the README table outdated. Re-run `npm run bench:levels`.
-7. Puzzle changes must still pass the test that solves every puzzle.
+7. Puzzle changes must still pass the test that solves every puzzle. Run `node scripts/tag-puzzles.js` afterwards to refresh theme tags.
 8. The portfolio repo (`Tfxnexus`, `client/src/chess/`) holds an **older copy** of this app. Changes here don't appear there.
 
 ## 6. How to work on a task
@@ -77,7 +77,7 @@ If the code and these docs disagree, **the code is the truth**. Tell the owner a
 | Thing | Value |
 |---|---|
 | Levels | 1 Beginner, 2 Casual, 3 Club, 4 Strong, 5 Master |
-| Puzzles | 50 |
+| Puzzles | 79 |
 | Board | 0x88 |
 | Storage prefix | `knightfall:` |
 | Main state hook | `src/hooks/useChessApp.js` |
