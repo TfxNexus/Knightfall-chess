@@ -37,6 +37,15 @@ export function scoreRootMoves(searcher, pos, depth) {
 
 const isCheckmate = pos => pos.inCheck() && pos.legalMoves().length === 0
 
+// The shallowest depth (1 to 4, else 5) at which a search finds `uci`. Each depth gets its own
+// searcher: a transposition table left by a deeper search would hand the answer to a shallow one.
+export function neededDepth(pos, uci) {
+  for (let d = 1; d <= 4; d++) if (scoreRootMoves(new Searcher(), pos, d)[0].uci === uci) return d
+  return 5
+}
+
+export const materialLevel = depth => (depth <= 2 ? 1 : depth === 3 ? 2 : 3)
+
 // Turns a position into a puzzle, or returns null with the reason it was rejected.
 // `allowTrivial` keeps positions where a depth 2 search already finds the answer (mate in one).
 export function buildPuzzle(fen, { allowTrivial = false } = {}) {
@@ -72,7 +81,7 @@ export function buildPuzzle(fen, { allowTrivial = false } = {}) {
       cur = mine[0]
     }
     const first = new Position(fen)
-    const shallow = scoreRootMoves(searcher, first, 2)[0]
+    const shallow = scoreRootMoves(new Searcher(), first, 2)[0]
     if (!allowTrivial && isMate(shallow.score)) return { reason: 'trivial mate' }
     const n = (solution.length + 1) / 2
     return { fen, solution, theme: 'mate', mateIn: n, level: n === 1 ? 1 : n === 2 ? 2 : 3 }
@@ -82,13 +91,9 @@ export function buildPuzzle(fen, { allowTrivial = false } = {}) {
   if (best.score < 200) return { reason: 'no big gain' }
   if (best.score - second.score < 120) return { reason: 'not unique' }
   if (evaluate(pos) > 150) return { reason: 'already winning' }
-  let neededDepth = 0
-  for (let d = 1; d <= 4 && !neededDepth; d++) {
-    if (scoreRootMoves(searcher, pos, d)[0].uci === best.uci) neededDepth = d
-  }
-  if (!neededDepth) neededDepth = 5
-  if (!allowTrivial && neededDepth <= 1) return { reason: 'too obvious' }
-  return { fen, solution: [best.uci], theme: 'material', gain: best.score, level: neededDepth <= 2 ? 1 : neededDepth === 3 ? 2 : 3 }
+  const depth = neededDepth(pos, best.uci)
+  if (!allowTrivial && depth <= 1) return { reason: 'too obvious' }
+  return { fen, solution: [best.uci], theme: 'material', gain: best.score, level: materialLevel(depth) }
 }
 
 // ---- exhaustive mate proofs, with no pruning that could miss a defence ----

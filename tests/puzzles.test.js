@@ -7,7 +7,7 @@ import {
   PUZZLES, cleanPuzzleStats, emptyPuzzleStats, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved,
   sideToMove, solutionSan, uciToMove, cleanTheme, puzzlesFor, puzzleThemeNames, themeChoices,
 } from '../src/puzzles/puzzles.js'
-import { buildMatePuzzle, isMatingMove, matingMoves } from '../scripts/mine-puzzles.js'
+import { buildMatePuzzle, isMatingMove, matingMoves, materialLevel, neededDepth } from '../scripts/mine-puzzles.js'
 import { detectTags } from '../scripts/tag-puzzles.js'
 
 describe('puzzle data', () => {
@@ -57,6 +57,12 @@ describe('puzzle data', () => {
     expect(PUZZLES.filter(p => p.level === 2).length).toBeGreaterThanOrEqual(20)
     expect(PUZZLES.filter(p => p.level === 3).length).toBeGreaterThanOrEqual(15)
   })
+
+  it('grades every material puzzle by the depth the current engine needs', () => {
+    for (const p of PUZZLES.filter(p => p.theme === 'material')) {
+      expect(materialLevel(neededDepth(new Position(p.fen), p.solution[0])), p.id).toBe(p.level)
+    }
+  }, 120000)
 
   // tries every move and every defence, so no engine shortcut can hide a second answer
   it('has exactly one first move in every mate puzzle, and no shorter mate', () => {

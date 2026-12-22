@@ -48,3 +48,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** `/chess` on the portfolio is an iframe of https://knightfall-chess-eight.vercel.app. No copy, sync or package.
 - **Reason:** Least upkeep, and each deploy here reaches the portfolio with no change there.
 - **Consequences:** Don't send `X-Frame-Options` or a `frame-ancestors` rule that excludes https://tfxnexus.vercel.app. If the URL changes, update the portfolio.
+
+## D-012: Puzzle depth is measured with a fresh searcher
+- **Decision:** `neededDepth` in `scripts/mine-puzzles.js` uses a new searcher for each depth, and a test checks the stored material levels against it.
+- **Reason:** A transposition table warmed by a depth 5 search let depth 2 return the answer, so every material puzzle looked easy. Measured cleanly, the stored levels are correct.
+- **Consequences:** Supersedes the reason given in D-008. A search or evaluation change may fail the test; re-grade and keep the list ordered by level.

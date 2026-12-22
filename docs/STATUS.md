@@ -5,21 +5,21 @@ _Last reviewed: 2026-12-22 (state of the default branch on that day)._
 ## Verified
 
 - `npm run lint` clean.
-- `npm test`: 25 files, 245 tests passed.
+- `npm test`: 25 files, 246 tests passed.
 - `npm run build` succeeds.
 - No manual browser testing was done (the theme dropdown is only tested in jsdom).
 
 ## Known issues
 
 1. README's *Ideas for next steps* still lists an opening book and blunder annotations, which already exist.
-2. The current engine grades the older medium and hard "win material" puzzles as easy. Their levels were left unchanged.
+2. p033's solution is still the engine's choice, but it now leads the second-best move by 107 centipawns, under the miner's margin of 120.
 3. Many puzzles have no tactic tag (only Checkmate or Win material). No puzzle is tagged skewer or discovered attack.
 4. Master scores only 57% against Strong (20 games), too few to separate them. Other pairings are 24 games at a tenth of real time.
 5. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
 
 ## Next up (proposed, owner to confirm)
 
-Manual browser check of the puzzle theme filter and a few games against each level, then the open items in `ROADMAP.md`.
+Manual browser check of the puzzle theme filter and a few games against each level, then multi-move material tactics (M1 in `ROADMAP.md`).
 
 ## Session log
 
@@ -29,3 +29,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-22 | M1 puzzles: 29 mate puzzles, theme tags and filter. |
 | 2026-12-22 | M2: endgame evaluation terms (50.4% over 226 games from openings, 54.2% over 330 from endgames) and a new level benchmark. |
 | 2026-12-22 | M3: the portfolio now frames the live app (change made in the portfolio repo). |
+| 2026-12-22 | M1: material puzzle levels verified against the current engine; fixed depth grading in `mine-puzzles.js`. |

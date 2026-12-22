@@ -4,6 +4,9 @@ History before these docs were added is in `git log`.
 
 ## Unreleased
 
+### Fixed
+- `scripts/mine-puzzles.js` no longer under-grades puzzles (and no longer rejects mates as trivial) because of a warm transposition table. Stored levels were already correct.
+
 ### Changed
 - Evaluation: passed pawns scale with game phase and king distance, rooks on the seventh, and driving a bare king to the edge.
 - Level benchmark re-run with 20 to 24 games per pairing.
