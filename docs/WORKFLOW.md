@@ -45,4 +45,6 @@ Deploy (needs a free Cloudflare account):
 3. In Vercel, Settings, Environment Variables: add `VITE_ONLINE_URL` = `wss://<that address>` (no trailing slash).
 4. Redeploy the site. Without the variable the online link stays hidden.
 
+After any change in `server/` or `src/online/room.js`, run the deploy command again, then push the site.
+
 If the site address changes, update `ALLOWED_ORIGINS` in `server/wrangler.jsonc` and deploy the server again. Preview deployments are not in that list.

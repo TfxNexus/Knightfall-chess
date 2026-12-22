@@ -1,3 +1,4 @@
+import { TIME_CONTROLS, tcById } from '../timeControls.js'
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Game } from '../engine/game.js'
 import { Position } from '../engine/position.js'
@@ -16,18 +17,7 @@ import { playSound } from '../sound.js'
 import { readShareHash } from '../share.js'
 import { cleanStats, emptyStats, outcomeFor, recordResult, statsFromArchive } from '../stats.js'
 
-export const TIME_CONTROLS = [
-  { id: 'bullet-1', label: '1 min', base: 60, inc: 0, group: 'Bullet' },
-  { id: 'bullet-1-1', label: '1 | 1', base: 60, inc: 1, group: 'Bullet' },
-  { id: 'blitz-3', label: '3 min', base: 180, inc: 0, group: 'Blitz' },
-  { id: 'blitz-3-2', label: '3 | 2', base: 180, inc: 2, group: 'Blitz' },
-  { id: 'blitz-5', label: '5 min', base: 300, inc: 0, group: 'Blitz' },
-  { id: 'rapid-10', label: '10 min', base: 600, inc: 0, group: 'Rapid' },
-  { id: 'rapid-15-10', label: '15 | 10', base: 900, inc: 10, group: 'Rapid' },
-  { id: 'rapid-30', label: '30 min', base: 1800, inc: 0, group: 'Rapid' },
-  { id: 'none', label: 'No limit', base: 0, inc: 0, group: 'Untimed' },
-]
-export const tcById = id => TIME_CONTROLS.find(t => t.id === id) || TIME_CONTROLS[8]
+export { TIME_CONTROLS, tcById }
 
 export const DEFAULT_SETTINGS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, premoves: true, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
 export const DEFAULT_SETUP = { mode: 'computer', color: 'w', level: 3, tcId: 'rapid-10' }

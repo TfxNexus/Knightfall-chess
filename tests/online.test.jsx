@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, screen, act as flush } from '@testing-library/react'
-import { act, newRoom, takeSeat } from '../src/online/room.js'
+import { act, clockView, flagFall, newRoom, takeSeat } from '../src/online/room.js'
 import { OnlineGame } from '../src/online/OnlineGame.jsx'
 import { playMove } from './helpers.js'
 
@@ -30,6 +30,32 @@ describe('online room rules', () => {
     expect(act(room, 'w', { type: 'resign' }).error).toBe('The game is over')
     const resigned = act(full(), 'b', { type: 'resign' }).room
     expect(act(resigned, 'w', { type: 'move', uci: 'e2e4' }).error).toBe('The game is over')
+  })
+})
+
+describe('online clocks', () => {
+  const move = (room, color, uci, now) => act(room, color, { type: 'move', uci }, now).room
+
+  it('starts after the first move, charges the mover and adds the increment', () => {
+    let room = { ...full(), tc: 'bullet-1-1' }
+    room = move(room, 'w', 'e2e4', 1000)
+    expect(clockView(room, 1000)).toEqual({ clock: { w: 60000, b: 60000 }, running: 'b' })
+    room = move(room, 'b', 'e7e5', 6000)
+    expect(clockView(room, 8000)).toEqual({ clock: { w: 58000, b: 56000 }, running: 'w' })
+  })
+
+  it('flags the side that runs out and ignores a late move', () => {
+    const room = move({ ...full(), tc: 'bullet-1' }, 'w', 'e2e4', 1000)
+    expect(flagFall(room, 60999)).toBe(room)
+    const late = act(room, 'b', { type: 'move', uci: 'e7e5' }, 61000).room
+    expect(late).toMatchObject({ flagged: 'b', moves: ['e2e4'], since: null })
+    expect(act(late, 'w', { type: 'move', uci: 'd2d4' }).error).toBe('The game is over')
+  })
+
+  it('lets only the host pick the time, and only before a friend joins', () => {
+    const alone = takeSeat(newRoom(), 'alice').room
+    expect(act(alone, 'w', { type: 'tc', id: 'bullet-1' }).room.tc).toBe('bullet-1')
+    expect(act(full(), 'w', { type: 'tc', id: 'bullet-1' }).error).toBe('The time control is locked')
   })
 })
 

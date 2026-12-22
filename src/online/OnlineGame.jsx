@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../ui/Board.jsx'
+import { PlayerBar } from '../ui/PlayerBar.jsx'
+import { TIME_CONTROLS } from '../timeControls.js'
 import { PieceSetContext } from '../ui/pieceSet.js'
 import { cleanAppearance } from '../ui/appearance.js'
 import { load, save } from '../storage.js'
@@ -23,6 +25,7 @@ export function OnlineGame({ server, room }) {
   const [link, setLink] = useState('connecting') // connecting, open, full
   const [note, setNote] = useState('')
   const [promotion, setPromotion] = useState(null)
+  const [now, setNow] = useState(0)
   const socket = useRef(null)
   const [look] = useState(() => cleanAppearance({ ...DEFAULTS, ...load('settings', {}) }, DEFAULTS))
 
@@ -36,7 +39,9 @@ export function OnlineGame({ server, room }) {
         const msg = JSON.parse(e.data)
         if (msg.type === 'error') return setNote(msg.message)
         wait = 1000
-        setState(msg)
+        const at = Date.now()
+        setState({ ...msg, at })
+        setNow(at)
         setLink('open')
         setNote('')
         setPromotion(null)
@@ -53,7 +58,17 @@ export function OnlineGame({ server, room }) {
     return () => { done = true; clearTimeout(timer); socket.current.close() }
   }, [server, room])
 
-  const game = useMemo(() => replay(state?.moves || []), [state])
+  useEffect(() => {
+    if (!state?.running) return
+    const timer = setInterval(() => setNow(Date.now()), 100)
+    return () => clearInterval(timer)
+  }, [state])
+
+  const game = useMemo(() => {
+    const g = replay(state?.moves || [])
+    if (state?.flagged) g.timeout(state.flagged === 'w' ? WHITE : -WHITE)
+    return g
+  }, [state])
   const color = state?.color || 'w'
   const turn = game.turn === WHITE ? 'w' : 'b'
   const over = !!(game.result || state?.resigned)
@@ -72,6 +87,13 @@ export function OnlineGame({ server, room }) {
     if (m) send({ type: 'move', uci: moveToUci(m) })
   }
 
+  // count down from what the server said, so the two computers' own clocks need not agree
+  const bar = side => {
+    const running = state?.running === side
+    const ms = state?.clock ? state.clock[side] - (running ? Math.max(0, now - state.at) : 0) : 0
+    return <PlayerBar name={side === color ? 'You' : 'Opponent'} color={side} captured={[]} advantage={0} clockMs={ms} timed={!!state?.clock} active={running} low={ms < 20000} />
+  }
+
   let status = 'Connecting…'
   if (link === 'full') status = 'This game already has two players.'
   else if (link === 'open') {
@@ -87,6 +109,14 @@ export function OnlineGame({ server, room }) {
         <div className="kf-layout">
           <section className="kf-stage" aria-label="Game board">
             <p role="status">{link === 'open' && `You are ${NAMES[color]}. `}{status} {note}</p>
+            {link === 'open' && color === 'w' && !state.opponent && !game.history.length && (
+              <label>Time control{' '}
+                <select value={state.tc} onChange={e => send({ type: 'tc', id: e.target.value })}>
+                  {TIME_CONTROLS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+                </select>
+              </label>
+            )}
+            {bar(color === 'w' ? 'b' : 'w')}
             <div className="kf-boardline">
               <Board
                 board={game.pos.board}
@@ -106,6 +136,7 @@ export function OnlineGame({ server, room }) {
                 onCancelPromotion={() => setPromotion(null)}
               />
             </div>
+            {bar(color)}
             <p>{game.history.map((h, i) => `${i % 2 ? '' : `${i / 2 + 1}. `}${h.san}`).join(' ')}</p>
             <div className="kf-row">
               <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>

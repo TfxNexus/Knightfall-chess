@@ -110,7 +110,7 @@ function clearBest(pos, depth, margin = 120) {
 export function buildLinePuzzle(fen) {
   let pos
   try { pos = new Position(fen) } catch { return { reason: 'bad fen' } }
-  const quick = new Searcher().think(pos, { maxDepth: 4, timeMs: 150 })
+  const quick = new Searcher().think(pos, { maxDepth: 4, timeMs: Infinity })
   if (!quick.move || quick.score < 150 || isMate(quick.score)) return { reason: 'no big gain' }
   if (evaluate(pos) > 150) return { reason: 'already winning' }
   const sign = fen.split(' ')[1] === 'w' ? 1 : -1
@@ -140,7 +140,7 @@ export function buildLinePuzzle(fen) {
   const depth = neededDepth(new Position(fen), first.uci)
   if (depth <= 1) return { reason: 'too obvious' }
   // the same check the puzzle test makes, so every kept puzzle passes it
-  const check = new Searcher().think(new Position(fen), { maxDepth: 5, timeMs: 4000 })
+  const check = new Searcher().think(new Position(fen), { maxDepth: 5, timeMs: Infinity })
   if (moveToUci(check.move) !== first.uci) return { reason: 'engine disagrees' }
   return { fen, solution: [first.uci, reply.uci, second.uci], theme: 'material', level: depth >= 4 ? 3 : 2 }
 }

@@ -5,6 +5,7 @@ History before these docs were added is in `git log`.
 ## Unreleased
 
 ### Fixed
+- The two-move puzzle proof no longer depends on how fast the machine is.
 - `scripts/mine-puzzles.js` no longer under-grades puzzles (and no longer rejects mates as trivial) because of a warm transposition table. Stored levels were already correct.
 
 ### Changed
@@ -12,6 +13,7 @@ History before these docs were added is in `git log`.
 - Level benchmark re-run with 20 to 24 games per pairing.
 
 ### Added
+- Online clocks kept by the server, with a time control picker and flag falls. Needs the server redeployed.
 - Online play by invite link, with a Cloudflare relay in `server/` that checks moves (not yet deployed).
 - Daily puzzle button in the Puzzles tab.
 - 21 two-move "win material" puzzles (100 in total) and `scripts/mine-puzzles.js --lines`.

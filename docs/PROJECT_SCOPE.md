@@ -14,12 +14,12 @@ A polished chess.com style app that runs entirely in the browser and shows engin
 Computer play (5 levels) and pass and play, full rules, clocks, move list and history, eval bar, opening names, hints, premoves, game review, puzzles, board editor, analysis with FEN/PGN, share links, stats, themes and piece sets, PWA.
 
 ## Non-goals for now
-Accounts, payments, copying any chess site's assets or branding.
+Payments, copying any chess site's assets or branding.
 
 ## Larger ideas (need a decision first)
 Endgame tablebases.
 
-Online multiplayer is now in progress (M5, D-015).
+Online multiplayer is now in progress (M5 to M10, D-015 and D-016).
 
 ## Success criteria
 No illegal moves, CI green, works offline after one visit, playable by keyboard alone.

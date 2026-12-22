@@ -1,7 +1,7 @@
 /* global WebSocketPair */
 // Cloudflare Worker: one Durable Object per room relays moves and checks they are legal.
 import { DurableObject } from 'cloudflare:workers'
-import { act, newRoom, takeSeat } from '../src/online/room.js'
+import { act, clockView, deadline, flagFall, newRoom, takeSeat } from '../src/online/room.js'
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -21,7 +21,7 @@ export class Room extends DurableObject {
       if (typeof msg.token !== 'string' || msg.token.length < 16) return ws.close(1008, 'Bad token')
       const seat = takeSeat(room, msg.token)
       if (!seat.color) return ws.close(4000, 'Room is full')
-      room = seat.room
+      room = flagFall(seat.room)
       color = seat.color
       ws.serializeAttachment({ color })
     } else {
@@ -30,8 +30,7 @@ export class Room extends DurableObject {
       if (result.error) return ws.send(JSON.stringify({ type: 'error', message: result.error }))
       room = result.room
     }
-    await this.ctx.storage.put('room', room)
-    await this.ctx.storage.setAlarm(Date.now() + KEEP_MS)
+    await this.save({ ...room, touched: Date.now() })
     this.broadcast(room)
   }
 
@@ -40,7 +39,20 @@ export class Room extends DurableObject {
     if (room) this.broadcast(room, ws)
   }
 
-  async alarm() { await this.ctx.storage.deleteAll() }
+  // One alarm serves two jobs: ending a game on time, and deleting an abandoned room.
+  async save(room) {
+    await this.ctx.storage.put('room', room)
+    await this.ctx.storage.setAlarm(deadline(room) ?? room.touched + KEEP_MS)
+  }
+
+  async alarm() {
+    const room = await this.ctx.storage.get('room')
+    if (!room) return
+    const fallen = flagFall(room)
+    if (fallen === room && Date.now() >= room.touched + KEEP_MS) return this.ctx.storage.deleteAll()
+    await this.save(fallen)
+    if (fallen !== room) this.broadcast(fallen)
+  }
 
   broadcast(room, leaving) {
     const open = this.ctx.getWebSockets().filter(s => s !== leaving && s.deserializeAttachment())
@@ -48,7 +60,7 @@ export class Room extends DurableObject {
     for (const s of open) {
       const { color } = s.deserializeAttachment()
       try {
-        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, opponent: here.has(color === 'w' ? 'b' : 'w') }))
+        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, tc: room.tc, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
       } catch { /* the socket is closing */ }
     }
   }

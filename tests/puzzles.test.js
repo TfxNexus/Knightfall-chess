@@ -70,7 +70,7 @@ describe('puzzle data', () => {
     for (const p of lines) {
       expect(buildLinePuzzle(p.fen), p.id).toMatchObject({ solution: p.solution, level: p.level })
     }
-  }, 240000)
+  }, 600000)
 
   // tries every move and every defence, so no engine shortcut can hide a second answer
   it('has exactly one first move in every mate puzzle, and no shorter mate', () => {

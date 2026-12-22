@@ -31,4 +31,4 @@ src/engine/                       pure rules and search
 Vite builds to `dist/`; a small plugin then runs `scripts/pwa.js` to fill the service worker file list.
 
 ## Online play
-`src/online/Root.jsx` routes `#online=<room>` to `OnlineGame.jsx`. `room.js` holds the pure rules, shared with `server/worker.js`. The client sends `join`, `move` and `resign`; the server answers with the whole `state` or an `error`.
+`src/online/Root.jsx` routes `#online=<room>` to `OnlineGame.jsx`. `room.js` holds the pure rules, shared with `server/worker.js`. The client sends `join`, `tc`, `move` and `resign`; the server answers with the whole `state` or an `error`.

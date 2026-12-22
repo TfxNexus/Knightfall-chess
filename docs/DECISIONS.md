@@ -67,3 +67,11 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** One Durable Object per room, using the WebSocket hibernation API and the shared engine to check moves. Wrangler is run with `npx`, not added to `package.json`.
 - **Reason:** Has a free plan, adds no app dependencies, and the server can reuse `src/engine/`.
 - **Consequences:** The owner deploys it separately. No accounts: a random token in the browser holds the seat, and anyone with the link can take a free seat. Rooms are deleted 7 days after the last activity.
+
+## D-016: Accounts for rated play, guests for invite links
+- **Decision:** (owner) Matchmaking and Elo need sign-in. Invite link games need no account.
+- **Consequences:** The sign-in provider is still to be chosen. Planned order: clocks, accounts, Elo, matchmaking, extras.
+
+## D-017: The server owns the clocks
+- **Decision:** Time is kept in the room, with a Durable Object alarm for flag falls. White's first move is free.
+- **Consequences:** The server must be redeployed with the site. Rooms created before this stay untimed.

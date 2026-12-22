@@ -1,10 +1,36 @@
 // Rules for one online game. Pure, so the server and the tests share it.
 import { Game } from '../engine/game.js'
 import { parseSquare } from '../engine/constants.js'
+import { TIME_CONTROLS, tcById } from '../timeControls.js'
 
 const PROMO = { n: 2, b: 3, r: 4, q: 5 }
 
-export const newRoom = () => ({ moves: [], seats: { w: null, b: null }, resigned: null })
+// `since` is when the running clock started, or null while no clock runs. `left` is each side's
+// time at that moment. Rooms saved before clocks existed have no `tc` and stay untimed.
+export const newRoom = (tc = 'rapid-10') => ({ moves: [], seats: { w: null, b: null }, resigned: null, tc, left: null, since: null, flagged: null })
+
+const toMove = room => (room.moves.length % 2 ? 'b' : 'w')
+const timeControl = room => (room.tc && tcById(room.tc).base ? tcById(room.tc) : null)
+const timeLeft = room => room.left || { w: timeControl(room).base * 1000, b: timeControl(room).base * 1000 }
+
+// When the side to move runs out of time, or null.
+export const deadline = room => (room.since ? room.since + room.left[toMove(room)] : null)
+
+// The same room, unless the running clock has reached zero.
+export function flagFall(room, now = Date.now()) {
+  if (!room.since || now < deadline(room)) return room
+  const color = toMove(room)
+  return { ...room, left: { ...room.left, [color]: 0 }, since: null, flagged: color }
+}
+
+// What the players are told: the time each side has left right now.
+export function clockView(room, now = Date.now()) {
+  if (!timeControl(room)) return { clock: null, running: null }
+  const clock = { ...timeLeft(room) }
+  const running = room.since ? toMove(room) : null
+  if (running) clock[running] = Math.max(0, clock[running] - (now - room.since))
+  return { clock, running }
+}
 
 export function replay(moves) {
   const game = new Game()
@@ -20,14 +46,27 @@ export function takeSeat(room, token) {
 }
 
 // Returns { room } with the change applied, or { error }.
-export function act(room, color, msg) {
+export function act(room, color, msg, now = Date.now()) {
+  if (msg.type === 'tc') {
+    if (color !== 'w' || room.seats.b || room.moves.length) return { error: 'The time control is locked' }
+    if (!TIME_CONTROLS.some(t => t.id === msg.id)) return { error: 'Bad message' }
+    return { room: { ...room, tc: msg.id } }
+  }
   const game = replay(room.moves)
-  if (game.result || room.resigned) return { error: 'The game is over' }
+  if (game.result || room.resigned || room.flagged) return { error: 'The game is over' }
   if (!room.seats.w || !room.seats.b) return { error: 'Waiting for an opponent' }
-  if (msg.type === 'resign') return { room: { ...room, resigned: color } }
+  const fallen = flagFall(room, now)
+  if (fallen !== room) return { room: fallen } // too late: whatever was sent does not count
+  if (msg.type === 'resign') return { room: { ...room, resigned: color, left: clockView(room, now).clock, since: null } }
   if (msg.type !== 'move' || !/^[a-h][1-8][a-h][1-8][nbrq]?$/.test(msg.uci)) return { error: 'Bad message' }
-  if (color !== (room.moves.length % 2 ? 'b' : 'w')) return { error: 'Not your turn' }
+  if (color !== toMove(room)) return { error: 'Not your turn' }
   const next = replay([...room.moves, msg.uci])
   if (next.history.length !== room.moves.length + 1) return { error: 'Illegal move' }
-  return { room: { ...room, moves: [...room.moves, next.history.at(-1).uci] } }
+  const moved = { ...room, moves: [...room.moves, next.history.at(-1).uci] }
+  const tc = timeControl(room)
+  if (!tc) return { room: moved }
+  // White's first move is free; the clocks run from then on
+  const left = clockView(room, now).clock
+  if (room.since) left[color] += tc.inc * 1000
+  return { room: { ...moved, left, since: next.result ? null : now } }
 }
