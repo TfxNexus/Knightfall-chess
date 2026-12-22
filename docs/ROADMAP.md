@@ -18,5 +18,10 @@ Based on the README's limits and a review on 2026-12-22. The owner sets the orde
 ## M3: One source of truth
 - [x] Decide how the portfolio gets this app: it frames the live site (D-011).
 
+## M4: Features (proposed)
+- [x] Daily puzzle. **Done when:** one puzzle per date, marked once solved, no server.
+- [ ] Practise your mistakes: replay a blunder from game review and find the better move. **Done when:** it works from a finished review on a phone.
+- [ ] Daily puzzle streak (days in a row). **Done when:** it survives a reload and resets after a missed day.
+
 ## Later
 Endgame tablebases, online play over WebSockets (needs a server and a decision).

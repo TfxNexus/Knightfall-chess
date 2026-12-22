@@ -5,7 +5,7 @@ _Last reviewed: 2026-12-22 (state of the default branch on that day)._
 ## Verified
 
 - `npm run lint` clean.
-- `npm test`: 25 files, 247 tests passed (about 4 minutes on one CPU core).
+- `npm test`: 26 files, 250 tests passed (about 4 minutes on one CPU core).
 - `npm run build` succeeds.
 - No manual browser testing was done (the theme dropdown is only tested in jsdom).
 
@@ -30,4 +30,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-22 | M2: endgame evaluation terms (50.4% over 226 games from openings, 54.2% over 330 from endgames) and a new level benchmark. |
 | 2026-12-22 | M3: the portfolio now frames the live app (change made in the portfolio repo). |
 | 2026-12-22 | M1: material puzzle levels verified against the current engine; fixed depth grading in `mine-puzzles.js`. |
-| 2026-12-22 | M1: 21 two-move material puzzles (100 in total) and `mine-puzzles.js --lines`. |
+| 2026-12-22 | M1: 21 two-move material puzzles (100 in total) and `mine-puzzles.js --lines`. || 2026-12-22 | M4: daily puzzle. |

@@ -58,3 +58,7 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** `buildLinePuzzle` keeps a line only if both player moves lead every other move by 120 centipawns at depth 5, at least two pawns of material are gained, the gain is not there after the first move, and the second move is not a plain recapture. Level is 2, or 3 if the first move needs depth 4 or more.
 - **Reason:** Medium and hard were mostly mates.
 - **Consequences:** Only the engine's best reply is stored. The test re-proves every line, which makes the test run noticeably slower.
+## D-014: Daily puzzle is picked from the date
+- **Decision:** `(day number * 37) % puzzle count`, using the player's local date.
+- **Reason:** No server (project pillar).
+- **Consequences:** Adding or removing puzzles changes which puzzle a date gets.

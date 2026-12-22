@@ -12,6 +12,7 @@ History before these docs were added is in `git log`.
 - Level benchmark re-run with 20 to 24 games per pairing.
 
 ### Added
+- Daily puzzle button in the Puzzles tab.
 - 21 two-move "win material" puzzles (100 in total) and `scripts/mine-puzzles.js --lines`.
 - `scripts/eval-match.js` to compare the engine with an older copy.
 - AI handoff documentation (`AGENTS.md`, `docs/`).

@@ -1,4 +1,4 @@
-import { PUZZLES, puzzleThemeNames, solutionSan, sideToMove, themeChoices } from '../puzzles/puzzles.js'
+import { PUZZLES, dailyPuzzle, dateKey, puzzleThemeNames, solutionSan, sideToMove, themeChoices } from '../puzzles/puzzles.js'
 
 const LEVELS = { 1: 'Easy', 2: 'Medium', 3: 'Hard' }
 
@@ -46,6 +46,9 @@ export function PuzzlePanel({ active, puzzle, def, stats, theme, blocked, onThem
         <div className="kf-row">
           <button type="button" className="primary" disabled={blocked} onClick={() => onStart()}>
             {stats.attempts ? 'Continue puzzles' : 'Start puzzles'}
+          </button>
+          <button type="button" disabled={blocked} onClick={() => onStart(dailyPuzzle().id)}>
+            {stats.daily === dateKey() ? 'Daily puzzle (solved)' : 'Daily puzzle'}
           </button>
         </div>
       </div>

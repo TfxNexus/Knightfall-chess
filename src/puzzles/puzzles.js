@@ -45,6 +45,7 @@ export function cleanPuzzleStats(raw) {
   out.best = Math.max(count(raw.best), out.streak)
   out.attempts = count(raw.attempts)
   out.clean = count(raw.clean)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw.daily)) out.daily = raw.daily // last day the daily puzzle was solved
   return out
 }
 
@@ -57,6 +58,18 @@ export function pickPuzzle(stats, lastId, rng = Math.random, theme = 'all') {
   if (unsolved.length) return unsolved[0]
   const others = pool.filter(p => p.id !== lastId)
   return others[Math.floor(rng() * others.length)] || pool[0]
+}
+
+// The player's local date as YYYY-MM-DD.
+export const dateKey = (date = new Date()) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-')
+
+// Everyone gets the same puzzle on the same date, with no server. Stepping by 37 mixes the
+// difficulty from day to day and visits every puzzle before repeating (while 37 does not divide
+// the number of puzzles).
+export function dailyPuzzle(key = dateKey()) {
+  const day = Date.parse(`${key}T00:00:00Z`) / 86400000
+  return PUZZLES[(day * 37) % PUZZLES.length]
 }
 
 // 'wrong', 'correct' (right move, the puzzle goes on) or 'solved'. Any move that gives checkmate
@@ -94,10 +107,11 @@ export const sideToMove = puzzle => (puzzle.fen.split(' ')[1] === 'w' ? 'White' 
 // A wrong move ends the streak straight away, once per puzzle.
 export const recordMistake = stats => ({ ...stats, streak: 0 })
 
-export function recordSolved(stats, id, { clean }) {
+export function recordSolved(stats, id, { clean, today = dateKey() }) {
   const streak = clean ? stats.streak + 1 : stats.streak
   return {
     ...stats,
+    ...(id === dailyPuzzle(today).id && { daily: today }),
     solved: { ...stats.solved, [id]: true },
     attempts: stats.attempts + 1,
     clean: stats.clean + (clean ? 1 : 0),
