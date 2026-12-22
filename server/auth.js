@@ -39,6 +39,7 @@ const PROVIDERS = {
     token: 'https://oauth2.googleapis.com/token',
     profile: 'https://openidconnect.googleapis.com/v1/userinfo',
     scope: 'openid profile', // no email: we do not need it
+    extra: { prompt: 'select_account' }, // so signing out lets you pick another account
     user: p => ({ id: p.sub, name: p.name }),
   },
 }
@@ -57,7 +58,7 @@ async function login(url, env, provider) {
   const nonce = crypto.randomUUID()
   const state = await sign({ back: back.origin + back.pathname, nonce, client }, env.SESSION_SECRET, 'state', 10 * 60 * 1000)
   const to = new URL(PROVIDERS[provider].authorize)
-  to.search = new URLSearchParams({ client_id: keys(env, provider).id, redirect_uri: `${url.origin}/auth/${provider}/callback`, response_type: 'code', scope: PROVIDERS[provider].scope, state })
+  to.search = new URLSearchParams({ client_id: keys(env, provider).id, redirect_uri: `${url.origin}/auth/${provider}/callback`, response_type: 'code', scope: PROVIDERS[provider].scope, state, ...PROVIDERS[provider].extra })
   return redirect(to.href, nonceCookie(nonce, 600))
 }
 
@@ -69,15 +70,20 @@ async function callback(request, url, env, provider) {
   const config = PROVIDERS[provider]
   const code = url.searchParams.get('code')
   if (!code) return done({ signin: 'failed' })
-  const tokens = await (await fetch(config.token, {
-    method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: keys(env, provider).id, client_secret: keys(env, provider).secret, code, redirect_uri: `${url.origin}/auth/${provider}/callback`, grant_type: 'authorization_code' }).toString(),
-  })).json()
-  if (!tokens.access_token) return done({ signin: 'failed' })
-  const res = await fetch(config.profile, { headers: { Authorization: `Bearer ${tokens.access_token}`, 'User-Agent': 'knightfall-chess', Accept: 'application/json' } })
-  if (!res.ok) return done({ signin: 'failed' })
-  const user = config.user(await res.json())
+  // a provider that is down or answers with something unreadable counts as a failed sign-in
+  let user
+  try {
+    const tokens = await (await fetch(config.token, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: keys(env, provider).id, client_secret: keys(env, provider).secret, code, redirect_uri: `${url.origin}/auth/${provider}/callback`, grant_type: 'authorization_code' }).toString(),
+    })).json()
+    if (!tokens.access_token) return done({ signin: 'failed' })
+    const res = await fetch(config.profile, { headers: { Authorization: `Bearer ${tokens.access_token}`, 'User-Agent': 'knightfall-chess', Accept: 'application/json' } })
+    if (!res.ok) return done({ signin: 'failed' })
+    user = config.user(await res.json())
+  } catch { return done({ signin: 'failed' }) }
+  if (!user.id) return done({ signin: 'failed' })
   const session = await sign({ sub: `${provider}:${user.id}`, name: cleanName(user.name) || 'Player' }, env.SESSION_SECRET, 'session', 30 * DAY)
   return done({ session, nonce: state.client })
 }

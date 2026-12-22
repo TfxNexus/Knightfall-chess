@@ -2,6 +2,12 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-22 (sidebar and sign-in)
+
+- Navigation moved to a sidebar (bottom bar on phones) with Sign up and Log in.
+- The start screen has shortcuts to online play and puzzles.
+- Failed sign-ins now show a message, and Google asks which account to use.
+
 ## Unreleased
 
 ### Fixed

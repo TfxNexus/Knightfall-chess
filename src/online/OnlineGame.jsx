@@ -105,7 +105,7 @@ export function OnlineGame({ server, room }) {
   }
 
   return (
-    <div className="kf" data-theme={look.theme} data-pieces={look.pieceSet} data-piece-style={look.outlinePieces ? 'outline' : 'solid'} data-eval="off">
+    <div className="kf kf-online" data-theme={look.theme} data-pieces={look.pieceSet} data-piece-style={look.outlinePieces ? 'outline' : 'solid'} data-eval="off">
       <PieceSetContext.Provider value={look.pieceSet}>
         <div className="kf-layout">
           <section className="kf-stage" aria-label="Game board">

@@ -13,6 +13,7 @@ import { BoardEditor } from './ui/BoardEditor.jsx'
 import { ConfirmDialog, GameOver } from './ui/Dialogs.jsx'
 import { Piece } from './ui/pieces.jsx'
 import { PieceSetContext } from './ui/pieceSet.js'
+import { Icon } from './ui/Icon.jsx'
 import { levelById } from './engine/levels.js'
 import { WHITE } from './engine/constants.js'
 import { MATE } from './engine/search.js'
@@ -23,7 +24,7 @@ import './chess.css'
 
 export const APP_NAME = 'Knightfall'
 
-const TABS = [['play', 'Play'], ['games', 'Games'], ['puzzles', 'Puzzles'], ['stats', 'Stats'], ['settings', 'Settings']]
+const TABS = [['play', 'Play', 'play'], ['puzzles', 'Puzzles', 'bulb'], ['games', 'Games', 'copy'], ['stats', 'Stats', 'chart'], ['settings', 'Settings', 'gear']]
 
 function statusLine(app) {
   const { phase, mode, game, aiToMove, session, shownPly, live } = app
@@ -36,7 +37,7 @@ function statusLine(app) {
   return `${game.turn === WHITE ? 'White' : 'Black'} to move`
 }
 
-export default function ChessApp({ embedded = false }) {
+export default function ChessApp({ embedded = false, online = false, account = null }) {
   const app = useChessApp()
   const { settings, setup, session, game, phase, mode, orientation, actions } = app
   const [tab, setTab] = useState('play')
@@ -84,12 +85,22 @@ export default function ChessApp({ embedded = false }) {
   return (
     <div className={`kf${embedded ? ' embedded' : ''}`} data-theme={settings.theme} data-pieces={settings.pieceSet} data-piece-style={settings.outlinePieces ? 'outline' : 'solid'} data-eval={settings.evalBar ? 'on' : 'off'}>
       <PieceSetContext.Provider value={settings.pieceSet}>
-      {!embedded && (
-        <header className="kf-top">
-          <Piece type="n" color="w" className="kf-logo" />
-          <span className="kf-brand">{APP_NAME}</span>
-        </header>
-      )}
+      <nav className="kf-side" aria-label="Main">
+        {!embedded && (
+          <div className="kf-home">
+            <Piece type="n" color="w" className="kf-logo" />
+            <span className="kf-brand">{APP_NAME}</span>
+          </div>
+        )}
+        <div className="kf-tabs" role="tablist">
+          {TABS.map(([id, label, icon]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => { setEditor(null); setTab(id) }}>
+              <Icon name={icon} />{label}
+            </button>
+          ))}
+        </div>
+        {!embedded && account}
+      </nav>
 
       <div className="kf-layout">
         {editor ? (
@@ -141,11 +152,13 @@ export default function ChessApp({ embedded = false }) {
         </section>
 
         <aside className="kf-panel">
-          <div className="kf-tabs" role="tablist">
-            {TABS.map(([id, label]) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>
-            ))}
-          </div>
+          {tab === 'play' && phase === 'setup' && mode !== 'puzzle' && (
+            <div className="kf-hero">
+              <h1>Play chess</h1>
+              {online && <a className="kf-cta" href="#online">Play a friend online</a>}
+              <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}>Solve puzzles</button>
+            </div>
+          )}
           <div className="kf-status" role="status" aria-live="polite">{tab === 'play' ? statusLine(app) : ''}</div>
 
           <div className="kf-tabbody">

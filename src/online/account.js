@@ -20,6 +20,7 @@ export function captureSession() {
   if (!/^#(session|signin)=/.test(window.location.hash)) return
   const hash = new URLSearchParams(window.location.hash.slice(1))
   if (hash.get('session') && hash.get('nonce') === sessionStorage.getItem('kf-signin')) save('session', hash.get('session'))
+  else sessionStorage.setItem('kf-signin-failed', '1')
   sessionStorage.removeItem('kf-signin')
   window.history.replaceState(null, '', window.location.pathname + window.location.search)
 }

@@ -5,6 +5,7 @@ import { cleanName, handleAuth, sign, verify } from '../server/auth.js'
 const names = new Map()
 const env = {
   SESSION_SECRET: 'test-secret', GITHUB_CLIENT_ID: 'id', GITHUB_CLIENT_SECRET: 'shh',
+  GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gshh',
   ALLOWED_ORIGINS: 'https://site.example',
   USERS: { idFromName: id => id, get: id => ({ getName: async () => names.get(id), setName: async n => names.set(id, n) }) },
 }
@@ -27,7 +28,7 @@ describe('session tokens', () => {
 describe('sign-in', () => {
   it('lists only configured providers and refuses other return sites', async () => {
     const config = await call('/auth/config', { headers: { Origin: 'https://site.example' } })
-    expect(await config.json()).toEqual({ providers: ['github'] })
+    expect(await config.json()).toEqual({ providers: ['github', 'google'] })
     expect((await call('/auth/github/login?return=https://evil.example/&nonce=abcdefgh1234')).status).toBe(403)
   })
 
@@ -46,5 +47,22 @@ describe('sign-in', () => {
     expect(await (await call('/auth/me', { headers })).json()).toEqual({ id: 'github:7', name: 'octo' })
     await call('/auth/me', { method: 'PUT', headers, body: JSON.stringify({ name: 'Knight' }) })
     expect((await (await call('/auth/me', { headers })).json()).name).toBe('Knight')
+  })
+
+  it('signs a player in with Google, and fails cleanly when Google is unreachable', async () => {
+    const start = await call('/auth/google/login?return=https://site.example/&nonce=abcdefgh1234')
+    const to = new URL(start.headers.get('Location'))
+    expect(to.hostname).toBe('accounts.google.com')
+    expect(to.searchParams.get('prompt')).toBe('select_account')
+    const path = `/auth/google/callback?code=c&state=${to.searchParams.get('state')}`
+    const init = { headers: { Cookie: start.headers.get('Set-Cookie').split(';')[0] } }
+    const result = async () => new URLSearchParams(new URL((await call(path, init)).headers.get('Location')).hash.slice(1))
+
+    vi.stubGlobal('fetch', async url => Response.json(String(url).includes('/token') ? { access_token: 't' } : { sub: '42', name: 'Gina' }))
+    const token = (await result()).get('session')
+    expect(await verify(token, 'test-secret', 'session')).toMatchObject({ sub: 'google:42', name: 'Gina' })
+
+    vi.stubGlobal('fetch', async () => { throw new Error('down') })
+    expect((await result()).get('signin')).toBe('failed')
   })
 })

@@ -15,8 +15,10 @@
   --kf-last: rgba(255, 224, 51, 0.5);
   --kf-select: rgba(255, 255, 80, 0.5);
   --eval-w: 0px;
-  --chrome: 214px;
-  --bsize: clamp(288px, min(calc(100vw - 32px - 24px - 380px - var(--eval-w)), calc(100dvh - var(--chrome))), 780px);
+  --chrome: 150px;
+  --side-w: 184px;
+  padding-left: var(--side-w);
+  --bsize: clamp(288px, min(calc(100vw - var(--side-w) - 32px - 24px - 380px - var(--eval-w)), calc(100dvh - var(--chrome))), 780px);
 
   min-height: 100dvh;
   background: var(--kf-bg);
@@ -40,10 +42,12 @@
 .kf :focus-visible { outline: 2px solid var(--kf-accent); outline-offset: 2px; }
 .kf h2, .kf h3, .kf p { margin: 0; }
 
-/* ---------- header ---------- */
-.kf-top { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px; background: var(--kf-panel); }
+/* ---------- sidebar ---------- */
+.kf-side { position: fixed; inset: 0 auto 0 0; z-index: 90; display: flex; flex-direction: column; width: var(--side-w); background: var(--kf-panel); overflow-y: auto; }
+.kf-home { display: flex; align-items: center; gap: 8px; padding: 16px 14px; }
 .kf .kf-logo { width: 34px; height: 34px; flex: none; }
-.kf-brand { font-size: 19px; font-weight: 800; letter-spacing: 0.01em; }
+.kf-brand { font-size: 20px; font-weight: 800; }
+.kf.embedded { padding-left: var(--side-w); }
 
 /* ---------- layout ---------- */
 .kf-layout { display: flex; gap: 24px; justify-content: center; align-items: flex-start; padding: 16px; max-width: 1240px; margin: 0 auto; }
@@ -142,10 +146,11 @@
 
 /* ---------- side panel ---------- */
 .kf-panel { flex: none; display: flex; flex-direction: column; width: 380px; height: calc(var(--bsize) + 104px); background: var(--kf-panel); border-radius: 10px; overflow: hidden; }
-.kf-tabs { display: flex; background: var(--kf-panel-2); }
-.kf-tabs button { flex: 1; padding: 13px 8px; border: 0; background: none; color: var(--kf-muted); font-weight: 700; border-bottom: 3px solid transparent; }
-.kf-tabs button:hover { color: var(--kf-text); }
-.kf-tabs button.on { color: var(--kf-text); border-bottom-color: var(--kf-accent); }
+.kf-tabs { display: flex; flex-direction: column; }
+.kf-tabs button { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0; border-left: 4px solid transparent; background: none; font-size: 15px; font-weight: 700; text-align: left; }
+.kf-tabs button:hover { background: var(--kf-raised); }
+.kf-tabs button.on { background: var(--kf-bg); border-left-color: var(--kf-accent); }
+.kf-tabs svg { width: 20px; height: 20px; flex: none; }
 .kf-status { min-height: 34px; padding: 8px 16px; font-size: 13px; font-weight: 600; color: var(--kf-muted); border-bottom: 1px solid #353330; }
 .kf-tabbody { flex: 1; min-height: 0; overflow: auto; }
 
@@ -174,6 +179,25 @@
 .kf button.primary:hover:not(:disabled) { background: #93c95c; }
 .kf button.danger { color: var(--kf-danger); }
 .kf button.danger.solid { background: #c4453c; color: #fff; }
+
+/* ---------- home ---------- */
+.kf-hero { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 4px; }
+.kf-hero h1 { margin: 0; font-size: 30px; font-weight: 800; text-align: center; }
+.kf .kf-cta, .kf .kf-daily { display: block; padding: 13px; border: 0; border-radius: 8px; text-align: center; font-size: 17px; font-weight: 800; text-decoration: none; }
+.kf .kf-cta { background: var(--kf-accent); color: #fff; box-shadow: inset 0 -4px rgba(0, 0, 0, 0.2); }
+.kf .kf-daily { background: var(--kf-raised); box-shadow: inset 0 -4px rgba(0, 0, 0, 0.2); }
+
+/* ---------- account ---------- */
+.kf-account { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding: 14px; }
+.kf .kf-account > button, .kf-provider { padding: 11px; border: 0; border-radius: 8px; background: var(--kf-raised); font-weight: 800; box-shadow: inset 0 -3px rgba(0, 0, 0, 0.2); }
+.kf .kf-account > button.primary { background: var(--kf-accent); color: #fff; }
+.kf-account input { padding: 8px; border: 1px solid #4a4845; border-radius: 6px; }
+.kf-modal .kf-provider { display: block; width: 100%; margin-bottom: 10px; text-align: center; color: var(--kf-text); }
+.kf-modal a { color: var(--kf-accent); }
+
+/* ---------- online game ---------- */
+.kf-online { padding-left: 0; }
+.kf-online-leave { align-self: center; color: var(--kf-accent); font-weight: 600; }
 
 /* ---------- setup ---------- */
 .kf-setup { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
@@ -331,6 +355,16 @@
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {
   .kf { --bsize: min(calc(100vw - 24px - var(--eval-w)), 640px); }
+  .kf, .kf.embedded { --side-w: 0px; padding-bottom: 130px; }
+  .kf.kf-online { padding-bottom: 0; }
+  .kf-side { inset: auto 0 0 0; width: auto; flex-direction: column-reverse; padding-bottom: env(safe-area-inset-bottom, 0px); overflow: visible; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35); }
+  .kf-home { display: none; }
+  .kf-tabs { flex-direction: row; }
+  .kf-tabs button { flex: 1; min-width: 0; flex-direction: column; gap: 2px; padding: 8px 2px; border-left: 0; border-top: 3px solid transparent; font-size: 12px; text-align: center; }
+  .kf-tabs button.on { border-top-color: var(--kf-accent); }
+  .kf-account { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; margin: 0; padding: 8px; }
+  .kf-account > button { flex: 1; }
+  .kf-toast { bottom: 140px; }
   .kf-layout { flex-direction: column; align-items: center; gap: 12px; padding: 12px; }
   .kf-stage { width: calc(var(--bsize) + var(--eval-w)); }
   .kf-panel { width: calc(var(--bsize) + var(--eval-w)); height: auto; min-height: 360px; }
@@ -345,11 +379,3 @@
   .kf-eval-white, .kf-toggle i, .kf-toggle i::after { transition: none; }
 }
 
-.kf-online-link { text-align: center; margin: 0; padding: 8px; }
-.kf-online-link a, .kf-online-leave { color: #81b64c; font-weight: 600; }
-.kf-online-leave { align-self: center; }
-.kf-account { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin: 0; padding: 0 8px 8px; color: #81b64c; }
-.kf-account a { color: inherit; }
-.kf-online-link, .kf-account { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; }
-.kf-account button, .kf-account input { font: inherit; padding: 6px 12px; border: 0; border-radius: 5px; background: #3c3a37; color: #fff; }
-.kf-account button:not(:disabled) { cursor: pointer; }

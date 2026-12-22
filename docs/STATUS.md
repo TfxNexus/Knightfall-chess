@@ -8,6 +8,7 @@ _Last reviewed: 2026-12-22 (state of the default branch on that day)._
 - `npm test`: 29 files, 262 tests passed (about 6 minutes on one CPU core, mostly the puzzle proofs).
 - `npm run build` succeeds.
 - Online play was run locally (wrangler dev, two Chromium windows at phone width). It is not deployed.
+- The new sidebar layout has not been checked in a real browser.
 - No manual browser testing of the puzzles or computer games (the theme dropdown is only tested in jsdom).
 
 ## Known issues
@@ -35,3 +36,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-22 | M5: online play by invite link, tested locally. |
 | 2026-12-22 | M6: server clocks. Roadmap extended to M10. |
 | 2026-12-22 | M7: sign-in code, tested with dummy keys. |
+| 2026-12-22 | Sidebar layout with Sign up and Log in. Google sign-in: account chooser, failure message, clean handling of provider errors. M7 checked with `wrangler dev` and dummy keys; real Google sign-in still untested. |

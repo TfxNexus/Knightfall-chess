@@ -21,11 +21,5 @@ export function Root({ server = import.meta.env.VITE_ONLINE_URL }) {
   }, [server, hash])
 
   if (server && room) return <OnlineGame key={room} server={server} room={room} />
-  return (
-    <>
-      {server && <p className="kf-online-link"><a href="#online">Play a friend online</a></p>}
-      {server && <AccountBar server={server} />}
-      <ChessApp />
-    </>
-  )
+  return <ChessApp online={!!server} account={<AccountBar server={server} />} />
 }
