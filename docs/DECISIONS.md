@@ -53,3 +53,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** `neededDepth` in `scripts/mine-puzzles.js` uses a new searcher for each depth, and a test checks the stored material levels against it.
 - **Reason:** A transposition table warmed by a depth 5 search let depth 2 return the answer, so every material puzzle looked easy. Measured cleanly, the stored levels are correct.
 - **Consequences:** Supersedes the reason given in D-008. A search or evaluation change may fail the test; re-grade and keep the list ordered by level.
+
+## D-013: Two-move material puzzles
+- **Decision:** `buildLinePuzzle` keeps a line only if both player moves lead every other move by 120 centipawns at depth 5, at least two pawns of material are gained, the gain is not there after the first move, and the second move is not a plain recapture. Level is 2, or 3 if the first move needs depth 4 or more.
+- **Reason:** Medium and hard were mostly mates.
+- **Consequences:** Only the engine's best reply is stored. The test re-proves every line, which makes the test run noticeably slower.

@@ -3,6 +3,7 @@
 //
 //   node scripts/mine-puzzles.js --games 30 --seed 1 --out /tmp/mined.json     (mine from self-play)
 //   node scripts/mine-puzzles.js --mates --games 200 --seed 1 --out /tmp/mates.json (mate in 2 and 3 only)
+//   node scripts/mine-puzzles.js --lines --games 200 --seed 1 --out /tmp/lines.json (two-move material only)
 //   node scripts/mine-puzzles.js --fens candidates.txt --out /tmp/checked.json  (check your own FENs)
 //
 // A position becomes a puzzle when the side to move has one clearly best move (or one forced
@@ -94,6 +95,54 @@ export function buildPuzzle(fen, { allowTrivial = false } = {}) {
   const depth = neededDepth(pos, best.uci)
   if (!allowTrivial && depth <= 1) return { reason: 'too obvious' }
   return { fen, solution: [best.uci], theme: 'material', gain: best.score, level: materialLevel(depth) }
+}
+
+// ---- two-move material tactics ----
+
+// The one move that is at least `margin` better than every other, or null.
+function clearBest(pos, depth, margin = 120) {
+  const [best, second] = scoreRootMoves(new Searcher(), pos, depth)
+  return second && !isMate(best.score) && best.score - second.score >= margin ? best : null
+}
+
+// move, reply, move: both of the player's moves are clearly best, and the material only arrives
+// with the second one. `level` is 2, or 3 when the first move needs a depth of 4 or more.
+export function buildLinePuzzle(fen) {
+  let pos
+  try { pos = new Position(fen) } catch { return { reason: 'bad fen' } }
+  const quick = new Searcher().think(pos, { maxDepth: 4, timeMs: 150 })
+  if (!quick.move || quick.score < 150 || isMate(quick.score)) return { reason: 'no big gain' }
+  if (evaluate(pos) > 150) return { reason: 'already winning' }
+  const sign = fen.split(' ')[1] === 'w' ? 1 : -1
+  const start = material(pos) * sign
+  const gained = () => material(pos) * sign - start
+
+  const first = clearBest(pos, 5)
+  if (!first || first.score < 200) return { reason: 'first move not unique' }
+  pos.makeMove(first.m)
+  if (gained() >= 2) return { reason: 'won at once' }
+  const [reply] = scoreRootMoves(new Searcher(), pos, 5)
+  if (!reply) return { reason: 'game over' }
+  pos.makeMove(reply.m)
+  const second = clearBest(pos, 5)
+  if (!second) return { reason: 'second move not unique' }
+  if (second.m.captured && reply.m.captured && second.m.to === reply.m.to) return { reason: 'plain recapture' }
+  pos.makeMove(second.m)
+  if (isCheckmate(pos)) return { reason: 'mate' }
+  // the gain has to survive the best answer and our best move after it
+  for (let i = 0; i < 2; i++) {
+    const [next] = scoreRootMoves(new Searcher(), pos, 4)
+    if (!next) return { reason: 'game over' }
+    pos.makeMove(next.m)
+  }
+  if (gained() < 2) return { reason: 'gain does not last' }
+
+  const depth = neededDepth(new Position(fen), first.uci)
+  if (depth <= 1) return { reason: 'too obvious' }
+  // the same check the puzzle test makes, so every kept puzzle passes it
+  const check = new Searcher().think(new Position(fen), { maxDepth: 5, timeMs: 4000 })
+  if (moveToUci(check.move) !== first.uci) return { reason: 'engine disagrees' }
+  return { fen, solution: [first.uci, reply.uci, second.uci], theme: 'material', level: depth >= 4 ? 3 : 2 }
 }
 
 // ---- exhaustive mate proofs, with no pruning that could miss a defence ----
@@ -209,7 +258,9 @@ function main() {
     if (seen.has(keyOf(fen))) continue
     seen.add(keyOf(fen))
     tried++
-    const p = args.mates ? buildMatePuzzle(fen) : buildPuzzle(fen, { allowTrivial: !!args.fens })
+    const p = args.mates ? buildMatePuzzle(fen)
+      : args.lines ? buildLinePuzzle(fen)
+        : buildPuzzle(fen, { allowTrivial: !!args.fens })
     if (p.solution) found.push(p)
     else reasons[p.reason] = (reasons[p.reason] || 0) + 1
   }

@@ -7,7 +7,7 @@ import {
   PUZZLES, cleanPuzzleStats, emptyPuzzleStats, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved,
   sideToMove, solutionSan, uciToMove, cleanTheme, puzzlesFor, puzzleThemeNames, themeChoices,
 } from '../src/puzzles/puzzles.js'
-import { buildMatePuzzle, isMatingMove, matingMoves, materialLevel, neededDepth } from '../scripts/mine-puzzles.js'
+import { buildLinePuzzle, buildMatePuzzle, isMatingMove, matingMoves, materialLevel, neededDepth } from '../scripts/mine-puzzles.js'
 import { detectTags } from '../scripts/tag-puzzles.js'
 
 describe('puzzle data', () => {
@@ -58,11 +58,19 @@ describe('puzzle data', () => {
     expect(PUZZLES.filter(p => p.level === 3).length).toBeGreaterThanOrEqual(15)
   })
 
-  it('grades every material puzzle by the depth the current engine needs', () => {
-    for (const p of PUZZLES.filter(p => p.theme === 'material')) {
+  it('grades every one-move material puzzle by the depth the current engine needs', () => {
+    for (const p of PUZZLES.filter(p => p.theme === 'material' && p.solution.length === 1)) {
       expect(materialLevel(neededDepth(new Position(p.fen), p.solution[0])), p.id).toBe(p.level)
     }
   }, 120000)
+
+  it('proves every two-move material puzzle: both moves clearly best and the gain lasts', () => {
+    const lines = PUZZLES.filter(p => p.theme === 'material' && p.solution.length > 1)
+    expect(lines.length).toBeGreaterThanOrEqual(15)
+    for (const p of lines) {
+      expect(buildLinePuzzle(p.fen), p.id).toMatchObject({ solution: p.solution, level: p.level })
+    }
+  }, 240000)
 
   // tries every move and every defence, so no engine shortcut can hide a second answer
   it('has exactly one first move in every mate puzzle, and no shorter mate', () => {

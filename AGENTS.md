@@ -77,7 +77,7 @@ If the code and these docs disagree, **the code is the truth**. Tell the owner a
 | Thing | Value |
 |---|---|
 | Levels | 1 Beginner, 2 Casual, 3 Club, 4 Strong, 5 Master |
-| Puzzles | 79 |
+| Puzzles | 100 |
 | Board | 0x88 |
 | Storage prefix | `knightfall:` |
 | Main state hook | `src/hooks/useChessApp.js` |

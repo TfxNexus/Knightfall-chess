@@ -29,7 +29,7 @@ dependencies are React and React DOM.
 - Stronger engine: a small opening book (levels Club and up), evaluation with mobility, king safety, rooks and endgame terms, and time management that budgets the clock in timed games
 - Measured difficulty: `npm run bench:levels` plays the five levels against each other, and the README table shows the results
 - Game review: after a game (or for a loaded PGN) the engine classifies each move as best, good, inaccuracy, mistake or blunder, shows an accuracy score per side and an eval graph, marks moves in the list and draws the better move as an arrow. Reviews run in their own worker, and verdicts are also read out by the screen reader live region
-- Puzzle mode: 79 tactics (mate in one to three, win material) with a theme filter, a find the best move flow, hints, show solution, skip and a streak that only grows on clean solves. The record is kept on this device
+- Puzzle mode: 100 tactics (mate in one to three, win material in one or two moves) with a theme filter, a find the best move flow, hints, show solution, skip and a streak that only grows on clean solves. The record is kept on this device
 - Premoves: while the computer is thinking, queue one move (a red arrow shows it). It plays the instant it is your turn if it is still legal, and Escape cancels it. Can be switched off in settings
 - Board editor: set up any position by dragging pieces from a tray or around the board, or by clicking. Drop a piece off the board to remove it. It checks the position is valid, and you can analyse it or play the computer from it
 - Hints: three per side per game (against the computer and in pass and play). The engine draws a blue arrow for its best move, or press H
@@ -124,12 +124,13 @@ to search or evaluation is not a regression.
 
 ## Puzzles
 
-`src/puzzles/data.js` holds 79 puzzles, ordered from easiest to hardest. None were copied from a
+`src/puzzles/data.js` holds 100 puzzles, ordered from easiest to hardest. None were copied from a
 puzzle database. They were found by the engine in weak, noisy self-play with `scripts/mine-puzzles.js`
 and kept only when the solution is the single clearly best move at every step. Mates in two and
 three are proven by trying every move and reply. Tests check every solution.
 
-The mix is 39 easy, 22 medium and 18 hard. Puzzles can be filtered by theme (checkmate, win
+The mix is 39 easy, 41 medium and 20 hard. In the 21 two-move material puzzles both of your moves must be
+clearly best and the material only arrives with the second. Puzzles can be filtered by theme (checkmate, win
 material, fork, pin, back rank and others), and a puzzle's themes are shown once it is finished.
 The tags come from `scripts/tag-puzzles.js`, and many puzzles have no specific tactic tag. Any move
 that gives checkmate is accepted, even if it is not the stored one.
@@ -139,6 +140,7 @@ To check your own positions or mine more:
 ```
 node scripts/mine-puzzles.js --fens my-positions.txt --out checked.json
 node scripts/mine-puzzles.js --games 80 --seed 1 --seconds 280 --out mined.json
+node scripts/mine-puzzles.js --lines --games 200 --seed 201 --seconds 270 --out lines.json
 node scripts/mine-puzzles.js --mates --games 500 --seed 101 --seconds 280 --out mates.json
 node scripts/tag-puzzles.js
 ```
