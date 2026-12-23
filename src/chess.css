@@ -424,3 +424,7 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 /* the home screen scrolls as one column, so the card does not squeeze the setup below it */
 .kf-panel:has(.kf-hero) { overflow-y: auto; }
 .kf-panel:has(.kf-hero) > * { flex: none; }
+
+.kf button.kf-start { color: #fff; font-size: 17px; font-weight: 800; }
+.kf .kf-tcgroup button.on { border-color: var(--kf-accent); background: #4d6b32; }
+.kf-board-list { margin: 0; padding-left: 22px; }

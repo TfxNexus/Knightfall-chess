@@ -43,9 +43,9 @@ Invite links always work without an account and are never rated.
 - [x] Queue for signed-in players that pairs similar ratings and widens the range with waiting time. **Done when:** two accounts are paired without a link.
 
 ## M10: Online extras
-- [ ] Leaderboard.
-- [ ] Online game history.
-- [ ] Rematch and draw offers. **Done when:** both players must agree.
+- [x] Leaderboard.
+- [x] Online game history.
+- [x] Rematch and draw offers. **Done when:** both players must agree.
 
 Known limit: the server blocks illegal moves but cannot reliably detect a player using a chess engine.
 

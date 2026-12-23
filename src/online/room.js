@@ -68,10 +68,25 @@ export function act(room, color, msg, now = Date.now()) {
     return { room: { ...room, tc: msg.id } }
   }
   const game = replay(room.moves)
-  if (game.result || room.resigned || room.flagged || room.aborted) return { error: 'The game is over' }
+  const over = !!(game.result || room.resigned || room.flagged || room.aborted || room.drawn)
+  if (msg.type === 'rematch') {
+    if (!over) return { error: 'The game is not over' }
+    if (room.rated && !room.aborted && !room.recorded) return { error: 'Still saving the result, try again' }
+    if (!room.rematch || room.rematch === color) return { room: { ...room, rematch: color } }
+    // both agreed: a new game in the same room with the colours swapped
+    const swap = o => o && { w: o.b, b: o.w }
+    const next = { ...newRoom(room.tc), seats: swap(room.seats), players: swap(room.players), names: swap(room.names), rated: room.rated, round: (room.round || 0) + 1 }
+    return { room: arm(next, now) }
+  }
+  if (over) return { error: 'The game is over' }
   if (!room.seats.w || !room.seats.b) return { error: 'Waiting for an opponent' }
   const fallen = flagFall(room, now)
   if (fallen !== room) return { room: fallen } // too late: whatever was sent does not count
+  if (msg.type === 'draw') {
+    if (room.moves.length < 2) return { error: 'Both sides need to move first' }
+    if (!room.drawOffer || room.drawOffer === color) return { room: { ...room, drawOffer: color } }
+    return { room: { ...room, drawn: true, drawOffer: null, left: clockView(room, now).clock, since: null } }
+  }
   if (msg.type === 'resign' && room.moves.length < 2) return { room: { ...room, aborted: true, abortAt: null, since: null } }
   if (msg.type === 'resign') return { room: { ...room, resigned: color, left: clockView(room, now).clock, since: null } }
   if (msg.type !== 'move' || !/^[a-h][1-8][a-h][1-8][nbrq]?$/.test(msg.uci)) return { error: 'Bad message' }
@@ -79,6 +94,7 @@ export function act(room, color, msg, now = Date.now()) {
   const next = replay([...room.moves, msg.uci])
   if (next.history.length !== room.moves.length + 1) return { error: 'Illegal move' }
   const moved = { ...room, moves: [...room.moves, next.history.at(-1).uci] }
+  if (room.drawOffer && room.drawOffer !== color) moved.drawOffer = null // moving declines it
   moved.abortAt = moved.moves.length < 2 ? now + FIRST_MOVE_MS : null
   const tc = timeControl(room)
   if (!tc) return { room: moved }

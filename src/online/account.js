@@ -4,6 +4,12 @@ import { load, save } from '../storage.js'
 import { randomId } from './ids.js'
 
 export const session = () => load('session', null)
+// One token per room, so a reload or a dropped connection gets the same seat back.
+export function seatToken(room) {
+  const token = load(`online:${room}`, null) || randomId() + randomId()
+  save(`online:${room}`, token)
+  return token
+}
 export const signOut = () => { save('session', null); window.dispatchEvent(new Event('kf-session')) }
 export const watchSession = changed => {
   window.addEventListener('kf-session', changed)

@@ -2,6 +2,12 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (online extras)
+
+- Leaderboard and online game history in the Stats tab, draw offers and rematch. Needs the server redeployed.
+- Play a friend waits on the home screen until the friend joins.
+- Fixed the selected time control highlight and the Find opponent button text.
+
 ## 2026-12-23 (disconnect fix)
 
 - A closed browser no longer freezes the game: the other player can keep moving or resign. Redeploy the server.

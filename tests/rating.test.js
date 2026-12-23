@@ -27,9 +27,20 @@ describe('elo', () => {
     expect(flagFall(oneMove, 1 + FIRST_MOVE_MS).aborted).toBe(true)
   })
 
+  it('needs both players for a draw or a rematch, then swaps colours', () => {
+    const send = (room, color, type, uci) => act(room, color, { type, uci }, 1).room
+    let room = send(send(seated(), 'w', 'move', 'e2e4'), 'b', 'move', 'e7e5')
+    room = send(room, 'w', 'draw')
+    expect(send(room, 'w', 'draw').drawn).toBeUndefined()
+    room = send(room, 'b', 'draw')
+    expect(whiteScore(room)).toBe(0.5)
+    room = send(send(room, 'w', 'rematch'), 'b', 'rematch')
+    expect(room).toMatchObject({ moves: [], round: 1, seats: { w: 'b', b: 'a' } })
+  })
+
   it('rates a game once, and only between two different players', async () => {
     const users = {}
-    const env = { USERS: { idFromName: n => n, get: n => (users[n] ||= new User({ storage: store() }, {})) } }
+    const env = { LEADERBOARD: { idFromName: n => n, get: () => ({ update: async () => {} }) }, USERS: { idFromName: n => n, get: n => (users[n] ||= new User({ storage: store() }, {})) } }
     const play = async players => {
       const storage = store()
       await storage.put('room', { ...seated(), rated: true, resigned: 'b', players })

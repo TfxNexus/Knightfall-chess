@@ -6,6 +6,7 @@ import { START_RATING, eloDelta, whiteScore } from '../src/online/rating.js'
 
 import { displayName, handleAuth, verify } from './auth.js'
 export { Matchmaker } from './matchmaker.js'
+export { Leaderboard } from './leaderboard.js'
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -14,6 +15,12 @@ export class User extends DurableObject {
   async getName() { return (await this.ctx.storage.get('name')) || null }
   async setName(name) { await this.ctx.storage.put('name', name) }
   async getRating() { return (await this.ctx.storage.get('rating')) ?? START_RATING }
+
+  async getGames() { return (await this.ctx.storage.get('games')) || [] }
+  async addGame(entry) {
+    const games = await this.getGames()
+    if (!games.some(g => g.id === entry.id)) await this.ctx.storage.put('games', [entry, ...games].slice(0, 50))
+  }
 
   // Only rooms call this; no web request reaches it. A game counts once, however often it is sent.
   async record(game, delta) {
@@ -56,6 +63,13 @@ export class Room extends DurableObject {
       if (!color) return ws.close(1008, 'Join first')
       const result = act(room, color, msg || {})
       if (result.error) return ws.send(JSON.stringify({ type: 'error', message: result.error }))
+      if (result.room.round !== room.round) {
+        // a rematch swaps the colours of the open connections too
+        for (const s of this.ctx.getWebSockets()) {
+          const seat = s.deserializeAttachment()
+          if (seat) s.serializeAttachment({ color: seat.color === 'w' ? 'b' : 'w' })
+        }
+      }
       room = result.room
     }
     room = await this.save({ ...room, touched: Date.now() })
@@ -71,7 +85,7 @@ export class Room extends DurableObject {
   async save(room) {
     await this.ctx.storage.put('room', room)
     await this.ctx.storage.setAlarm(deadline(room) ?? room.touched + KEEP_MS)
-    if (!room.rated) return room
+    if (!room.players) return room
     try {
       return await this.ctx.blockConcurrencyWhile(() => this.settle())
     } catch {
@@ -80,24 +94,33 @@ export class Room extends DurableObject {
     }
   }
 
-  // Rates a finished game once. The change is stored before it is sent, so a retry sends the same one.
-  // `rated` is only ever set by the server (matchmaking), never by a message: invite links are unrated.
+  // Records a finished game once, and rates it if the matchmaker made the room. The rating change is
+  // stored before it is sent, so a retry sends the same one. No message can set `rated`.
   async settle() {
     let room = await this.ctx.storage.get('room')
     const { w, b } = room.players || {}
     const score = whiteScore(room)
-    if (!w || !b || w === b || score === null || room.rating?.done) return room
+    if (score === null || room.recorded || w === b) return room
     const user = sub => this.env.USERS.get(this.env.USERS.idFromName(sub))
-    if (!room.rating) {
+    const rated = !!(room.rated && w && b)
+    if (rated && !room.rating) {
       const before = { w: await user(w).getRating(), b: await user(b).getRating() }
       const delta = eloDelta(before.w, before.b, score)
       room = { ...room, rating: { w: { delta, now: before.w + delta }, b: { delta: -delta, now: before.b - delta } } }
       await this.ctx.storage.put('room', room)
     }
-    const game = this.ctx.id.toString()
-    await user(w).record(game, room.rating.w.delta)
-    await user(b).record(game, room.rating.b.delta)
-    room = { ...room, rating: { ...room.rating, done: true } }
+    const id = `${this.ctx.id}:${room.round || 0}`
+    for (const [color, sub, other] of [['w', w, 'b'], ['b', b, 'w']]) {
+      if (!sub) continue
+      const delta = rated ? room.rating[color].delta : 0
+      if (rated) {
+        await user(sub).record(id, delta)
+        const board = this.env.LEADERBOARD.get(this.env.LEADERBOARD.idFromName('main'))
+        await board.update(sub, room.names?.[color] || 'Player', await user(sub).getRating())
+      }
+      await user(sub).addGame({ id, at: Date.now(), opponent: room.names?.[other] || 'Guest', score: color === 'w' ? score : 1 - score, rated, delta, moves: room.moves })
+    }
+    room = { ...room, recorded: true }
     await this.ctx.storage.put('room', room)
     return room
   }
@@ -116,7 +139,7 @@ export class Room extends DurableObject {
     for (const s of open) {
       const { color } = s.deserializeAttachment()
       try {
-        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rated: room.rated, seated: !!(room.seats.w && room.seats.b), rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
+        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rated: room.rated, drawn: room.drawn, drawOffer: room.drawOffer, rematch: room.rematch, round: room.round || 0, seated: !!(room.seats.w && room.seats.b), rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
       } catch { /* the socket is closing */ }
     }
   }

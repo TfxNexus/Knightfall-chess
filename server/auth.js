@@ -102,10 +102,12 @@ export async function handleAuth(request, env) {
   const json = (body, status = 200) => Response.json(body, { status, headers })
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
   if (first === 'config') return json({ providers: enabled(env) })
-  if (first !== 'me') return json({ error: 'Not found' }, 404)
+  if (first === 'leaderboard') return json({ players: await env.LEADERBOARD.get(env.LEADERBOARD.idFromName('main')).top() })
+  if (first !== 'me' && first !== 'history') return json({ error: 'Not found' }, 404)
 
   const session = await verify(request.headers.get('Authorization')?.replace('Bearer ', '') || '', env.SESSION_SECRET, 'session')
   if (!session) return json({ error: 'Signed out' }, 401)
+  if (first === 'history') return json({ games: await env.USERS.get(env.USERS.idFromName(session.sub)).getGames() })
   if (request.method === 'PUT') {
     const name = cleanName((await request.json().catch(() => null))?.name)
     if (!name) return json({ error: 'Enter a name' }, 400)

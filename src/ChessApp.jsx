@@ -37,7 +37,7 @@ function statusLine(app) {
   return `${game.turn === WHITE ? 'White' : 'Black'} to move`
 }
 
-export default function ChessApp({ embedded = false, online = false, account = null, rated = null }) {
+export default function ChessApp({ embedded = false, friend = null, account = null, rated = null, community = null }) {
   const app = useChessApp()
   const { settings, setup, session, game, phase, mode, orientation, actions } = app
   const [tab, setTab] = useState('play')
@@ -159,7 +159,7 @@ export default function ChessApp({ embedded = false, online = false, account = n
                 <Piece type="n" color="w" />
               </div>
               {rated}
-              {online && <a className="kf-cta" href="#online"><Icon name="link" size={22} />Play a friend online</a>}
+              {friend}
               <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}><Icon name="bulb" size={22} />Solve puzzles</button>
             </div>
           )}
@@ -223,6 +223,7 @@ export default function ChessApp({ embedded = false, online = false, account = n
               />
             )}
             {tab === 'stats' && <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />}
+            {tab === 'stats' && community}
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
         </aside>

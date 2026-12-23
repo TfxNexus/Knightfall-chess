@@ -4,22 +4,14 @@ import { PlayerBar } from '../ui/PlayerBar.jsx'
 import { TimeControls } from '../ui/TimeControls.jsx'
 import { PieceSetContext } from '../ui/pieceSet.js'
 import { cleanAppearance } from '../ui/appearance.js'
-import { load, save } from '../storage.js'
+import { load } from '../storage.js'
 import { WHITE } from '../engine/constants.js'
 import { moveToUci } from '../engine/san.js'
 import { replay } from './room.js'
-import { randomId } from './ids.js'
-import { session } from './account.js'
+import { seatToken, session } from './account.js'
 
 const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false }
 const NAMES = { w: 'White', b: 'Black' }
-
-// One token per room, so a reload or a dropped connection gets the same seat back.
-function seatToken(room) {
-  const token = load(`online:${room}`, null) || randomId() + randomId()
-  save(`online:${room}`, token)
-  return token
-}
 
 export function OnlineGame({ server, room }) {
   const [state, setState] = useState(null)
@@ -72,7 +64,7 @@ export function OnlineGame({ server, room }) {
   }, [state])
   const color = state?.color || 'w'
   const turn = game.turn === WHITE ? 'w' : 'b'
-  const over = !!(game.result || state?.resigned || state?.aborted)
+  const over = !!(game.result || state?.resigned || state?.aborted || state?.drawn)
   // both seats taken: the game goes on even if the other player has closed their browser
   const seated = !!(state?.seated || state?.opponent || state?.moves.length)
   const myTurn = link === 'open' && !over && seated && turn === color
@@ -101,6 +93,7 @@ export function OnlineGame({ server, room }) {
   if (link === 'full') status = 'This game already has two players.'
   else if (link === 'open') {
     if (state.aborted) status = 'Game aborted. No rating change.'
+    else if (state.drawn) status = 'Draw agreed.'
     else if (state.resigned) status = `${NAMES[state.resigned]} resigned.`
     else if (game.result) status = `Game over: ${game.result.reason}, ${game.resultToken()}`
     else if (!seated) status = state.rated ? 'Waiting for your opponent to connect.' : 'Waiting for your opponent. Send them this page’s link.'
@@ -133,7 +126,7 @@ export function OnlineGame({ server, room }) {
                 showCoords
                 hints
                 animate
-                positionKey={`${room}:${game.history.length}`}
+                positionKey={`${room}:${state?.round}:${game.history.length}`}
                 promotion={promotion}
                 onPromote={onPromote}
                 onCancelPromotion={() => setPromotion(null)}
@@ -144,6 +137,12 @@ export function OnlineGame({ server, room }) {
             <div className="kf-row">
               {!state?.rated && <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>}
               <button type="button" disabled={link !== 'open' || over || !seated} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
+              {!over && <button type="button" disabled={link !== 'open' || (state.moves.length < 2) || state.drawOffer === color} onClick={() => send({ type: 'draw' })}>
+                {state?.drawOffer === color ? 'Draw offered' : state?.drawOffer ? 'Accept draw' : 'Offer draw'}
+              </button>}
+              {over && link === 'open' && <button type="button" className="primary" disabled={state.rematch === color} onClick={() => send({ type: 'rematch' })}>
+                {state.rematch === color ? 'Waiting for rematch' : state.rematch ? 'Accept rematch' : 'Rematch'}
+              </button>}
               <a className="kf-online-leave" href="#">Leave</a>
             </div>
           </section>

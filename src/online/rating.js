@@ -8,6 +8,7 @@ const K = 32
 // White's score (1, 0.5 or 0), or null while the game is on or after an abort.
 export function whiteScore(room) {
   if (room.aborted) return null
+  if (room.drawn) return 0.5
   if (room.resigned) return room.resigned === 'w' ? 0 : 1
   const game = replay(room.moves)
   if (room.flagged) game.timeout(room.flagged === 'w' ? WHITE : -WHITE)
