@@ -154,9 +154,12 @@ export default function ChessApp({ embedded = false, online = false, account = n
         <aside className="kf-panel">
           {tab === 'play' && phase === 'setup' && mode !== 'puzzle' && (
             <div className="kf-hero">
-              <h1>Play chess</h1>
-              {online && <a className="kf-cta" href="#online">Play a friend online</a>}
-              <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}>Solve puzzles</button>
+              <div className="kf-banner">
+                <h1>Your move.</h1>
+                <Piece type="n" color="w" />
+              </div>
+              {online && <a className="kf-cta" href="#online"><Icon name="link" size={22} />Play a friend online</a>}
+              <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}><Icon name="bulb" size={22} />Solve puzzles</button>
             </div>
           )}
           <div className="kf-status" role="status" aria-live="polite">{tab === 'play' ? statusLine(app) : ''}</div>

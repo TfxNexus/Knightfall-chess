@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../ui/Board.jsx'
 import { PlayerBar } from '../ui/PlayerBar.jsx'
-import { TIME_CONTROLS } from '../timeControls.js'
+import { TimeControls } from '../ui/TimeControls.jsx'
 import { PieceSetContext } from '../ui/pieceSet.js'
 import { cleanAppearance } from '../ui/appearance.js'
 import { load, save } from '../storage.js'
@@ -110,13 +110,6 @@ export function OnlineGame({ server, room }) {
         <div className="kf-layout">
           <section className="kf-stage" aria-label="Game board">
             <p role="status">{link === 'open' && `You are ${NAMES[color]}. `}{status} {note}</p>
-            {link === 'open' && color === 'w' && !state.opponent && !game.history.length && (
-              <label>Time control{' '}
-                <select value={state.tc} onChange={e => send({ type: 'tc', id: e.target.value })}>
-                  {TIME_CONTROLS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
-                </select>
-              </label>
-            )}
             {bar(color === 'w' ? 'b' : 'w')}
             <div className="kf-boardline">
               <Board
@@ -145,6 +138,13 @@ export function OnlineGame({ server, room }) {
               <a className="kf-online-leave" href="#">Leave</a>
             </div>
           </section>
+          {link === 'open' && color === 'w' && !state.opponent && !game.history.length && (
+            <aside className="kf-panel">
+              <div className="kf-tabbody kf-setup">
+                <TimeControls value={state.tc} onChange={id => send({ type: 'tc', id })} />
+              </div>
+            </aside>
+          )}
         </div>
       </PieceSetContext.Provider>
     </div>

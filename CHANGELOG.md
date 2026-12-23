@@ -2,6 +2,12 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (UI refresh)
+
+- New home banner, button hover and press feedback, custom scrollbar, piece icons on difficulty levels.
+- GitHub and Google logos on the sign-in buttons; Log in now highlights on hover.
+- Online play uses the same time control picker as Play the computer.
+
 ## 2026-12-22 (sidebar and sign-in)
 
 - Navigation moved to a sidebar (bottom bar on phones) with Sign up and Log in.

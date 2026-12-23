@@ -1,8 +1,8 @@
 import { LEVELS } from '../engine/levels.js'
-import { TIME_CONTROLS } from '../hooks/useChessApp.js'
+import { TimeControls } from './TimeControls.jsx'
 import { Piece } from './pieces.jsx'
 
-const GROUPS = ['Bullet', 'Blitz', 'Rapid', 'Untimed']
+const RANKS = ['p', 'n', 'b', 'r', 'q'] // a stronger piece for each harder level
 
 export function SetupPanel({ setup, onChange, onStart, onEditor }) {
   return (
@@ -33,8 +33,8 @@ export function SetupPanel({ setup, onChange, onStart, onEditor }) {
             <div className="kf-levels" role="radiogroup" aria-label="Difficulty">
               {LEVELS.map(l => (
                 <button key={l.id} type="button" role="radio" aria-checked={setup.level === l.id} className={setup.level === l.id ? 'on' : ''} onClick={() => onChange({ level: l.id })}>
-                  <b>{l.name}</b>
-                  <small>{l.blurb}</small>
+                  <Piece type={RANKS[l.id - 1]} color="w" />
+                  <span><b>{l.name}</b><small>{l.blurb}</small></span>
                 </button>
               ))}
             </div>
@@ -42,19 +42,7 @@ export function SetupPanel({ setup, onChange, onStart, onEditor }) {
         </>
       )}
 
-      <fieldset className="kf-field">
-        <legend>Time control</legend>
-        <div className="kf-tcs" role="radiogroup" aria-label="Time control">
-          {GROUPS.map(group => (
-            <div key={group} className="kf-tcgroup">
-              <span>{group}</span>
-              {TIME_CONTROLS.filter(t => t.group === group).map(t => (
-                <button key={t.id} type="button" role="radio" aria-checked={setup.tcId === t.id} className={setup.tcId === t.id ? 'on' : ''} onClick={() => onChange({ tcId: t.id })}>{t.label}</button>
-              ))}
-            </div>
-          ))}
-        </div>
-      </fieldset>
+      <TimeControls value={setup.tcId} onChange={tcId => onChange({ tcId })} />
 
       <button type="button" className="kf-start" onClick={onStart}>Start game</button>
       {onEditor && <button type="button" className="kf-linkbtn" onClick={onEditor}>Set up a position in the board editor</button>}

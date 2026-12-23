@@ -37,3 +37,5 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-22 | M6: server clocks. Roadmap extended to M10. |
 | 2026-12-22 | M7: sign-in code, tested with dummy keys. |
 | 2026-12-22 | Sidebar layout with Sign up and Log in. Google sign-in: account chooser, failure message, clean handling of provider errors. M7 checked with `wrangler dev` and dummy keys; real Google sign-in still untested. |
+
+| 2026-12-23 | UI refresh (banner, hover, scrollbar, sign-in logos, shared time control picker). Not checked in a real browser. M8 (Elo) not started. |
