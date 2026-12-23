@@ -23,6 +23,22 @@ describe('a player who disconnects', () => {
   })
 })
 
+describe('a finished online game', () => {
+  it('opens a result window with rating change and next steps', () => {
+    let socket
+    vi.stubGlobal('WebSocket', class {
+      constructor() { socket = this }
+      send() {}
+      close() {}
+    })
+    render(<OnlineGame server="ws://test" room="abcdefabcdef" />)
+    flush(() => socket.onmessage({ data: JSON.stringify({ type: 'state', color: 'w', round: 0, moves: ['e2e4', 'e7e5'], resigned: 'b', seated: true, opponent: true, rating: { w: { now: 1216, delta: 16 } } }) }))
+    expect(screen.getByRole('heading', { name: 'You won' })).toBeTruthy()
+    expect(screen.getByText('1216')).toBeTruthy()
+    for (const name of ['Rematch', 'Game review', 'Analysis']) expect(screen.getByRole('button', { name })).toBeTruthy()
+  })
+})
+
 describe('online room rules', () => {
   it('seats two players, gives a returning one the same seat and turns away a third', () => {
     const room = full()

@@ -2,6 +2,11 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (result window and stats)
+
+- Online games show a result window with rematch, rating change, game review and analysis.
+- Draw, resign and leave moved beside the board. Redesigned stats, leaderboard and game history.
+
 ## 2026-12-23 (online extras)
 
 - Leaderboard and online game history in the Stats tab, draw offers and rematch. Needs the server redeployed.

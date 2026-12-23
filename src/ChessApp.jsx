@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useChessApp, tcById } from './hooks/useChessApp.js'
 import { Board } from './ui/Board.jsx'
 import { PlayerBar } from './ui/PlayerBar.jsx'
@@ -43,6 +43,14 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
   const [tab, setTab] = useState('play')
   const [editor, setEditor] = useState(null) // { fen } while the board editor is open
   const [confirm, setConfirm] = useState(null)
+  const [statsView, setStatsView] = useState('computer')
+
+  // "Game review" on an online result lands here with the game already loaded
+  useEffect(() => {
+    if (mode !== 'analysis' || !sessionStorage.getItem('kf-review')) return
+    const timer = setTimeout(() => { sessionStorage.removeItem('kf-review'); actions.startReview() }, 0)
+    return () => clearTimeout(timer)
+  }, [mode, session?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // before a game starts the board previews the colour the player picked
   const boardOrientation = phase === 'setup' ? (setup.mode === 'computer' && setup.color === 'b' ? 'b' : 'w') : orientation
@@ -139,6 +147,8 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
               {phase === 'over' && mode !== 'puzzle' && !app.overDismissed && app.live && (
                 <GameOver
                   result={game.result}
+                  you={mode === 'computer' ? session.humanColor : null}
+                  onReview={() => { actions.startReview(); actions.dismissOver(); setTab('play') }}
                   showRematch={mode !== 'analysis'}
                   onNew={() => { actions.newGame(); setTab('play') }}
                   onRematch={actions.rematch}
@@ -222,8 +232,14 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
                 onExit={() => { actions.exitPuzzles(); setTab('play') }}
               />
             )}
-            {tab === 'stats' && <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />}
-            {tab === 'stats' && community}
+            {tab === 'stats' && community && (
+              <div className="kf-seg kf-statseg" role="radiogroup" aria-label="Stats view">
+                {[['computer', 'Vs computer'], ['online', 'Online']].map(([id, label]) => (
+                  <button key={id} type="button" role="radio" aria-checked={statsView === id} className={statsView === id ? 'on' : ''} onClick={() => setStatsView(id)}>{label}</button>
+                ))}
+              </div>
+            )}
+            {tab === 'stats' && (community && statsView === 'online' ? community : <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />)}
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
         </aside>

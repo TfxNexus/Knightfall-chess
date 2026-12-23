@@ -15,15 +15,16 @@ export function ConfirmDialog({ title, body, confirmLabel, onConfirm, onCancel, 
   )
 }
 
-export function GameOver({ result, onNew, onRematch, onAnalyse, onClose, showRematch }) {
+export function GameOver({ result, onNew, onRematch, onAnalyse, onClose, showRematch, onReview, you }) {
   const r = describeResult(result)
   return (
     <div className="kf-over" role="dialog" aria-label="Game over">
       <button type="button" className="kf-over-close" onClick={onClose} aria-label="Close">×</button>
-      <h2>{r.title}</h2>
+      <h2>{you && result.winner ? (result.winner === you ? 'You won' : 'You lost') : r.title}</h2>
       <p>{r.detail}</p>
       <div className="kf-row center">
         {showRematch && <button type="button" className="primary" onClick={onRematch}>Rematch</button>}
+        {showRematch && <button type="button" onClick={onReview}>Game review</button>}
         <button type="button" onClick={onAnalyse}>Analyse</button>
         <button type="button" onClick={onNew}>New game</button>
       </div>

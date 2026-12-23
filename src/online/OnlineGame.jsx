@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../ui/Board.jsx'
 import { PlayerBar } from '../ui/PlayerBar.jsx'
+import { ResultModal } from './ResultModal.jsx'
+import { shareUrl } from '../share.js'
 import { TimeControls } from '../ui/TimeControls.jsx'
 import { PieceSetContext } from '../ui/pieceSet.js'
 import { cleanAppearance } from '../ui/appearance.js'
@@ -19,6 +21,7 @@ export function OnlineGame({ server, room }) {
   const [note, setNote] = useState('')
   const [promotion, setPromotion] = useState(null)
   const [now, setNow] = useState(0)
+  const [closed, setClosed] = useState(null) // the round whose result window was closed
   const socket = useRef(null)
   const [look] = useState(() => cleanAppearance({ ...DEFAULTS, ...load('settings', {}) }, DEFAULTS))
 
@@ -104,14 +107,18 @@ export function OnlineGame({ server, room }) {
   }
 
   const change = state?.rating?.[color]
-  if (change) status += ` Your rating: ${change.now} (${change.delta < 0 ? '' : '+'}${change.delta}).`
+  const winner = state?.resigned ? (state.resigned === 'w' ? 'b' : 'w') : game.result?.winner
+  // the finished game opens on the analysis board through the same link the Share button makes
+  const study = review => {
+    if (review) sessionStorage.setItem('kf-review', '1')
+    window.location.href = shareUrl(game.pgn({ White: state.names?.w || 'White', Black: state.names?.b || 'Black' }))
+  }
 
   return (
     <div className="kf kf-online" data-theme={look.theme} data-pieces={look.pieceSet} data-piece-style={look.outlinePieces ? 'outline' : 'solid'} data-eval="off">
       <PieceSetContext.Provider value={look.pieceSet}>
         <div className="kf-layout">
           <section className="kf-stage" aria-label="Game board">
-            <p role="status">{link === 'open' && `You are ${NAMES[color]}. `}{status} {note}</p>
             {bar(color === 'w' ? 'b' : 'w')}
             <div className="kf-boardline">
               <Board
@@ -133,27 +140,39 @@ export function OnlineGame({ server, room }) {
               />
             </div>
             {bar(color)}
-            <p>{game.history.map((h, i) => `${i % 2 ? '' : `${i / 2 + 1}. `}${h.san}`).join(' ')}</p>
-            <div className="kf-row">
+          </section>
+          <aside className="kf-panel">
+            <div className="kf-status" role="status">{link === 'open' && `You are ${NAMES[color]}. `}{status} {note}</div>
+            <div className="kf-tabbody">
+              {link === 'open' && color === 'w' && !state.opponent && !game.history.length && !state.rated && (
+                <div className="kf-setup"><TimeControls value={state.tc} onChange={id => send({ type: 'tc', id })} /></div>
+              )}
+              <ol className="kf-online-moves">
+                {game.history.map((h, i) => (i % 2 ? null : <li key={i}><b>{h.san}</b><b>{game.history[i + 1]?.san}</b></li>))}
+              </ol>
+            </div>
+            <div className="kf-actions">
+              {!over && <>
+                <button type="button" disabled={link !== 'open' || state.moves.length < 2 || state.drawOffer === color} onClick={() => send({ type: 'draw' })}>
+                  {state?.drawOffer === color ? 'Draw offered' : state?.drawOffer ? 'Accept draw' : 'Offer draw'}
+                </button>
+                <button type="button" className="danger" disabled={link !== 'open' || !seated} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
+              </>}
+              {over && link === 'open' && <button type="button" className="primary" onClick={() => setClosed(null)}>Show result</button>}
               {!state?.rated && <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>}
-              <button type="button" disabled={link !== 'open' || over || !seated} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
-              {!over && <button type="button" disabled={link !== 'open' || (state.moves.length < 2) || state.drawOffer === color} onClick={() => send({ type: 'draw' })}>
-                {state?.drawOffer === color ? 'Draw offered' : state?.drawOffer ? 'Accept draw' : 'Offer draw'}
-              </button>}
-              {over && link === 'open' && <button type="button" className="primary" disabled={state.rematch === color} onClick={() => send({ type: 'rematch' })}>
-                {state.rematch === color ? 'Waiting for rematch' : state.rematch ? 'Accept rematch' : 'Rematch'}
-              </button>}
               <a className="kf-online-leave" href="#">Leave</a>
             </div>
-          </section>
-          {link === 'open' && color === 'w' && !state.opponent && !game.history.length && (
-            <aside className="kf-panel">
-              <div className="kf-tabbody kf-setup">
-                <TimeControls value={state.tc} onChange={id => send({ type: 'tc', id })} />
-              </div>
-            </aside>
-          )}
+          </aside>
         </div>
+        {over && link === 'open' && closed !== state.round && (
+          <ResultModal
+            winner={winner} color={color} aborted={state.aborted} change={change} rematch={state.rematch}
+            reason={state.resigned ? 'resign' : state.drawn ? 'agreement' : state.flagged ? 'timeout' : game.result?.reason}
+            canReview={game.history.length > 0}
+            onRematch={() => send({ type: 'rematch' })} onReview={() => study(true)} onAnalyse={() => study(false)}
+            onClose={() => setClosed(state.round)}
+          />
+        )}
       </PieceSetContext.Provider>
     </div>
   )
