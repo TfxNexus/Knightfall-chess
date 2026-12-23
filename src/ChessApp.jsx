@@ -37,7 +37,7 @@ function statusLine(app) {
   return `${game.turn === WHITE ? 'White' : 'Black'} to move`
 }
 
-export default function ChessApp({ embedded = false, online = false, account = null }) {
+export default function ChessApp({ embedded = false, online = false, account = null, rated = null }) {
   const app = useChessApp()
   const { settings, setup, session, game, phase, mode, orientation, actions } = app
   const [tab, setTab] = useState('play')
@@ -158,7 +158,7 @@ export default function ChessApp({ embedded = false, online = false, account = n
                 <h1>Your move.</h1>
                 <Piece type="n" color="w" />
               </div>
-              {online && <a className="kf-cta" href="#queue"><Icon name="bolt" size={22} />Play a rated game</a>}
+              {rated}
               {online && <a className="kf-cta" href="#online"><Icon name="link" size={22} />Play a friend online</a>}
               <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}><Icon name="bulb" size={22} />Solve puzzles</button>
             </div>

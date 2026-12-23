@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import ChessApp from '../ChessApp.jsx'
 import { OnlineGame } from './OnlineGame.jsx'
-import { Queue } from './Queue.jsx'
+import { RatedCard } from './RatedCard.jsx'
 import { AccountBar } from './AccountBar.jsx'
 import { captureSession } from './account.js'
 import { randomId } from './ids.js'
@@ -22,6 +22,5 @@ export function Root({ server = import.meta.env.VITE_ONLINE_URL }) {
   }, [server, hash])
 
   if (server && room) return <OnlineGame key={room} server={server} room={room} />
-  if (server && hash === '#queue') return <Queue server={server} />
-  return <ChessApp online={!!server} account={<AccountBar server={server} />} />
+  return <ChessApp online={!!server} rated={server && <RatedCard server={server} />} account={<AccountBar server={server} />} />
 }

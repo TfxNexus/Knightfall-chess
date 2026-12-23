@@ -4,6 +4,8 @@ History before these docs were added is in `git log`.
 
 ## 2026-12-23 (matchmaking)
 
+- Matchmaking and its sign-in buttons sit on the home screen, not a separate page.
+
 - Signed-in players can find a rated game. The accepted rating gap starts at 100 and grows by 10 per second. Needs the server redeployed.
 
 ## 2026-12-23 (Elo ratings)

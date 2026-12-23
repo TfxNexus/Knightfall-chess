@@ -413,5 +413,14 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf-tabs button.on svg { color: var(--kf-accent); }
 .kf .kf-provider { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .kf-online .kf-panel { height: auto; }
-.kf-queue { height: auto; }
-.kf-queue h1 { margin: 0; }
+.kf-rated { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #55514a; border-radius: 12px; background: var(--kf-panel-2); }
+.kf-rated h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.kf-rated h2 svg { color: var(--kf-gold); }
+.kf-rated .kf-start { position: static; box-shadow: none; }
+.kf-rated .kf-provider { width: 100%; }
+.kf-spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 2px solid var(--kf-accent); border-right-color: transparent; border-radius: 50%; animation: kf-spin 0.8s linear infinite; }
+@keyframes kf-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .kf-spinner { animation: none; } }
+/* the home screen scrolls as one column, so the card does not squeeze the setup below it */
+.kf-panel:has(.kf-hero) { overflow-y: auto; }
+.kf-panel:has(.kf-hero) > * { flex: none; }

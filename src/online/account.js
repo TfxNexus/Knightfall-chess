@@ -4,7 +4,11 @@ import { load, save } from '../storage.js'
 import { randomId } from './ids.js'
 
 export const session = () => load('session', null)
-export const signOut = () => save('session', null)
+export const signOut = () => { save('session', null); window.dispatchEvent(new Event('kf-session')) }
+export const watchSession = changed => {
+  window.addEventListener('kf-session', changed)
+  return () => window.removeEventListener('kf-session', changed)
+}
 export const httpBase = server => server.replace(/^ws/, 'http')
 
 export function signIn(server, provider) {
