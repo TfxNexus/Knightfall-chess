@@ -26,8 +26,13 @@ self.addEventListener('activate', event => {
 // the network is down or slow.
 function navigate(request) {
   const saved = () => caches.match('/index.html', MATCH).then(r => r || caches.match('/', MATCH))
+  const path = new URL(request.url).pathname
   const network = fetch(request).then(res => {
-    if (res.ok) caches.open(CACHE).then(c => c.put('/index.html', res.clone()))
+    // only the app's own page may replace the saved shell, and it is copied before anyone reads it
+    if (res.ok && (path === '/' || path === '/index.html')) {
+      const copy = res.clone()
+      caches.open(CACHE).then(c => c.put('/index.html', copy))
+    }
     return res
   })
   const timeout = new Promise((resolve, reject) => setTimeout(() => reject(new Error('timeout')), NAVIGATION_TIMEOUT))
@@ -39,7 +44,10 @@ function asset(request) {
   return caches.match(request, MATCH).then(hit => {
     if (hit) return hit
     return fetch(request).then(res => {
-      if (res.ok && res.type === 'basic') caches.open(CACHE).then(c => c.put(request, res.clone()))
+      if (res.ok && res.type === 'basic') {
+        const copy = res.clone()
+        caches.open(CACHE).then(c => c.put(request, copy))
+      }
       return res
     })
   })

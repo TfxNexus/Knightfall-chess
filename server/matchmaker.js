@@ -53,9 +53,15 @@ export class Matchmaker extends DurableObject {
       const [w, b] = Math.random() < 0.5 ? pair : [pair[1], pair[0]]
       const room = randomId()
       const seats = { w: randomId() + randomId(), b: randomId() + randomId() }
-      await this.env.ROOMS.get(this.env.ROOMS.idFromName(room)).setupRated({
-        tc: w.tc, seats, players: { w: w.sub, b: b.sub }, names: { w: w.name, b: b.name },
-      })
+      try {
+        await this.env.ROOMS.get(this.env.ROOMS.idFromName(room)).setupRated({
+          tc: w.tc, seats, players: { w: w.sub, b: b.sub }, names: { w: w.name, b: b.name },
+        })
+      } catch {
+        // tell both players, so neither is left searching forever
+        for (const p of pair) socketOf.get(p.sub).close(1011, 'Could not start the game')
+        continue
+      }
       for (const [color, p] of [['w', w], ['b', b]]) {
         try { socketOf.get(p.sub).send(JSON.stringify({ type: 'matched', room, token: seats[color] })) } catch { /* left: the game aborts */ }
       }

@@ -10,12 +10,16 @@ import { TimeControls } from '../ui/TimeControls.jsx'
 import { PieceSetContext } from '../ui/pieceSet.js'
 import { cleanAppearance } from '../ui/appearance.js'
 import { load } from '../storage.js'
+import { playSound } from '../sound.js'
+import { MoveInput } from '../ui/MoveInput.jsx'
+import { announcementFor } from '../ui/announce.js'
+import { parseTypedMove } from '../engine/entry.js'
 import { WHITE } from '../engine/constants.js'
 import { moveToUci } from '../engine/san.js'
 import { replay } from './room.js'
 import { seatToken, session } from './account.js'
 
-const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false }
+const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, sound: true, hints: true, coords: true }
 const NAMES = { w: 'White', b: 'Black' }
 
 export function OnlineGame({ server, room }) {
@@ -71,6 +75,18 @@ export function OnlineGame({ server, room }) {
     return g
   }, [state])
   const color = state?.color || 'w'
+
+  // one sound per new move; joining or reconnecting stays quiet
+  const heard = useRef(null)
+  useEffect(() => {
+    if (!state) return
+    const count = game.history.length
+    if (heard.current !== null && count === heard.current + 1) {
+      const { move, san } = game.history[count - 1]
+      playSound(/[+#]$/.test(san) ? 'check' : move.captured ? 'capture' : 'move', look.sound)
+    }
+    heard.current = count
+  }, [state, game, look.sound])
   const turn = game.turn === WHITE ? 'w' : 'b'
   const over = !!(game.result || state?.resigned || state?.aborted || state?.drawn)
   // both seats taken: the game goes on even if the other player has closed their browser
@@ -90,11 +106,19 @@ export function OnlineGame({ server, room }) {
     if (m) send({ type: 'move', uci: moveToUci(m) })
   }
 
+  const playTyped = text => {
+    const r = parseTypedMove(game.pos, text)
+    if (!r.move) return { ok: false, message: r.message }
+    send({ type: 'move', uci: moveToUci(r.move) })
+    return { ok: true }
+  }
+
+  const material = game.material()
   // count down from what the server said, so the two computers' own clocks need not agree
   const bar = side => {
     const running = state?.running === side
     const ms = state?.clock ? state.clock[side] - (running ? Math.max(0, now - state.at) : 0) : 0
-    return <PlayerBar picture={profiles[side]?.picture} onProfile={state?.ids?.[side] ? () => setViewing(state.ids[side]) : undefined} name={state?.names?.[side] || (side === color ? 'You' : 'Opponent')} color={side} captured={[]} advantage={0} clockMs={ms} timed={!!state?.clock} active={running} low={ms < 20000} />
+    return <PlayerBar picture={profiles[side]?.picture} onProfile={state?.ids?.[side] ? () => setViewing(state.ids[side]) : undefined} name={state?.names?.[side] || (side === color ? 'You' : 'Opponent')} color={side} captured={material.captured[side]} advantage={Math.max(0, material.balance * (side === 'w' ? 1 : -1))} clockMs={ms} timed={!!state?.clock} active={running} low={ms < 20000} />
   }
 
   let status = 'Connecting…'
@@ -135,8 +159,8 @@ export function OnlineGame({ server, room }) {
                 interactive={myTurn && !promotion}
                 getTargets={sq => (myTurn ? game.pos.legalMoves().filter(m => m.from === sq).map(m => ({ to: m.to, capture: m.captured !== 0 })) : [])}
                 onMove={onMove}
-                showCoords
-                hints
+                showCoords={look.coords}
+                hints={look.hints}
                 animate
                 positionKey={`${room}:${state?.round}:${game.history.length}`}
                 promotion={promotion}
@@ -155,6 +179,7 @@ export function OnlineGame({ server, room }) {
               <ol className="kf-online-moves">
                 {game.history.map((h, i) => (i % 2 ? null : <li key={i}><b>{h.san}</b><b>{game.history[i + 1]?.san}</b></li>))}
               </ol>
+              {myTurn && !promotion && <MoveInput onSubmit={playTyped} />}
             </div>
             <div className="kf-actions">
               {!over && <>
@@ -178,6 +203,7 @@ export function OnlineGame({ server, room }) {
             onClose={() => setClosed(state.round)}
           />
         )}
+        <div className="kf-sr" aria-live="polite" aria-atomic="true">{announcementFor(game, game.history.length)}</div>
         {viewing && <ProfileModal server={server} id={viewing} onClose={() => setViewing(null)} />}
       </PieceSetContext.Provider>
     </div>

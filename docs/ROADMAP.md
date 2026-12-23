@@ -1,53 +1,53 @@
-# Roadmap (proposed)
+# Roadmap
 
-Based on the README's limits and a review on 2026-12-22. The owner sets the order.
+Last updated 2026-12-23. M1 to M11 are built. What is left of them is listed under *Open items*. M12 onwards is proposed: the owner sets the order.
 
-## M1: Puzzles
-- [x] Add more medium and hard puzzles. **Done when:** they pass the solver test.
-- [x] Theme tags (fork, pin and so on) with a filter.
-- [x] Re-grade the "win material" puzzles. **Done when:** levels reflect the current engine.
-- [x] Multi-move material tactics, so medium and hard are not only mates.
-- [ ] Replace or re-check p033, which no longer passes the miner's "clearly best move" margin. **Done when:** every material puzzle passes `buildPuzzle`.
+## Done
 
-## M2: Strength and confidence
-- [x] Re-run the level benchmark with more games and update the README table.
-- [x] Improve evaluation. **Done when:** perft passes and a benchmark shows no regression.
-
-- [ ] Widen the gap between Strong and Master. **Done when:** a larger run shows Master clearly ahead.
-
-## M3: One source of truth
-- [x] Decide how the portfolio gets this app: it frames the live site (D-011).
-
-## M4: Daily puzzle
-- [x] One puzzle per local date from the Puzzles tab, marked once solved, no server.
-
-## M5: Online multiplayer
-- [x] Relay server that keeps each room and rejects illegal moves (`server/`).
-- [x] Invite link, two seats, live moves, resign, reconnect after a reload or dropped connection.
-- [ ] Deploy the server and set `VITE_ONLINE_URL` (owner, steps in `WORKFLOW.md`). **Done when:** two devices finish a game on the live site.
-
-Invite links always work without an account and are never rated.
-
-## M6: Server clocks
-- [x] The server keeps the time, the host picks the time control, and a flag fall ends the game, also when a player has left.
-
-## M7: Sign-in accounts
-- [ ] Sign in (Google or GitHub) with a display name. Code is written; waiting for the owner's OAuth keys (`WORKFLOW.md`). **Done when:** a player stays signed in across devices and can sign out.
-- [x] Keep invite link play open to guests. **Done when:** two signed-out browsers can finish a link game.
-
-## M8: Elo ratings
-- [ ] (Code done, needs a live test) The server records results and updates both ratings for rated games between signed-in players. **Done when:** players cannot change their own rating.
-- [x] Abort a game where a side never moves, without a rating change.
-
-## M9: Matchmaking
-- [x] Queue for signed-in players that pairs similar ratings and widens the range with waiting time. **Done when:** two accounts are paired without a link.
-
-## M10: Online extras
-- [x] Leaderboard.
-- [x] Online game history.
-- [x] Rematch and draw offers. **Done when:** both players must agree.
+| Milestone | What shipped |
+|---|---|
+| M1 Puzzles | 100 original puzzles, theme tags and filter, re-graded levels, two-move material tactics |
+| M2 Strength | Better evaluation, level benchmark re-run |
+| M3 One source of truth | The portfolio frames the live app (D-011) |
+| M4 Daily puzzle | One puzzle per local date, no server |
+| M5 Online multiplayer | Relay server, invite links, reconnect. Owner confirmed online play works |
+| M6 Server clocks | Server keeps time, host picks the time control, flag falls |
+| M7 Accounts | Google and GitHub sign-in with a display name; guests can still play by link |
+| M8 Elo | Server-side ratings, first-move abort |
+| M9 Matchmaking | Rating-based queue. Owner confirmed pairing works |
+| M10 Online extras | Leaderboard, online history, draw offers, rematch, result window |
+| M11 Profiles | Profile pictures and public player pages |
 
 Known limit: the server blocks illegal moves but cannot reliably detect a player using a chess engine.
 
+## Open items
+
+- [ ] Redeploy the server and site, then check M10, M11 and the 2026-12-23 fixes in a real browser. **Done when:** two devices play a rated game, rematch, and see it in history.
+- [ ] Replace or re-check puzzle p033, which no longer passes the miner's "clearly best move" margin. **Done when:** every material puzzle passes `buildPuzzle`.
+- [ ] Widen the gap between Strong and Master. **Done when:** a larger benchmark shows Master clearly ahead.
+
+## Proposed
+
+### M12: Online polish
+- [x] Move, capture and check sounds, captured pieces, typed moves and move announcements online.
+- [ ] Right-click arrows and last-move history stepping during and after online games. **Done when:** a player can step back without losing their place in the live game.
+- [ ] Premoves online. **Done when:** a queued move is sent the moment the turn arrives, if still legal.
+- [ ] "Opponent disconnected" countdown that lets the other player claim the win. **Done when:** the server, not the client, decides the claim.
+
+### M13: Player progress
+- [ ] Rating graph on the profile page, drawn as inline SVG. **Done when:** it matches the deltas in recent games.
+- [ ] Accuracy trend and most-played openings from saved games. **Done when:** shown in the Stats tab with no server.
+- [ ] Achievements (first win, 10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
+
+### M14: Training
+- [ ] Puzzle Rush: solve as many as you can in 3 minutes. **Done when:** best score is kept on this device.
+- [ ] Retry my mistakes: turn blunders from a game review into puzzles. **Done when:** the position and best move can be replayed.
+- [ ] Opening trainer built on the ECO table. **Done when:** a chosen line can be drilled from either side.
+
+### M15: Look and feel
+- [ ] Light app theme alongside the dark one. **Done when:** all tabs stay readable.
+- [ ] Capture and checkmate animations with a setting to turn them off. **Done when:** `prefers-reduced-motion` disables them.
+- [ ] A third original piece set.
+
 ## Later
-Endgame tablebases.
+Endgame tablebases. Spectating. Chess960.

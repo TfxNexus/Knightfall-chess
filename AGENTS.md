@@ -16,7 +16,7 @@
 |---|------|-----|
 | 1 | `AGENTS.md` | Rules, gotchas, how to work |
 | 2 | `docs/STATUS.md` | What works, known issues, what is next |
-| 3 | `docs/ROADMAP.md` | Candidate tasks with acceptance criteria |
+| 3 | `docs/ROADMAP.md` | Done milestones, open items and proposed tasks |
 | 4 | `docs/ARCHITECTURE.md` | How the code works |
 | 5 | `docs/PROJECT_SCOPE.md` | Vision, scope, non-goals |
 | 6 | `docs/DECISIONS.md` | Why things are the way they are |
@@ -56,7 +56,7 @@ If the code and these docs disagree, **the code is the truth**. Tell the owner a
 
 ## 6. How to work on a task
 
-1. Read `docs/STATUS.md`, then take the task the owner names or the top item in `docs/ROADMAP.md`.
+1. Read `docs/STATUS.md`, then take the task the owner names or the first open item in `docs/ROADMAP.md`.
 2. Say the plan in a few sentences and list the files that will change.
 3. Give complete contents for new files and clear before/after edits for existing ones, with exact paths.
 4. Run the checks in `docs/WORKFLOW.md`, or give the owner the commands and a short manual test list.

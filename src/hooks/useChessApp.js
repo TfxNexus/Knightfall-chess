@@ -28,7 +28,8 @@ export const REVIEW_MS = 150 // per position
 const freshHints = () => ({ w: HINTS_PER_SIDE, b: HINTS_PER_SIDE })
 const validHints = h => h && Number.isInteger(h.w) && Number.isInteger(h.b) && h.w >= 0 && h.b >= 0 && h.w <= HINTS_PER_SIDE && h.b <= HINTS_PER_SIDE
 
-const toast = { timer: 0 }
+// only these games are saved as "in progress"; analysis and puzzles must never touch that save
+const isPlayed = mode => mode === 'computer' || mode === 'local'
 
 function restoreActive() {
   const saved = load('active', null)
@@ -41,6 +42,11 @@ function restoreActive() {
     remove('active')
     return null
   }
+}
+
+function loadArchive() {
+  const saved = load('archive', [])
+  return Array.isArray(saved) ? saved.filter(a => a && typeof a === 'object') : []
 }
 
 function analysisSession(g) {
@@ -76,10 +82,10 @@ export function useChessApp() {
   const [message, setMessage] = useState(() => (shared ? (shared.error ? SHARE_BAD : SHARE_OK) : null))
   const [animate, setAnimate] = useState(true)
   const [evalState, setEvalState] = useState(null)
-  const [archive, setArchive] = useState(() => load('archive', []))
+  const [archive, setArchive] = useState(loadArchive)
   const [stats, setStats] = useState(() => {
     const saved = load('stats', null)
-    return saved ? cleanStats(saved) : statsFromArchive(load('archive', []))
+    return saved ? cleanStats(saved) : statsFromArchive(loadArchive())
   })
   const [overDismissed, setOverDismissed] = useState(() => !!sharedGame)
   const [hintsLeft, setHintsLeft] = useState(() => (boot ? boot.hints : freshHints()))
@@ -100,6 +106,7 @@ export function useChessApp() {
   const settingsRef = useRef(settings)
   const moveInputRef = useRef(null)
   const puzzleTimer = useRef(0) // the pending opponent reply in a puzzle
+  const toastTimer = useRef(0)
   const reviewToken = useRef(0) // bumped to cancel a running review
   const recordedRef = useRef(new Set()) // session ids already counted in the stats
   const hintsRef = useRef(boot ? boot.hints : freshHints())
@@ -111,9 +118,10 @@ export function useChessApp() {
   useEffect(() => {
     if (!shared) return undefined
     clearHash()
-    const t = setTimeout(() => setMessage(null), 3800)
-    return () => clearTimeout(t)
+    toastTimer.current = setTimeout(() => setMessage(null), 3800)
   }, [shared])
+
+  useEffect(() => () => { clearTimeout(toastTimer.current); clearTimeout(puzzleTimer.current) }, [])
 
   useEffect(() => {
     aiRef.current = new AiClient()
@@ -167,8 +175,8 @@ export function useChessApp() {
   // ---------- helpers ----------
   const notify = text => {
     setMessage(text)
-    clearTimeout(toast.timer)
-    toast.timer = setTimeout(() => setMessage(null), 3800)
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setMessage(null), 3800)
   }
 
   const persistActive = (g, sess) => {
@@ -180,12 +188,27 @@ export function useChessApp() {
     })
   }
 
+  // the clocks as they stand this instant, including the time the current turn has used
+  const settleClock = () => {
+    const c = clock.current
+    const now = performance.now()
+    if (c.running) c[c.running] = Math.max(0, c[c.running] - (now - c.last))
+    c.last = now
+  }
+
+  // keeps the live game's clocks honest when we leave it or the page closes
+  const saveInProgress = () => {
+    if (phase !== 'playing' || !isPlayed(mode)) return
+    settleClock()
+    persistActive(game, session)
+  }
+
   const finish = (g, sess) => {
     clock.current.running = null
     setPremove(null)
     if (sess.mode === 'puzzle') return // puzzles are not games: nothing to save or count
-    remove('active')
     setOverDismissed(false)
+    if (isPlayed(sess.mode)) remove('active')
     setTimeout(() => playSound('end', settingsRef.current.sound), 280)
     if (sess.mode === 'computer' && g.history.length > 0 && !recordedRef.current.has(sess.id)) {
       recordedRef.current.add(sess.id)
@@ -240,6 +263,7 @@ export function useChessApp() {
 
   // ---------- actions ----------
   const resetHints = () => {
+    clearTimeout(puzzleTimer.current) // a puzzle reply must not land on the next board
     setPremove(null) // every new game or position also clears a queued premove
     hintToken.current++
     hintsRef.current = freshHints()
@@ -304,7 +328,7 @@ export function useChessApp() {
 
   const newGame = () => {
     resetHints()
-    remove('active')
+    if (isPlayed(mode)) remove('active')
     clock.current.running = null
     setSession(null)
     setGame(new Game())
@@ -316,13 +340,36 @@ export function useChessApp() {
   const rematch = () => {
     if (!session) return
     const swapped = session.mode === 'computer' ? (session.humanColor === 'w' ? 'b' : 'w') : 'w'
-    startGame({ mode: session.mode, color: swapped, level: session.level, tcId: session.tc.id })
+    const fen = game.startFen === START_FEN ? undefined : game.startFen // keep a custom position
+    startGame({ mode: session.mode, color: swapped, level: session.level, tcId: session.tc.id, fen })
   }
 
-  const loadGame = (g, label, { keepActive = false } = {}) => {
-    const sess = analysisSession(g)
+  // Picks the saved game back up after a visit to the analysis board or the puzzles.
+  const resumeGame = () => {
+    const saved = restoreActive()
+    if (!saved) return
+    const { game: g, session: sess } = saved
+    const ms = sess.tc.base * 1000
+    const w = saved.clock?.w ?? ms, b = saved.clock?.b ?? ms
     resetHints()
-    if (!keepActive) remove('active')
+    hintsRef.current = saved.hints
+    setHintsLeft(saved.hints)
+    clock.current = { w, b, running: sess.tc.base && g.history.length ? (g.turn === WHITE ? 'w' : 'b') : null, last: performance.now() }
+    setClockView({ w, b })
+    setGame(g)
+    setSession(sess)
+    setViewPly(null)
+    setFlipped(sess.humanColor === 'b')
+    setPromotion(null)
+    setEvalState(null)
+    setOverDismissed(false)
+    setPuzzle(null)
+  }
+
+  const loadGame = (g, label) => {
+    const sess = analysisSession(g)
+    saveInProgress() // loading something to look at never deletes the game being played
+    resetHints()
     clock.current.running = null
     setGame(g)
     setSession(sess)
@@ -337,7 +384,7 @@ export function useChessApp() {
   // A share link opened while the app is running. A game in progress stays saved in storage.
   const loadShared = g => {
     const inProgress = phase === 'playing' && mode !== 'analysis'
-    loadGame(g, inProgress ? `${SHARE_OK}. Your game in progress is saved.` : SHARE_OK, { keepActive: true })
+    loadGame(g, inProgress ? `${SHARE_OK}. Your game in progress is saved.` : SHARE_OK)
   }
 
   const importPgn = text => {
@@ -559,10 +606,10 @@ export function useChessApp() {
     if (!session || (game.result && mode !== 'analysis') || !plies) return
     hintToken.current++
     setHintBusy(false)
+    settleClock() // a takeback does not refund thinking time
     game.undo()
     while (mode === 'computer' && game.turn !== humanColor && game.history.length > 0) game.undo()
     const c = clock.current
-    c.last = performance.now()
     c.running = timed && game.history.length >= 1 ? (game.turn === WHITE ? 'w' : 'b') : null
     setViewPly(null)
     setPromotion(null)
@@ -591,6 +638,8 @@ export function useChessApp() {
     notify('Computer is considering your draw offer…')
     try {
       const r = await evalRef.current.request({ type: 'eval', startFen: game.startFen, moves: game.history.map(h => h.uci), depth: 5, timeMs: 700 })
+      // the game may have ended or been replaced while the engine was thinking
+      if (api.current.game !== game || game.result) return
       const forComputer = humanColor === WHITE ? -r.score : r.score
       if (game.history.length >= 20 && forComputer <= 40) { notify('Computer accepted the draw'); agreeDraw() }
       else notify(game.history.length < 20 ? 'Computer declined. It is too early for a draw.' : 'Computer declined. It thinks it is doing well.')
@@ -610,7 +659,7 @@ export function useChessApp() {
   const flip = () => setFlipped(f => !f)
 
   // keep the latest closures reachable from long-lived effects
-  useEffect(() => { api.current = { cancelPremove: () => setPremove(null), commit, finish, goTo, flip, shownPly, plies, requestHint: mode === 'puzzle' ? puzzleHintAction : requestHint, loadShared, notify, moveInputRef } })
+  useEffect(() => { api.current = { game, saveInProgress, cancelPremove: () => setPremove(null), commit, finish, goTo, flip, shownPly, plies, requestHint: mode === 'puzzle' ? puzzleHintAction : requestHint, loadShared, notify, moveInputRef } })
 
   // ---------- premove: play it as soon as it is our turn ----------
   useEffect(() => {
@@ -635,6 +684,13 @@ export function useChessApp() {
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  // ---------- save the clocks when the page is closed or hidden ----------
+  useEffect(() => {
+    const onHide = () => api.current.saveInProgress()
+    window.addEventListener('pagehide', onHide)
+    return () => window.removeEventListener('pagehide', onHide)
   }, [])
 
   // ---------- computer moves ----------
@@ -703,6 +759,7 @@ export function useChessApp() {
   // ---------- keyboard ----------
   useEffect(() => {
     const onKey = e => {
+      if (e.defaultPrevented) return // the focused control already used this key
       const tag = e.target && e.target.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return
       const a = api.current
@@ -720,6 +777,7 @@ export function useChessApp() {
   }, [])
 
   const material = game.material()
+  const canResume = phase === 'setup' && !!restoreActive()
   const evalScore = evalState && evalState.key === viewFen ? evalState.score : null
 
   return {
@@ -727,10 +785,10 @@ export function useChessApp() {
     orientation, canInteract, aiToMove, timed, clockView, promotion, message, animate, evalScore,
     archive, stats, material, overDismissed, humanColor, hint, review: reviewHere, reviewArrow,
     puzzleHint: shownPuzzleHint, puzzle, puzzleDef, puzzleStats, puzzleTheme,
-    premove: shownPremove, canPremove, humanSign,
+    premove: shownPremove, canPremove, humanSign, canResume,
     hintInfo: { available: canHint, left: hintCount }, moveInputRef,
     actions: {
-      startGame, newGame, rematch, tryMove, choosePromotion, cancelPromotion: () => setPromotion(null),
+      startGame, newGame, resumeGame, rematch, tryMove, choosePromotion, cancelPromotion: () => setPromotion(null),
       targetsFor, undo, resign, offerDraw, agreeDraw, goTo, flip, updateSettings, updateSetup,
       importPgn, importFen, analyseCurrent, reviewArchived, deleteArchived, clearArchive, resetStats,
       dismissOver: () => setOverDismissed(true), notify, requestHint, playTyped, startReview, cancelReview,

@@ -2,6 +2,30 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (code audit)
+
+### Fixed
+- Loading a PGN, a FEN or a puzzle no longer deletes the game in progress. A *Resume your saved game* button brings it back.
+- Finishing a game on the analysis board no longer clears the saved game.
+- Clocks are saved when the page closes, and a takeback no longer refunds thinking time.
+- Rematch keeps a custom starting position.
+- A draw offer answered late can no longer end a different game.
+- A pending puzzle reply is cancelled when the board changes.
+- Arrow keys used by a focused control no longer also step through the game.
+- PGN import handles nested variations.
+- Analysis and review search forced moves, so their scores are no longer the static value.
+- The service worker only caches the app page as the offline shell, and copies responses before they are read.
+- Server: a failed result save retries without resetting the room; a failed pairing closes both sockets; a malformed profile update is rejected.
+- Saved game lists that are not valid are ignored.
+
+### Changed
+- Online games have sounds, captured pieces, typed moves, move announcements and follow the board settings.
+- Clear all saved games asks first. Pass and play results show the score instead of W or L.
+- The display name form saves on Enter and can be cancelled.
+- Removed the unused `src/online/Queue.jsx`.
+
+Needs the server redeployed.
+
 ## 2026-12-23 (profiles)
 
 - Profile pictures from Google or GitHub, changeable, and a public profile for each signed-in player. Needs the server redeployed and players to sign in again.
@@ -48,7 +72,7 @@ History before these docs were added is in `git log`.
 - The start screen has shortcuts to online play and puzzles.
 - Failed sign-ins now show a message, and Google asks which account to use.
 
-## Unreleased
+## 2026-12-22 (puzzles, engine and online)
 
 ### Fixed
 - The two-move puzzle proof no longer depends on how fast the machine is.

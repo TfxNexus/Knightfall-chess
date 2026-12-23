@@ -1,27 +1,31 @@
 # Status
 
-_Last reviewed: 2026-12-22 (state of the default branch on that day)._
+_Last reviewed: 2026-12-23._
 
 ## Verified
 
 - `npm run lint` clean.
-- `npm test`: 29 files, 262 tests passed (about 6 minutes on one CPU core, mostly the puzzle proofs).
+- `npm test`: all tests pass (34 files, 279 tests, about 4 minutes).
 - `npm run build` succeeds.
-- Online play was run locally (wrangler dev, two Chromium windows at phone width). It is not deployed.
-- The new sidebar layout has not been checked in a real browser.
-- No manual browser testing of the puzzles or computer games (the theme dropdown is only tested in jsdom).
+- Owner confirmed online play and matchmaking (up to M9) work.
+
+## Not verified
+
+- M10, M11 and the 2026-12-23 audit fixes have not been checked in a real browser.
+- The changes in `server/` need a redeploy and were not run on `wrangler dev`.
+- The service worker fix is covered by the existing tests only.
 
 ## Known issues
 
-1. Online games have no ratings, matchmaking, draw offers or rematch yet.
-2. p033's solution is still the engine's choice, but it now leads the second-best move by 107 centipawns, under the miner's margin of 120.
-3. Many puzzles have no tactic tag (only Checkmate or Win material). No puzzle is tagged skewer.
-4. Master scores only 57% against Strong (20 games), too few to separate them. Other pairings are 24 games at a tenth of real time.
-5. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
+1. p033's solution is still the engine's choice, but it leads the second-best move by 107 centipawns, under the miner's margin of 120.
+2. Many puzzles have no tactic tag. No puzzle is tagged skewer.
+3. Master scores only 57% against Strong (20 games), too few to separate them.
+4. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
+5. Online games have no premoves, arrows-by-history or disconnect claim (see M12).
 
-## Next up (proposed, owner to confirm)
+## Next up (proposed)
 
-Manual browser check of the puzzle theme filter and a few games against each level, then finish deploying online play (M5), add the OAuth keys and test a real sign-in (M7) and fix p033 (M1 in `ROADMAP.md`).
+Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then continue M12.
 
 ## Session log
 
@@ -32,12 +36,12 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-22 | M2: endgame evaluation terms (50.4% over 226 games from openings, 54.2% over 330 from endgames) and a new level benchmark. |
 | 2026-12-22 | M3: the portfolio now frames the live app (change made in the portfolio repo). |
 | 2026-12-22 | M1: material puzzle levels verified against the current engine; fixed depth grading in `mine-puzzles.js`. |
-| 2026-12-22 | M1: 21 two-move material puzzles (100 in total) and `mine-puzzles.js --lines`. || 2026-12-22 | M4: daily puzzle. |
+| 2026-12-22 | M1: 21 two-move material puzzles (100 in total) and `mine-puzzles.js --lines`. |
+| 2026-12-22 | M4: daily puzzle. |
 | 2026-12-22 | M5: online play by invite link, tested locally. |
 | 2026-12-22 | M6: server clocks. Roadmap extended to M10. |
 | 2026-12-22 | M7: sign-in code, tested with dummy keys. |
 | 2026-12-22 | Sidebar layout with Sign up and Log in. Google sign-in: account chooser, failure message, clean handling of provider errors. M7 checked with `wrangler dev` and dummy keys; real Google sign-in still untested. |
-
 | 2026-12-23 | UI refresh (banner, hover, scrollbar, sign-in logos, shared time control picker). Not checked in a real browser. M8 (Elo) not started. |
 | 2026-12-23 | M8: Elo and first-move abort, unit tested with fake storage. Not run on wrangler. No rated games until M9. |
 | 2026-12-23 | M9: matchmaking queue, tested with fake sockets and storage. Not run on wrangler. |
@@ -47,3 +51,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-23 | Result window, online side panel, stats redesign. Not checked in a real browser. |
 | 2026-12-23 | Icon and polish pass. Not checked in a real browser. |
 | 2026-12-23 | Profiles and pictures. Unit tested; real sign-in pictures and uploads not tried in a browser. |
+| 2026-12-23 | Code audit: fixed saved-game loss, rematch from custom positions, forced-move analysis, service worker caching, server retry handling and more. Docs and roadmap brought up to date. |

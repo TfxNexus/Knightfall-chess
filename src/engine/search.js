@@ -160,7 +160,7 @@ export class Searcher {
   }
 
   // Returns { move, score, depth, nodes } with score in centipawns for the side to move.
-  think(pos, { maxDepth = 4, timeMs = 1000, noise = 0, blunder = 0 } = {}) {
+  think(pos, { maxDepth = 4, timeMs = 1000, noise = 0, blunder = 0, scored: wantScore = false } = {}) {
     this.nodes = 0
     this.baseLen = pos.moveStack.length
     this.startedAt = Date.now()
@@ -169,7 +169,8 @@ export class Searcher {
     this.history.fill(0)
     const root = pos.legalMoves()
     if (!root.length) return { move: null, score: pos.inCheck() ? -MATE : 0, depth: 0, nodes: 0 }
-    if (root.length === 1) {
+    // with only one legal move there is nothing to choose, but its score still needs a search
+    if (root.length === 1 && !wantScore) {
       return { move: root[0], score: evaluate(pos), depth: 0, nodes: 0, forced: true }
     }
     if (blunder && Math.random() < blunder) {
@@ -210,6 +211,8 @@ export class Searcher {
       if (!(e instanceof Timeout)) throw e
       this.unwind(pos) // restore the position after an interrupted search
     }
+    // cut off before depth 1 finished: the static score is better than a fake "mated"
+    if (best.depth === 0) best.score = evaluate(pos)
     return { ...best, nodes: this.nodes }
   }
 }

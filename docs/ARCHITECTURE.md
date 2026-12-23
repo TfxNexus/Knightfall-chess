@@ -33,5 +33,10 @@ Vite builds to `dist/`; a small plugin then runs `scripts/pwa.js` to fill the se
 ## Online play
 `src/online/Root.jsx` routes `#online=<room>` to `OnlineGame.jsx`. `room.js` holds the pure rules, shared with `server/worker.js`. The client sends `join`, `tc`, `move` and `resign`; the server answers with the whole `state` or an `error`.
 
+`Matchmaker` pairs signed-in players (`queue.js`) and sets up rated rooms. `Room.settle` records each finished game once and updates ratings (`rating.js`). `Leaderboard` holds the top players, and each `User` object holds a rating, history and picture. `RatedCard`, `FriendCard`, `Community`, `Profile` and `ResultModal` are the client views.
+
+## Saved games
+Only computer and pass and play games are written to `knightfall:active`. Analysis and puzzles never change it.
+
 ## Sign-in
 `server/auth.js` handles `/auth/*`. `src/online/account.js` and `AccountBar.jsx` are the client. A signed-in player sends the session with `join`; guests send none.

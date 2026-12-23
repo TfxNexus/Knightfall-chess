@@ -79,7 +79,7 @@ export function GamesPanel({ archive, game, session, onReview, onDelete, onClear
         {archive.length === 0 && <p className="kf-empty">Games you finish are saved on this device so you can review them later.</p>}
         <ul className="kf-archive">
           {archive.map(a => {
-            const badge = resultBadge(a.result)
+            const badge = resultBadge(a.result) // pass and play has no "you", so show the score
             const humanWhite = a.white === 'You'
             const humanBlack = a.black === 'You'
             const outcome = a.mode !== 'computer' ? 'n' : a.result === '1/2-1/2' ? 'd' : (a.result === '1-0') === humanWhite && (humanWhite || humanBlack) ? 'w' : 'l'

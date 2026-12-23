@@ -5,9 +5,10 @@ import { Piece } from './pieces.jsx'
 
 const RANKS = ['p', 'n', 'b', 'r', 'q'] // a stronger piece for each harder level
 
-export function SetupPanel({ setup, onChange, onStart, onEditor }) {
+export function SetupPanel({ setup, onChange, onStart, onEditor, onResume }) {
   return (
     <div className="kf-setup">
+      {onResume && <button type="button" className="kf-daily" onClick={onResume}><Icon name="play" />Resume your saved game</button>}
       <div className="kf-seg" role="radiogroup" aria-label="Opponent">
         <button type="button" role="radio" aria-checked={setup.mode === 'computer'} className={setup.mode === 'computer' ? 'on' : ''} onClick={() => onChange({ mode: 'computer' })}><Icon name="cpu" />Play the computer</button>
         <button type="button" role="radio" aria-checked={setup.mode === 'local'} className={setup.mode === 'local' ? 'on' : ''} onClick={() => onChange({ mode: 'local' })}><Icon name="users" />Pass and play</button>

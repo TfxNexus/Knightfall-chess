@@ -130,7 +130,7 @@ export async function handleAuth(request, env) {
   if (first === 'history') return json({ games: await env.USERS.get(env.USERS.idFromName(session.sub)).getGames() })
   if (request.method === 'PUT') {
     const body = await request.json().catch(() => null)
-    if (body && 'picture' in body) {
+    if (body && typeof body === 'object' && 'picture' in body) {
       // null goes back to the Google or GitHub picture
       if (body.picture !== null && !cleanPicture(body.picture)?.startsWith('data:')) return json({ error: 'That picture cannot be used' }, 400)
       await userOf(env, session.sub).setPicture(body.picture)

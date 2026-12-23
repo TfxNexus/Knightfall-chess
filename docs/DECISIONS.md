@@ -80,3 +80,7 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** GitHub and Google code flow, a 30 day signed token in localStorage, and one `User` Durable Object per player for the display name.
 - **Reason:** No new dependencies or paid service. A token is used because the site and server are on different domains.
 - **Consequences:** Sign out only forgets the token on that device. Changing `SESSION_SECRET` signs everyone out. GitHub and Google logins are separate players.
+
+## D-019: Only played games own the saved game
+- **Decision:** Only computer and pass and play games save or remove `knightfall:active`. Loading something to analyse keeps it, and the start screen offers to resume.
+- **Reason:** Looking at a PGN or a puzzle could silently delete a game in progress.

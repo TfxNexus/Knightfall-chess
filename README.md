@@ -19,7 +19,7 @@ dependencies are React and React DOM.
 - Drag and drop or click to move, legal move hints, last move and check highlights, smooth slides
 - Right-click to mark squares, right-drag to draw arrows
 - Move list with figurine notation and full history navigation (arrow keys, buttons or clicking)
-- Evaluation bar, takeback, board flip, four board themes, synthesised sound effects
+- Evaluation bar, takeback, board flip, synthesised sound effects
 - Opening names (ECO code and name, such as C60 Ruy Lopez) shown as you play, matched by position so transpositions count
 - Share link: copy a URL that holds the whole game in its hash, so anyone can open the exact game in the analysis board. No server involved
 - Stats tab: win, loss and draw record per difficulty, kept on this device
@@ -39,6 +39,9 @@ dependencies are React and React DOM.
 - Finished games are saved locally for review; PGN export and import
 - An unfinished game survives a page reload
 - Works on phones: touch drag, responsive layout
+- Optional sign-in with Google or GitHub, with profile pictures and public player pages
+- Rated matchmaking with server-side Elo, a leaderboard and online game history
+- Online clocks kept by the server, draw offers and rematches
 
 ## Run it
 
@@ -71,6 +74,7 @@ src/
     search.js      Iterative deepening alpha-beta with a transposition table
     ai.worker.js   Runs the search in a Web Worker so the UI never freezes
   stats.js         Win, loss and draw record per difficulty level
+  online/          Sign-in, matchmaking, online games, profiles (server code is in server/)
   pwa.js           Registers the service worker (standalone page only)
   share.js         Encodes a game into a URL hash and reads it back
   hooks/useChessApp.js   Game lifecycle, clocks, computer turns, persistence
@@ -156,7 +160,7 @@ component tests.
 
 ## Ideas for next steps
 
-Online clocks and rematches, endgame tablebases and a stronger evaluation.
+See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Licence
 

@@ -63,7 +63,13 @@ export function AccountBar({ server }) {
     <div className="kf-account">
       {draft === null
         ? <><Avatar name={name} picture={picture} />Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}><Icon name="pencil" />Change name</button></>
-        : <><input aria-label="Display name" maxLength={20} value={draft} onChange={e => setDraft(e.target.value)} /> <button type="button" onClick={rename}>Save name</button></>}
+        : (
+          <form className="kf-row nowrap" onSubmit={e => { e.preventDefault(); rename() }} onKeyDown={e => e.key === 'Escape' && setDraft(null)}>
+            <input aria-label="Display name" maxLength={20} autoFocus value={draft} onChange={e => setDraft(e.target.value)} />
+            <button type="submit">Save name</button>
+            <button type="button" onClick={() => setDraft(null)}>Cancel</button>
+          </form>
+        )}
       <button type="button" onClick={leave}><Icon name="logout" />Sign out</button> {note}
     </div>
   )

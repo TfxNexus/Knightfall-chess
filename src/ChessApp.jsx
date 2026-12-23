@@ -177,7 +177,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
 
           <div className="kf-tabbody">
             {tab === 'play' && mode !== 'puzzle' && (phase === 'setup' ? (
-              <SetupPanel setup={setup} onChange={actions.updateSetup} onStart={() => actions.startGame(setup)} onEditor={() => setEditor({ fen: null })} />
+              <SetupPanel setup={setup} onChange={actions.updateSetup} onStart={() => actions.startGame(setup)} onEditor={() => setEditor({ fen: null })} onResume={app.canResume ? actions.resumeGame : null} />
             ) : (
               <MovePanel
                 game={game}
@@ -209,7 +209,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
                 notify={actions.notify}
                 onReview={id => { actions.reviewArchived(id); setTab('play') }}
                 onDelete={actions.deleteArchived}
-                onClear={actions.clearArchive}
+                onClear={() => setConfirm('clear')}
                 onEditor={() => setEditor({ fen: game.fen })}
                 onImportPgn={t => { const r = actions.importPgn(t); if (r.ok) setTab('play'); return r }}
                 onImportFen={t => { const r = actions.importFen(t); if (r.ok) setTab('play'); return r }}
@@ -271,6 +271,13 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
           danger title="Reset your stats?" body="Your win, loss and draw counts for every level go back to zero. Saved games are not affected."
           confirmLabel="Reset" onCancel={() => setConfirm(null)}
           onConfirm={() => { setConfirm(null); actions.resetStats() }}
+        />
+      )}
+      {confirm === 'clear' && (
+        <ConfirmDialog
+          danger title="Delete all finished games?" body="This removes every saved game on this device. Your stats are not affected."
+          confirmLabel="Delete all" onCancel={() => setConfirm(null)}
+          onConfirm={() => { setConfirm(null); actions.clearArchive() }}
         />
       )}
       {confirm === 'new' && (

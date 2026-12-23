@@ -111,12 +111,11 @@ export class Room extends DurableObject {
     await this.ctx.storage.put('room', room)
     await this.ctx.storage.setAlarm(deadline(room) ?? room.touched + KEEP_MS)
     if (!room.players) return room
-    try {
-      return await this.ctx.blockConcurrencyWhile(() => this.settle())
-    } catch {
-      await this.ctx.storage.setAlarm(Date.now() + 30 * 1000) // try again shortly
-      return room
-    }
+    // the error is caught inside: one thrown out of blockConcurrencyWhile resets the whole object
+    const settled = await this.ctx.blockConcurrencyWhile(() => this.settle().catch(() => null))
+    if (settled) return settled
+    await this.ctx.storage.setAlarm(Date.now() + 30 * 1000) // try again shortly
+    return room
   }
 
   // Records a finished game once, and rates it if the matchmaker made the room. The rating change is

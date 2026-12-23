@@ -12,8 +12,6 @@ export function formatClock(ms) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`
 }
 
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
-
 export function describeResult(result) {
   if (!result) return ''
   const reason = result.reason
@@ -25,7 +23,5 @@ export function describeResult(result) {
 }
 
 export function resultBadge(token) {
-  return token === '1-0' ? 'W' : token === '0-1' ? 'L' : 'D'
+  return token === '1-0' ? '1-0' : token === '0-1' ? '0-1' : '½'
 }
-
-export { cap }

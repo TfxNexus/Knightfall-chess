@@ -140,8 +140,9 @@ export class Game {
   static fromPgn(text) {
     const headers = {}
     for (const m of text.matchAll(/\[(\w+)\s+"([^"]*)"\]/g)) headers[m[1]] = m[2]
-    const body = text.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ')
-      .replace(/\([^)]*\)/g, ' ').replace(/\$\d+/g, ' ')
+    let body = text.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ').replace(/\$\d+/g, ' ')
+    // variations can sit inside variations, so peel them from the inside out
+    for (let last = ''; last !== body;) { last = body; body = body.replace(/\([^()]*\)/g, ' ') }
     const game = new Game(headers.FEN || START_FEN)
     for (const raw of body.split(/\s+/)) {
       const tok = raw.replace(/^\d+\.(\.\.)?/, '')
