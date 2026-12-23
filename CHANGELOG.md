@@ -2,6 +2,12 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (profile dashboard)
+
+- Full-width profile page with a rank badge, stat tiles, rating graph, results ring, recent form, results by colour, how games end, rivals, achievements and game replay.
+- Your own page also shows computer and puzzle stats from this device, also when signed out.
+- Profiles now use up to the last 50 games. Needs the server redeployed; colour and ending are recorded for new games only.
+
 ## 2026-12-23 (code audit)
 
 ### Fixed

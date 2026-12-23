@@ -36,6 +36,7 @@ const PATHS = {
   login: <path d="M14 4h6v16h-6M4 12h11M11 8l4 4-4 4" />,
   logout: <path d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4" />,
   pencil: <path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4" />,
+  lock: <path d="M6 11h12v10H6zM8 11V7a4 4 0 018 0v4" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
 }
 

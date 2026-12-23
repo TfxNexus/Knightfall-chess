@@ -11,7 +11,7 @@ _Last reviewed: 2026-12-23._
 
 ## Not verified
 
-- M10, M11 and the 2026-12-23 audit fixes have not been checked in a real browser.
+- The new profile dashboard, M10, M11 and the 2026-12-23 audit fixes have not been checked in a real browser.
 - The changes in `server/` need a redeploy and were not run on `wrangler dev`.
 - The service worker fix is covered by the existing tests only.
 

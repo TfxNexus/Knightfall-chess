@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { cloneElement, useEffect, useState } from 'react'
 import { useChessApp, tcById } from './hooks/useChessApp.js'
 import { Board } from './ui/Board.jsx'
 import { PlayerBar } from './ui/PlayerBar.jsx'
@@ -120,6 +120,8 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
             onPlay={fen => { actions.startGame({ ...setup, mode: 'computer', fen }); setEditor(null); setTab('play') }}
             onAnalyse={fen => { const r = actions.importFen(fen); if (r.ok) { setEditor(null); setTab('play') } }}
           />
+        ) : tab === 'profile' && profile ? (
+          <main className="kf-profilepage">{cloneElement(profile, { local: { stats: app.stats, puzzles: app.puzzleStats } })}</main>
         ) : (<>
         <section className="kf-stage" aria-label="Game board">
           {bar(topColor)}
@@ -240,7 +242,6 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
               </div>
             )}
             {tab === 'stats' && (community && statsView === 'online' ? community : <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />)}
-            {tab === 'profile' && profile}
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
         </aside>

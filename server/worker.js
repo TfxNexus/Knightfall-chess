@@ -1,7 +1,7 @@
 /* global WebSocketPair */
 // Cloudflare Worker: one Durable Object per room relays moves and checks they are legal.
 import { DurableObject } from 'cloudflare:workers'
-import { act, arm, clockView, deadline, flagFall, newRoom, takeSeat } from '../src/online/room.js'
+import { act, arm, clockView, deadline, flagFall, newRoom, replay, takeSeat } from '../src/online/room.js'
 import { START_RATING, eloDelta, whiteScore } from '../src/online/rating.js'
 
 import { displayName, handleAuth, verify } from './auth.js'
@@ -38,7 +38,7 @@ export class User extends DurableObject {
   async getProfile() {
     const base = await this.ctx.storage.get('base')
     if (!base) return null
-    const games = (await this.getGames()).slice(0, 10).map(g => ({ id: g.id, at: g.at, opponent: g.opponent, opponentId: g.opponentId, score: g.score, rated: g.rated, delta: g.delta }))
+    const games = await this.getGames()
     return {
       name: (await this.getName()) || base.name, picture: (await this.ctx.storage.get('picture')) || base.picture,
       custom: !!(await this.ctx.storage.get('picture')), since: base.since, rating: await this.getRating(),
@@ -134,6 +134,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.put('room', room)
     }
     const id = `${this.ctx.id}:${room.round || 0}`
+    const reason = room.resigned ? 'resign' : room.drawn ? 'agreement' : room.flagged ? 'timeout' : replay(room.moves).result?.reason
     for (const [color, sub, other] of [['w', w, 'b'], ['b', b, 'w']]) {
       if (!sub) continue
       const delta = rated ? room.rating[color].delta : 0
@@ -142,7 +143,7 @@ export class Room extends DurableObject {
         const board = this.env.LEADERBOARD.get(this.env.LEADERBOARD.idFromName('main'))
         await board.update(sub, room.names?.[color] || 'Player', await user(sub).getRating())
       }
-      await user(sub).addGame({ id, at: Date.now(), opponent: room.names?.[other] || 'Guest', opponentId: room.players[other] ? this.env.USERS.idFromName(room.players[other]).toString() : null, score: color === 'w' ? score : 1 - score, rated, delta, moves: room.moves })
+      await user(sub).addGame({ id, at: Date.now(), opponent: room.names?.[other] || 'Guest', opponentId: room.players[other] ? this.env.USERS.idFromName(room.players[other]).toString() : null, score: color === 'w' ? score : 1 - score, rated, delta, moves: room.moves, color, reason })
     }
     room = { ...room, recorded: true }
     await this.ctx.storage.put('room', room)

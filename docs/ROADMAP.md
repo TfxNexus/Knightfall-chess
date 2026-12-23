@@ -35,9 +35,10 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 - [ ] "Opponent disconnected" countdown that lets the other player claim the win. **Done when:** the server, not the client, decides the claim.
 
 ### M13: Player progress
-- [ ] Rating graph on the profile page, drawn as inline SVG. **Done when:** it matches the deltas in recent games.
+- [x] Rating graph on the profile page, drawn as inline SVG. **Done when:** it matches the deltas in recent games.
 - [ ] Accuracy trend and most-played openings from saved games. **Done when:** shown in the Stats tab with no server.
-- [ ] Achievements (first win, 10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
+- [x] Online achievements on the profile page.
+- [ ] Device achievements (10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
 
 ### M14: Training
 - [ ] Puzzle Rush: solve as many as you can in 3 minutes. **Done when:** best score is kept on this device.
