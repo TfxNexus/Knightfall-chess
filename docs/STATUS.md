@@ -40,3 +40,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 
 | 2026-12-23 | UI refresh (banner, hover, scrollbar, sign-in logos, shared time control picker). Not checked in a real browser. M8 (Elo) not started. |
 | 2026-12-23 | M8: Elo and first-move abort, unit tested with fake storage. Not run on wrangler. No rated games until M9. |
+| 2026-12-23 | M9: matchmaking queue, tested with fake sockets and storage. Not run on wrangler. |

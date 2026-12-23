@@ -5,6 +5,7 @@ import { act, arm, clockView, deadline, flagFall, newRoom, takeSeat } from '../s
 import { START_RATING, eloDelta, whiteScore } from '../src/online/rating.js'
 
 import { displayName, handleAuth, verify } from './auth.js'
+export { Matchmaker } from './matchmaker.js'
 
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -28,6 +29,12 @@ export class Room extends DurableObject {
     return new Response(null, { status: 101, webSocket: client })
   }
 
+  // Only the matchmaker calls this. It is the one way a room becomes rated.
+  async setupRated(details) {
+    const room = arm({ ...newRoom(details.tc), ...details, rated: true, touched: Date.now() })
+    await this.save(room)
+  }
+
   async webSocketMessage(ws, data) {
     let msg
     try { msg = JSON.parse(data.length < 1000 ? data : '') } catch { return ws.close(1008, 'Bad message') }
@@ -41,7 +48,8 @@ export class Room extends DurableObject {
       const who = msg.session && await verify(msg.session, this.env.SESSION_SECRET, 'session')
       // who is rated is fixed once the first move is made
       const players = seat.room.moves.length ? seat.room.players : { ...seat.room.players, [seat.color]: who ? who.sub : null }
-      room = flagFall(arm({ ...seat.room, players, names: { ...seat.room.names, [seat.color]: who ? await displayName(this.env, who) : null } }))
+      // a matched game already knows its two players
+      room = seat.room.rated ? flagFall(seat.room) : flagFall(arm({ ...seat.room, players, names: { ...seat.room.names, [seat.color]: who ? await displayName(this.env, who) : null } }))
       color = seat.color
       ws.serializeAttachment({ color })
     } else {
@@ -108,7 +116,7 @@ export class Room extends DurableObject {
     for (const s of open) {
       const { color } = s.deserializeAttachment()
       try {
-        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
+        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rated: room.rated, rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
       } catch { /* the socket is closing */ }
     }
   }
@@ -117,10 +125,12 @@ export class Room extends DurableObject {
 export default {
   fetch(request, env) {
     if (new URL(request.url).pathname.startsWith('/auth/')) return handleAuth(request, env)
-    const id = new URL(request.url).pathname.match(/^\/room\/([a-z0-9]{12})$/)?.[1]
+    const queue = new URL(request.url).pathname === '/queue'
+    const id = queue ? 'main' : new URL(request.url).pathname.match(/^\/room\/([a-z0-9]{12})$/)?.[1]
     if (!id) return new Response('Not found', { status: 404 })
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 })
     if (!env.ALLOWED_ORIGINS.split(',').includes(request.headers.get('Origin'))) return new Response('Forbidden', { status: 403 })
-    return env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(request)
+    const space = queue ? env.QUEUE : env.ROOMS
+    return space.get(space.idFromName(id)).fetch(request)
   },
 }

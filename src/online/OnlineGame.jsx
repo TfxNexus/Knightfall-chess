@@ -101,7 +101,7 @@ export function OnlineGame({ server, room }) {
     if (state.aborted) status = 'Game aborted. No rating change.'
     else if (state.resigned) status = `${NAMES[state.resigned]} resigned.`
     else if (game.result) status = `Game over: ${game.result.reason}, ${game.resultToken()}`
-    else if (!state.opponent) status = 'Waiting for your opponent. Send them this page’s link.'
+    else if (!state.opponent) status = state.rated ? 'Waiting for your opponent to connect.' : 'Waiting for your opponent. Send them this page’s link.'
     else status = myTurn ? 'Your move.' : 'Your opponent is thinking.'
   }
 
@@ -137,7 +137,7 @@ export function OnlineGame({ server, room }) {
             {bar(color)}
             <p>{game.history.map((h, i) => `${i % 2 ? '' : `${i / 2 + 1}. `}${h.san}`).join(' ')}</p>
             <div className="kf-row">
-              <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>
+              {!state?.rated && <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>}
               <button type="button" disabled={link !== 'open' || over || !state.opponent} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
               <a className="kf-online-leave" href="#">Leave</a>
             </div>

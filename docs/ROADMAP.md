@@ -36,11 +36,11 @@ Invite links always work without an account and are never rated.
 - [x] Keep invite link play open to guests. **Done when:** two signed-out browsers can finish a link game.
 
 ## M8: Elo ratings
-- [ ] (Code done, waiting for M9 to create rated games) The server records results and updates both ratings for rated games between signed-in players. **Done when:** players cannot change their own rating.
+- [ ] (Code done, needs a live test) The server records results and updates both ratings for rated games between signed-in players. **Done when:** players cannot change their own rating.
 - [x] Abort a game where a side never moves, without a rating change.
 
 ## M9: Matchmaking
-- [ ] Queue for signed-in players that pairs similar ratings and widens the range with waiting time. **Done when:** two accounts are paired without a link.
+- [ ] (Code done, needs a two-account test on the deployed server) Queue for signed-in players that pairs similar ratings and widens the range with waiting time. **Done when:** two accounts are paired without a link.
 
 ## M10: Online extras
 - [ ] Leaderboard.

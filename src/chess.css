@@ -413,3 +413,5 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf-tabs button.on svg { color: var(--kf-accent); }
 .kf .kf-provider { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .kf-online .kf-panel { height: auto; }
+.kf-queue { height: auto; }
+.kf-queue h1 { margin: 0; }
