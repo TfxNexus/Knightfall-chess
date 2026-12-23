@@ -2,6 +2,10 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (disconnect fix)
+
+- A closed browser no longer freezes the game: the other player can keep moving or resign. Redeploy the server.
+
 ## 2026-12-23 (matchmaking)
 
 - Matchmaking and its sign-in buttons sit on the home screen, not a separate page.

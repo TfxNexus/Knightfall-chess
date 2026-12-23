@@ -40,7 +40,7 @@ Invite links always work without an account and are never rated.
 - [x] Abort a game where a side never moves, without a rating change.
 
 ## M9: Matchmaking
-- [ ] (Code done, needs a two-account test on the deployed server) Queue for signed-in players that pairs similar ratings and widens the range with waiting time. **Done when:** two accounts are paired without a link.
+- [x] Queue for signed-in players that pairs similar ratings and widens the range with waiting time. **Done when:** two accounts are paired without a link.
 
 ## M10: Online extras
 - [ ] Leaderboard.

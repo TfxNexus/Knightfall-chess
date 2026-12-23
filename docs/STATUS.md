@@ -42,3 +42,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-23 | M8: Elo and first-move abort, unit tested with fake storage. Not run on wrangler. No rated games until M9. |
 | 2026-12-23 | M9: matchmaking queue, tested with fake sockets and storage. Not run on wrangler. |
 | 2026-12-23 | Matchmaking moved to the home screen. Two dummy accounts were paired on local `wrangler dev`. |
+| 2026-12-23 | M9 done: owner confirmed online play works. Fixed the freeze when a player disconnects. |

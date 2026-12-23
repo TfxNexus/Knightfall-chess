@@ -116,7 +116,7 @@ export class Room extends DurableObject {
     for (const s of open) {
       const { color } = s.deserializeAttachment()
       try {
-        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rated: room.rated, rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
+        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rated: room.rated, seated: !!(room.seats.w && room.seats.b), rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
       } catch { /* the socket is closing */ }
     }
   }

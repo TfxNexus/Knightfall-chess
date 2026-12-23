@@ -8,6 +8,21 @@ const full = () => takeSeat(takeSeat(newRoom(), 'alice').room, 'bob').room
 
 afterEach(() => { vi.unstubAllGlobals(); localStorage.clear() })
 
+describe('a player who disconnects', () => {
+  it('does not stop the other player moving or resigning', () => {
+    let socket
+    vi.stubGlobal('WebSocket', class {
+      constructor() { socket = this }
+      send() {}
+      close() {}
+    })
+    render(<OnlineGame server="ws://test" room="abcdefabcdef" />)
+    flush(() => socket.onmessage({ data: JSON.stringify({ type: 'state', color: 'w', moves: ['e2e4', 'e7e5'], resigned: null, seated: true, opponent: false }) }))
+    expect(screen.getByText(/Your move\. Your opponent has disconnected/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Resign' }).disabled).toBe(false)
+  })
+})
+
 describe('online room rules', () => {
   it('seats two players, gives a returning one the same seat and turns away a third', () => {
     const room = full()

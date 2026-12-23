@@ -73,7 +73,9 @@ export function OnlineGame({ server, room }) {
   const color = state?.color || 'w'
   const turn = game.turn === WHITE ? 'w' : 'b'
   const over = !!(game.result || state?.resigned || state?.aborted)
-  const myTurn = link === 'open' && !over && state.opponent && turn === color
+  // both seats taken: the game goes on even if the other player has closed their browser
+  const seated = !!(state?.seated || state?.opponent || state?.moves.length)
+  const myTurn = link === 'open' && !over && seated && turn === color
 
   const send = msg => socket.current.send(JSON.stringify(msg))
   const options = (from, to) => game.pos.legalMoves().filter(m => m.from === from && m.to === to)
@@ -101,8 +103,11 @@ export function OnlineGame({ server, room }) {
     if (state.aborted) status = 'Game aborted. No rating change.'
     else if (state.resigned) status = `${NAMES[state.resigned]} resigned.`
     else if (game.result) status = `Game over: ${game.result.reason}, ${game.resultToken()}`
-    else if (!state.opponent) status = state.rated ? 'Waiting for your opponent to connect.' : 'Waiting for your opponent. Send them this page’s link.'
-    else status = myTurn ? 'Your move.' : 'Your opponent is thinking.'
+    else if (!seated) status = state.rated ? 'Waiting for your opponent to connect.' : 'Waiting for your opponent. Send them this page’s link.'
+    else {
+      status = myTurn ? 'Your move.' : 'Your opponent is thinking.'
+      if (!state.opponent) status = `${myTurn ? 'Your move. ' : ''}Your opponent has disconnected.`
+    }
   }
 
   const change = state?.rating?.[color]
@@ -138,7 +143,7 @@ export function OnlineGame({ server, room }) {
             <p>{game.history.map((h, i) => `${i % 2 ? '' : `${i / 2 + 1}. `}${h.san}`).join(' ')}</p>
             <div className="kf-row">
               {!state?.rated && <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>}
-              <button type="button" disabled={link !== 'open' || over || !state.opponent} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
+              <button type="button" disabled={link !== 'open' || over || !seated} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
               <a className="kf-online-leave" href="#">Leave</a>
             </div>
           </section>
