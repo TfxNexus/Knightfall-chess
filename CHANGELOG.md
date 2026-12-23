@@ -2,6 +2,11 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (Elo ratings)
+
+- The server rates games marked as rated (Elo, start 1200, K 32). Invite link games stay unrated.
+- A game is aborted if a side does not make its first move within 60 seconds. Needs the server redeployed.
+
 ## 2026-12-23 (UI refresh)
 
 - New home banner, button hover and press feedback, custom scrollbar, piece icons on difficulty levels.

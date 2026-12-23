@@ -9,16 +9,31 @@ const PROMO = { n: 2, b: 3, r: 4, q: 5 }
 // time at that moment. Rooms saved before clocks existed have no `tc` and stay untimed.
 export const newRoom = (tc = 'rapid-10') => ({ moves: [], seats: { w: null, b: null }, resigned: null, tc, left: null, since: null, flagged: null })
 
+// How long each side has for its first move before the game is called off.
+export const FIRST_MOVE_MS = 60 * 1000
+
+// Starts the first-move countdown once both seats are taken.
+export const arm = (room, now = Date.now()) =>
+  (room.seats.w && room.seats.b && room.moves.length < 2 && !room.abortAt && !room.aborted && !room.resigned
+    ? { ...room, abortAt: now + FIRST_MOVE_MS } : room)
+
 const toMove = room => (room.moves.length % 2 ? 'b' : 'w')
 const timeControl = room => (room.tc && tcById(room.tc).base ? tcById(room.tc) : null)
 const timeLeft = room => room.left || { w: timeControl(room).base * 1000, b: timeControl(room).base * 1000 }
 
 // When the side to move runs out of time, or null.
-export const deadline = room => (room.since ? room.since + room.left[toMove(room)] : null)
+export function deadline(room) {
+  const flag = room.since ? room.since + room.left[toMove(room)] : null
+  if (!room.abortAt) return flag
+  return flag ? Math.min(flag, room.abortAt) : room.abortAt
+}
 
 // The same room, unless the running clock has reached zero.
 export function flagFall(room, now = Date.now()) {
-  if (!room.since || now < deadline(room)) return room
+  const due = deadline(room)
+  if (!due || now < due) return room
+  // a side that never moved aborts the game instead of losing it
+  if (room.moves.length < 2) return { ...room, aborted: true, abortAt: null, since: null }
   const color = toMove(room)
   return { ...room, left: { ...room.left, [color]: 0 }, since: null, flagged: color }
 }
@@ -53,16 +68,18 @@ export function act(room, color, msg, now = Date.now()) {
     return { room: { ...room, tc: msg.id } }
   }
   const game = replay(room.moves)
-  if (game.result || room.resigned || room.flagged) return { error: 'The game is over' }
+  if (game.result || room.resigned || room.flagged || room.aborted) return { error: 'The game is over' }
   if (!room.seats.w || !room.seats.b) return { error: 'Waiting for an opponent' }
   const fallen = flagFall(room, now)
   if (fallen !== room) return { room: fallen } // too late: whatever was sent does not count
+  if (msg.type === 'resign' && room.moves.length < 2) return { room: { ...room, aborted: true, abortAt: null, since: null } }
   if (msg.type === 'resign') return { room: { ...room, resigned: color, left: clockView(room, now).clock, since: null } }
   if (msg.type !== 'move' || !/^[a-h][1-8][a-h][1-8][nbrq]?$/.test(msg.uci)) return { error: 'Bad message' }
   if (color !== toMove(room)) return { error: 'Not your turn' }
   const next = replay([...room.moves, msg.uci])
   if (next.history.length !== room.moves.length + 1) return { error: 'Illegal move' }
   const moved = { ...room, moves: [...room.moves, next.history.at(-1).uci] }
+  moved.abortAt = moved.moves.length < 2 ? now + FIRST_MOVE_MS : null
   const tc = timeControl(room)
   if (!tc) return { room: moved }
   // White's first move is free; the clocks run from then on

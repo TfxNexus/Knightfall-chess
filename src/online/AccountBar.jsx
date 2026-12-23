@@ -21,6 +21,7 @@ export function AccountBar({ server }) {
   const [providers, setProviders] = useState([])
   const [token, setToken] = useState(session)
   const [name, setName] = useState('')
+  const [rating, setRating] = useState(null)
   const [draft, setDraft] = useState(null) // the name being edited, or null
   const [failed] = useState(() => !!sessionStorage.getItem('kf-signin-failed'))
   const [note, setNote] = useState('')
@@ -41,7 +42,7 @@ export function AccountBar({ server }) {
     if (!server || !token) return
     me().then(async r => {
       if (r.status === 401) leave()
-      else if (r.ok) setName((await r.json()).name)
+      else if (r.ok) { const p = await r.json(); setName(p.name); setRating(p.rating) }
     }, () => setNote('Cannot reach the server.'))
   }, [server, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -78,7 +79,7 @@ export function AccountBar({ server }) {
   return (
     <div className="kf-account">
       {draft === null
-        ? <>Signed in{name && ` as ${name}`} <button type="button" disabled={!name} onClick={() => setDraft(name)}>Change name</button></>
+        ? <>Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}>Change name</button></>
         : <><input aria-label="Display name" maxLength={20} value={draft} onChange={e => setDraft(e.target.value)} /> <button type="button" onClick={rename}>Save name</button></>}
       <button type="button" onClick={leave}>Sign out</button> {note}
     </div>

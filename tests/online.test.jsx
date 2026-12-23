@@ -45,10 +45,11 @@ describe('online clocks', () => {
   })
 
   it('flags the side that runs out and ignores a late move', () => {
-    const room = move({ ...full(), tc: 'bullet-1' }, 'w', 'e2e4', 1000)
-    expect(flagFall(room, 60999)).toBe(room)
-    const late = act(room, 'b', { type: 'move', uci: 'e7e5' }, 61000).room
-    expect(late).toMatchObject({ flagged: 'b', moves: ['e2e4'], since: null })
+    let room = move({ ...full(), tc: 'bullet-1' }, 'w', 'e2e4', 1000)
+    room = move(room, 'b', 'e7e5', 2000) // both have moved, so running out now loses
+    expect(flagFall(room, 61999)).toBe(room)
+    const late = act(room, 'w', { type: 'move', uci: 'd2d4' }, 62000).room
+    expect(late).toMatchObject({ flagged: 'w', moves: ['e2e4', 'e7e5'], since: null })
     expect(act(late, 'w', { type: 'move', uci: 'd2d4' }).error).toBe('The game is over')
   })
 

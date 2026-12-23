@@ -72,7 +72,7 @@ export function OnlineGame({ server, room }) {
   }, [state])
   const color = state?.color || 'w'
   const turn = game.turn === WHITE ? 'w' : 'b'
-  const over = !!(game.result || state?.resigned)
+  const over = !!(game.result || state?.resigned || state?.aborted)
   const myTurn = link === 'open' && !over && state.opponent && turn === color
 
   const send = msg => socket.current.send(JSON.stringify(msg))
@@ -98,11 +98,15 @@ export function OnlineGame({ server, room }) {
   let status = 'Connecting…'
   if (link === 'full') status = 'This game already has two players.'
   else if (link === 'open') {
-    if (state.resigned) status = `${NAMES[state.resigned]} resigned.`
+    if (state.aborted) status = 'Game aborted. No rating change.'
+    else if (state.resigned) status = `${NAMES[state.resigned]} resigned.`
     else if (game.result) status = `Game over: ${game.result.reason}, ${game.resultToken()}`
     else if (!state.opponent) status = 'Waiting for your opponent. Send them this page’s link.'
     else status = myTurn ? 'Your move.' : 'Your opponent is thinking.'
   }
+
+  const change = state?.rating?.[color]
+  if (change) status += ` Your rating: ${change.now} (${change.delta < 0 ? '' : '+'}${change.delta}).`
 
   return (
     <div className="kf kf-online" data-theme={look.theme} data-pieces={look.pieceSet} data-piece-style={look.outlinePieces ? 'outline' : 'solid'} data-eval="off">

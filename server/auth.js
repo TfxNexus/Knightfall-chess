@@ -111,5 +111,6 @@ export async function handleAuth(request, env) {
     if (!name) return json({ error: 'Enter a name' }, 400)
     await env.USERS.get(env.USERS.idFromName(session.sub)).setName(name)
   }
-  return json({ id: session.sub, name: await displayName(env, session) })
+  const rating = await env.USERS.get(env.USERS.idFromName(session.sub)).getRating?.()
+  return json({ id: session.sub, name: await displayName(env, session), rating })
 }

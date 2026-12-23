@@ -1,7 +1,8 @@
 /* global WebSocketPair */
 // Cloudflare Worker: one Durable Object per room relays moves and checks they are legal.
 import { DurableObject } from 'cloudflare:workers'
-import { act, clockView, deadline, flagFall, newRoom, takeSeat } from '../src/online/room.js'
+import { act, arm, clockView, deadline, flagFall, newRoom, takeSeat } from '../src/online/room.js'
+import { START_RATING, eloDelta, whiteScore } from '../src/online/rating.js'
 
 import { displayName, handleAuth, verify } from './auth.js'
 
@@ -11,6 +12,13 @@ const KEEP_MS = 7 * 24 * 60 * 60 * 1000
 export class User extends DurableObject {
   async getName() { return (await this.ctx.storage.get('name')) || null }
   async setName(name) { await this.ctx.storage.put('name', name) }
+  async getRating() { return (await this.ctx.storage.get('rating')) ?? START_RATING }
+
+  // Only rooms call this; no web request reaches it. A game counts once, however often it is sent.
+  async record(game, delta) {
+    if (await this.ctx.storage.get(`game:${game}`) !== undefined) return
+    await this.ctx.storage.put({ rating: (await this.getRating()) + delta, [`game:${game}`]: delta })
+  }
 }
 
 export class Room extends DurableObject {
@@ -31,7 +39,9 @@ export class Room extends DurableObject {
       if (!seat.color) return ws.close(4000, 'Room is full')
       // guests have no session; they play as before
       const who = msg.session && await verify(msg.session, this.env.SESSION_SECRET, 'session')
-      room = flagFall({ ...seat.room, names: { ...seat.room.names, [seat.color]: who ? await displayName(this.env, who) : null } })
+      // who is rated is fixed once the first move is made
+      const players = seat.room.moves.length ? seat.room.players : { ...seat.room.players, [seat.color]: who ? who.sub : null }
+      room = flagFall(arm({ ...seat.room, players, names: { ...seat.room.names, [seat.color]: who ? await displayName(this.env, who) : null } }))
       color = seat.color
       ws.serializeAttachment({ color })
     } else {
@@ -40,7 +50,7 @@ export class Room extends DurableObject {
       if (result.error) return ws.send(JSON.stringify({ type: 'error', message: result.error }))
       room = result.room
     }
-    await this.save({ ...room, touched: Date.now() })
+    room = await this.save({ ...room, touched: Date.now() })
     this.broadcast(room)
   }
 
@@ -53,6 +63,35 @@ export class Room extends DurableObject {
   async save(room) {
     await this.ctx.storage.put('room', room)
     await this.ctx.storage.setAlarm(deadline(room) ?? room.touched + KEEP_MS)
+    if (!room.rated) return room
+    try {
+      return await this.ctx.blockConcurrencyWhile(() => this.settle())
+    } catch {
+      await this.ctx.storage.setAlarm(Date.now() + 30 * 1000) // try again shortly
+      return room
+    }
+  }
+
+  // Rates a finished game once. The change is stored before it is sent, so a retry sends the same one.
+  // `rated` is only ever set by the server (matchmaking), never by a message: invite links are unrated.
+  async settle() {
+    let room = await this.ctx.storage.get('room')
+    const { w, b } = room.players || {}
+    const score = whiteScore(room)
+    if (!w || !b || w === b || score === null || room.rating?.done) return room
+    const user = sub => this.env.USERS.get(this.env.USERS.idFromName(sub))
+    if (!room.rating) {
+      const before = { w: await user(w).getRating(), b: await user(b).getRating() }
+      const delta = eloDelta(before.w, before.b, score)
+      room = { ...room, rating: { w: { delta, now: before.w + delta }, b: { delta: -delta, now: before.b - delta } } }
+      await this.ctx.storage.put('room', room)
+    }
+    const game = this.ctx.id.toString()
+    await user(w).record(game, room.rating.w.delta)
+    await user(b).record(game, room.rating.b.delta)
+    room = { ...room, rating: { ...room.rating, done: true } }
+    await this.ctx.storage.put('room', room)
+    return room
   }
 
   async alarm() {
@@ -60,8 +99,7 @@ export class Room extends DurableObject {
     if (!room) return
     const fallen = flagFall(room)
     if (fallen === room && Date.now() >= room.touched + KEEP_MS) return this.ctx.storage.deleteAll()
-    await this.save(fallen)
-    if (fallen !== room) this.broadcast(fallen)
+    this.broadcast(await this.save(fallen))
   }
 
   broadcast(room, leaving) {
@@ -70,7 +108,7 @@ export class Room extends DurableObject {
     for (const s of open) {
       const { color } = s.deserializeAttachment()
       try {
-        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
+        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
       } catch { /* the socket is closing */ }
     }
   }
