@@ -2,6 +2,8 @@ import { Icon } from '../ui/Icon.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../ui/Board.jsx'
 import { PlayerBar } from '../ui/PlayerBar.jsx'
+import { ProfileModal } from './Profile.jsx'
+import { useProfile } from './useProfile.js'
 import { ResultModal } from './ResultModal.jsx'
 import { shareUrl } from '../share.js'
 import { TimeControls } from '../ui/TimeControls.jsx'
@@ -23,6 +25,8 @@ export function OnlineGame({ server, room }) {
   const [promotion, setPromotion] = useState(null)
   const [now, setNow] = useState(0)
   const [closed, setClosed] = useState(null) // the round whose result window was closed
+  const [viewing, setViewing] = useState(null)
+  const profiles = { w: useProfile(server, state?.ids?.w), b: useProfile(server, state?.ids?.b) }
   const socket = useRef(null)
   const [look] = useState(() => cleanAppearance({ ...DEFAULTS, ...load('settings', {}) }, DEFAULTS))
 
@@ -90,7 +94,7 @@ export function OnlineGame({ server, room }) {
   const bar = side => {
     const running = state?.running === side
     const ms = state?.clock ? state.clock[side] - (running ? Math.max(0, now - state.at) : 0) : 0
-    return <PlayerBar name={state?.names?.[side] || (side === color ? 'You' : 'Opponent')} color={side} captured={[]} advantage={0} clockMs={ms} timed={!!state?.clock} active={running} low={ms < 20000} />
+    return <PlayerBar picture={profiles[side]?.picture} onProfile={state?.ids?.[side] ? () => setViewing(state.ids[side]) : undefined} name={state?.names?.[side] || (side === color ? 'You' : 'Opponent')} color={side} captured={[]} advantage={0} clockMs={ms} timed={!!state?.clock} active={running} low={ms < 20000} />
   }
 
   let status = 'Connecting…'
@@ -174,6 +178,7 @@ export function OnlineGame({ server, room }) {
             onClose={() => setClosed(state.round)}
           />
         )}
+        {viewing && <ProfileModal server={server} id={viewing} onClose={() => setViewing(null)} />}
       </PieceSetContext.Provider>
     </div>
   )

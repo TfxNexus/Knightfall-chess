@@ -26,13 +26,19 @@ export const cleanName = name => (typeof name === 'string' ? name.replace(/\p{C}
 export const displayName = async (env, session) =>
   (await env.USERS.get(env.USERS.idFromName(session.sub)).getName()) || session.name
 
+// Only a provider's https address or a small JPEG made by the app's own resizer.
+export const cleanPicture = p => (typeof p === 'string' && (/^https:\/\/[^\s"']{1,400}$/.test(p) || (p.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p))) ? p : null)
+
+const publicId = (env, sub) => env.USERS.idFromName(sub).toString()
+const userOf = (env, sub) => env.USERS.get(env.USERS.idFromName(sub))
+
 const PROVIDERS = {
   github: {
     authorize: 'https://github.com/login/oauth/authorize',
     token: 'https://github.com/login/oauth/access_token',
     profile: 'https://api.github.com/user',
     scope: '',
-    user: p => ({ id: p.id, name: p.name || p.login }),
+    user: p => ({ id: p.id, name: p.name || p.login, picture: p.avatar_url }),
   },
   google: {
     authorize: 'https://accounts.google.com/o/oauth2/v2/auth',
@@ -40,7 +46,7 @@ const PROVIDERS = {
     profile: 'https://openidconnect.googleapis.com/v1/userinfo',
     scope: 'openid profile', // no email: we do not need it
     extra: { prompt: 'select_account' }, // so signing out lets you pick another account
-    user: p => ({ id: p.sub, name: p.name }),
+    user: p => ({ id: p.sub, name: p.name, picture: p.picture }),
   },
 }
 
@@ -84,7 +90,7 @@ async function callback(request, url, env, provider) {
     user = config.user(await res.json())
   } catch { return done({ signin: 'failed' }) }
   if (!user.id) return done({ signin: 'failed' })
-  const session = await sign({ sub: `${provider}:${user.id}`, name: cleanName(user.name) || 'Player' }, env.SESSION_SECRET, 'session', 30 * DAY)
+  const session = await sign({ sub: `${provider}:${user.id}`, name: cleanName(user.name) || 'Player', picture: cleanPicture(user.picture) }, env.SESSION_SECRET, 'session', 30 * DAY)
   return done({ session, nonce: state.client })
 }
 
@@ -102,17 +108,39 @@ export async function handleAuth(request, env) {
   const json = (body, status = 200) => Response.json(body, { status, headers })
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
   if (first === 'config') return json({ providers: enabled(env) })
-  if (first === 'leaderboard') return json({ players: await env.LEADERBOARD.get(env.LEADERBOARD.idFromName('main')).top() })
+  if (first === 'leaderboard') {
+    const top = await env.LEADERBOARD.get(env.LEADERBOARD.idFromName('main')).top()
+    // account ids stay on the server; names and pictures are read fresh
+    return json({ players: await Promise.all(top.map(async p => {
+      const profile = await userOf(env, p.sub).getProfile()
+      return { id: publicId(env, p.sub), name: profile?.name || p.name, picture: profile?.picture || null, rating: p.rating }
+    })) })
+  }
+  if (first === 'profile') {
+    // anyone may look: the address is an opaque id, never the provider's account number
+    if (!/^[a-f0-9]{64}$/.test(step || '')) return json({ error: 'Not found' }, 404)
+    let profile = null
+    try { profile = await env.USERS.get(env.USERS.idFromString(step)).getProfile() } catch { /* not one of our ids */ }
+    return profile ? json(profile) : json({ error: 'Not found' }, 404)
+  }
   if (first !== 'me' && first !== 'history') return json({ error: 'Not found' }, 404)
 
   const session = await verify(request.headers.get('Authorization')?.replace('Bearer ', '') || '', env.SESSION_SECRET, 'session')
   if (!session) return json({ error: 'Signed out' }, 401)
   if (first === 'history') return json({ games: await env.USERS.get(env.USERS.idFromName(session.sub)).getGames() })
   if (request.method === 'PUT') {
-    const name = cleanName((await request.json().catch(() => null))?.name)
-    if (!name) return json({ error: 'Enter a name' }, 400)
-    await env.USERS.get(env.USERS.idFromName(session.sub)).setName(name)
+    const body = await request.json().catch(() => null)
+    if (body && 'picture' in body) {
+      // null goes back to the Google or GitHub picture
+      if (body.picture !== null && !cleanPicture(body.picture)?.startsWith('data:')) return json({ error: 'That picture cannot be used' }, 400)
+      await userOf(env, session.sub).setPicture(body.picture)
+    } else {
+      const name = cleanName(body?.name)
+      if (!name) return json({ error: 'Enter a name' }, 400)
+      await userOf(env, session.sub).setName(name)
+    }
   }
-  const rating = await env.USERS.get(env.USERS.idFromName(session.sub)).getRating?.()
-  return json({ id: session.sub, name: await displayName(env, session), rating })
+  const rating = await userOf(env, session.sub).getRating?.()
+  const profile = await userOf(env, session.sub).seen?.({ name: session.name, picture: session.picture })
+  return json({ id: session.sub, pid: publicId(env, session.sub), picture: profile?.picture, name: await displayName(env, session), rating })
 }

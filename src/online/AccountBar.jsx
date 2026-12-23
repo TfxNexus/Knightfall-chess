@@ -1,12 +1,20 @@
 import { Icon } from '../ui/Icon.jsx'
 import { useEffect, useState } from 'react'
 import { httpBase, session, signOut } from './account.js'
+import { Avatar } from './Avatar.jsx'
 import { SignInButtons } from './SignInButtons.jsx'
 
 export function AccountBar({ server }) {
   const [token, setToken] = useState(session)
   const [name, setName] = useState('')
   const [rating, setRating] = useState(null)
+  const [picture, setPicture] = useState(null)
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const changed = () => setVersion(v => v + 1)
+    window.addEventListener('kf-profile', changed)
+    return () => window.removeEventListener('kf-profile', changed)
+  }, [])
   const [draft, setDraft] = useState(null) // the name being edited, or null
   const [failed] = useState(() => !!sessionStorage.getItem('kf-signin-failed'))
   const [note, setNote] = useState('')
@@ -21,9 +29,9 @@ export function AccountBar({ server }) {
     if (!server || !token) return
     me().then(async r => {
       if (r.status === 401) leave()
-      else if (r.ok) { const p = await r.json(); setName(p.name); setRating(p.rating) }
+      else if (r.ok) { const p = await r.json(); setName(p.name); setRating(p.rating); setPicture(p.picture) }
     }, () => setNote('Cannot reach the server.'))
-  }, [server, token]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [server, token, version]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const rename = async () => {
     const r = await me({ method: 'PUT', body: JSON.stringify({ name: draft }) }).catch(() => null)
@@ -54,7 +62,7 @@ export function AccountBar({ server }) {
   return (
     <div className="kf-account">
       {draft === null
-        ? <>Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}><Icon name="pencil" />Change name</button></>
+        ? <><Avatar name={name} picture={picture} />Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}><Icon name="pencil" />Change name</button></>
         : <><input aria-label="Display name" maxLength={20} value={draft} onChange={e => setDraft(e.target.value)} /> <button type="button" onClick={rename}>Save name</button></>}
       <button type="button" onClick={leave}><Icon name="logout" />Sign out</button> {note}
     </div>

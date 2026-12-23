@@ -2,6 +2,10 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (profiles)
+
+- Profile pictures from Google or GitHub, changeable, and a public profile for each signed-in player. Needs the server redeployed and players to sign in again.
+
 ## 2026-12-23 (icons and polish)
 
 - Icons on headings and buttons across the app, section cards in Games and Settings, a medal on the result window.

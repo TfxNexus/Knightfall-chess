@@ -37,7 +37,7 @@ function statusLine(app) {
   return `${game.turn === WHITE ? 'White' : 'Black'} to move`
 }
 
-export default function ChessApp({ embedded = false, friend = null, account = null, rated = null, community = null }) {
+export default function ChessApp({ embedded = false, friend = null, account = null, rated = null, community = null, profile = null }) {
   const app = useChessApp()
   const { settings, setup, session, game, phase, mode, orientation, actions } = app
   const [tab, setTab] = useState('play')
@@ -101,7 +101,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
           </div>
         )}
         <div className="kf-tabs" role="tablist">
-          {TABS.map(([id, label, icon]) => (
+          {[...TABS, ...(profile ? [['profile', 'Profile', 'user']] : [])].map(([id, label, icon]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => { setEditor(null); setTab(id) }}>
               <Icon name={icon} />{label}
             </button>
@@ -240,6 +240,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
               </div>
             )}
             {tab === 'stats' && (community && statsView === 'online' ? community : <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />)}
+            {tab === 'profile' && profile}
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
         </aside>

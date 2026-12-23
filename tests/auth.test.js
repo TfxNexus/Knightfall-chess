@@ -44,7 +44,7 @@ describe('sign-in', () => {
     expect(hash.get('nonce')).toBe('abcdefgh1234')
 
     const headers = { Origin: 'https://site.example', Authorization: `Bearer ${hash.get('session')}` }
-    expect(await (await call('/auth/me', { headers })).json()).toEqual({ id: 'github:7', name: 'octo' })
+    expect(await (await call('/auth/me', { headers })).json()).toMatchObject({ id: 'github:7', name: 'octo' })
     await call('/auth/me', { method: 'PUT', headers, body: JSON.stringify({ name: 'Knight' }) })
     expect((await (await call('/auth/me', { headers })).json()).name).toBe('Knight')
   })

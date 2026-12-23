@@ -483,3 +483,16 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf .kf-medal { display: grid; place-items: center; align-self: center; width: 68px; height: 68px; border-radius: 50%; background: var(--kf-raised); color: var(--kf-gold); }
 .kf .kf-result-modal.win .kf-medal { background: #3f5e28; }
 .kf .kf-result-modal.loss .kf-medal { background: #5a2b29; color: #ffb4ad; }
+
+/* ---------- profiles ---------- */
+.kf-pfp { display: inline-grid; place-items: center; flex: none; border-radius: 50%; object-fit: cover; background: #5d7d42; font-weight: 800; }
+.kf .kf-avatarbtn { padding: 0; border: 0; background: none; display: grid; }
+.kf-profile { display: flex; flex-direction: column; gap: 12px; }
+.kf-profile-head { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.kf-profile-head .kf-pfp { font-size: 36px; border: 3px solid var(--kf-gold); }
+.kf .kf-profile-modal { max-height: 90dvh; overflow-y: auto; }
+.kf .kf-profile-modal p { margin: 0; }
+.kf-upload { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 6px; background: var(--kf-raised); font-weight: 700; cursor: pointer; }
+.kf-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.kf-upload:focus-within { outline: 2px solid var(--kf-accent); }
+@media (max-width: 900px) { .kf-account .kf-pfp { display: none; } }

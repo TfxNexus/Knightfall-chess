@@ -1,13 +1,16 @@
+import { Avatar } from '../online/Avatar.jsx'
 import { Piece } from './pieces.jsx'
 import { formatClock } from './format.js'
 
 const TYPE_CHARS = ['', 'p', 'n', 'b', 'r', 'q', 'k']
 
-export function PlayerBar({ name, color, captured, advantage, clockMs, timed, active, thinking, low }) {
+export function PlayerBar({ name, color, captured, advantage, clockMs, timed, active, thinking, low, picture, onProfile }) {
   const opponent = color === 'w' ? 'b' : 'w'
   return (
     <div className={`kf-player${active ? ' active' : ''}`}>
-      <div className={`kf-avatar ${color}`}><Piece type="k" color={color} /></div>
+      {onProfile
+        ? <button type="button" className="kf-avatarbtn" aria-label={`View ${name}'s profile`} onClick={onProfile}><Avatar name={name} picture={picture} size={38} /></button>
+        : <div className={`kf-avatar ${color}`}><Piece type="k" color={color} /></div>}
       <div className="kf-player-info">
         <div className="kf-player-name">
           {name}

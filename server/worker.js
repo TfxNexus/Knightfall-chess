@@ -19,7 +19,31 @@ export class User extends DurableObject {
   async getGames() { return (await this.ctx.storage.get('games')) || [] }
   async addGame(entry) {
     const games = await this.getGames()
-    if (!games.some(g => g.id === entry.id)) await this.ctx.storage.put('games', [entry, ...games].slice(0, 50))
+    if (games.some(g => g.id === entry.id)) return
+    const totals = (await this.ctx.storage.get('totals')) || { w: 0, l: 0, d: 0 }
+    const key = entry.score === 1 ? 'w' : entry.score === 0 ? 'l' : 'd'
+    await this.ctx.storage.put({ games: [entry, ...games].slice(0, 50), totals: { ...totals, [key]: totals[key] + 1 } })
+  }
+
+  // Remembers what the sign-in provider says, which is the starting name and picture.
+  async seen({ name, picture }) {
+    const old = await this.ctx.storage.get('base')
+    await this.ctx.storage.put('base', { name, picture: picture || old?.picture || null, since: old?.since || Date.now() })
+    return this.getProfile()
+  }
+  async setPicture(picture) {
+    if (picture) await this.ctx.storage.put('picture', picture)
+    else await this.ctx.storage.delete('picture')
+  }
+  async getProfile() {
+    const base = await this.ctx.storage.get('base')
+    if (!base) return null
+    const games = (await this.getGames()).slice(0, 10).map(g => ({ id: g.id, at: g.at, opponent: g.opponent, opponentId: g.opponentId, score: g.score, rated: g.rated, delta: g.delta }))
+    return {
+      name: (await this.getName()) || base.name, picture: (await this.ctx.storage.get('picture')) || base.picture,
+      custom: !!(await this.ctx.storage.get('picture')), since: base.since, rating: await this.getRating(),
+      totals: (await this.ctx.storage.get('totals')) || { w: 0, l: 0, d: 0 }, games,
+    }
   }
 
   // Only rooms call this; no web request reaches it. A game counts once, however often it is sent.
@@ -57,6 +81,7 @@ export class Room extends DurableObject {
       const players = seat.room.moves.length ? seat.room.players : { ...seat.room.players, [seat.color]: who ? who.sub : null }
       // a matched game already knows its two players
       room = seat.room.rated ? flagFall(seat.room) : flagFall(arm({ ...seat.room, players, names: { ...seat.room.names, [seat.color]: who ? await displayName(this.env, who) : null } }))
+      if (who) await this.env.USERS.get(this.env.USERS.idFromName(who.sub)).seen?.({ name: who.name, picture: who.picture })
       color = seat.color
       ws.serializeAttachment({ color })
     } else {
@@ -118,7 +143,7 @@ export class Room extends DurableObject {
         const board = this.env.LEADERBOARD.get(this.env.LEADERBOARD.idFromName('main'))
         await board.update(sub, room.names?.[color] || 'Player', await user(sub).getRating())
       }
-      await user(sub).addGame({ id, at: Date.now(), opponent: room.names?.[other] || 'Guest', score: color === 'w' ? score : 1 - score, rated, delta, moves: room.moves })
+      await user(sub).addGame({ id, at: Date.now(), opponent: room.names?.[other] || 'Guest', opponentId: room.players[other] ? this.env.USERS.idFromName(room.players[other]).toString() : null, score: color === 'w' ? score : 1 - score, rated, delta, moves: room.moves })
     }
     room = { ...room, recorded: true }
     await this.ctx.storage.put('room', room)
@@ -136,10 +161,12 @@ export class Room extends DurableObject {
   broadcast(room, leaving) {
     const open = this.ctx.getWebSockets().filter(s => s !== leaving && s.deserializeAttachment())
     const here = new Set(open.map(s => s.deserializeAttachment().color))
+    const id = sub => (sub ? this.env.USERS.idFromName(sub).toString() : null)
+    const ids = { w: id(room.players?.w), b: id(room.players?.b) }
     for (const s of open) {
       const { color } = s.deserializeAttachment()
       try {
-        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rated: room.rated, drawn: room.drawn, drawOffer: room.drawOffer, rematch: room.rematch, round: room.round || 0, seated: !!(room.seats.w && room.seats.b), rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
+        s.send(JSON.stringify({ type: 'state', color, moves: room.moves, resigned: room.resigned, flagged: room.flagged, aborted: room.aborted, rated: room.rated, ids, drawn: room.drawn, drawOffer: room.drawOffer, rematch: room.rematch, round: room.round || 0, seated: !!(room.seats.w && room.seats.b), rating: room.rating, tc: room.tc, names: room.names, ...clockView(room), opponent: here.has(color === 'w' ? 'b' : 'w') }))
       } catch { /* the socket is closing */ }
     }
   }
