@@ -45,3 +45,4 @@ Manual browser check of the puzzle theme filter and a few games against each lev
 | 2026-12-23 | M9 done: owner confirmed online play works. Fixed the freeze when a player disconnects. |
 | 2026-12-23 | M10 built and run against local `wrangler dev`. Not yet deployed or checked in a browser. |
 | 2026-12-23 | Result window, online side panel, stats redesign. Not checked in a real browser. |
+| 2026-12-23 | Icon and polish pass. Not checked in a real browser. |

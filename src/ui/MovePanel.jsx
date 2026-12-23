@@ -98,8 +98,8 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
       ) : (
         <div className="kf-actions">
           <button type="button" className="primary" onClick={onNew}><Icon name="plus" /> New game</button>
-          {mode !== 'analysis' && <button type="button" onClick={onRematch}>Rematch</button>}
-          {mode !== 'analysis' && <button type="button" onClick={onAnalyse}>Analyse</button>}
+          {mode !== 'analysis' && <button type="button" onClick={onRematch}><Icon name="repeat" />Rematch</button>}
+          {mode !== 'analysis' && <button type="button" onClick={onAnalyse}><Icon name="search" />Analyse</button>}
           {reviewButton}
         </div>
       )}

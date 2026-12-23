@@ -2,6 +2,10 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-23 (icons and polish)
+
+- Icons on headings and buttons across the app, section cards in Games and Settings, a medal on the result window.
+
 ## 2026-12-23 (result window and stats)
 
 - Online games show a result window with rematch, rating change, game review and analysis.

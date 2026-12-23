@@ -39,7 +39,7 @@ export function FriendCard({ server }) {
       <h2><Icon name="link" size={20} />Play a friend</h2>
       <p role="status"><i className="kf-spinner" />Send this link. The game opens when your friend joins.</p>
       <input readOnly aria-label="Invite link" value={url} onFocus={e => e.target.select()} />
-      <button type="button" className="kf-start" onClick={() => navigator.clipboard.writeText(url).then(() => setNote('Link copied.'), () => setNote('Select the link and copy it.'))}>Copy invite link</button>
+      <button type="button" className="kf-start" onClick={() => navigator.clipboard.writeText(url).then(() => setNote('Link copied.'), () => setNote('Select the link and copy it.'))}><Icon name="copy" />Copy invite link</button>
       {tc && <TimeControls value={tc} onChange={id => socket.current.send(JSON.stringify({ type: 'tc', id }))} />}
       <button type="button" className="kf-linkbtn" onClick={() => open(null)}>Cancel</button>
       {note && <p>{note}</p>}

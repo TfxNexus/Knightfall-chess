@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon.jsx'
 import { useEffect, useState } from 'react'
 import { httpBase, session } from './account.js'
 
@@ -15,7 +16,7 @@ export function Community({ server }) {
 
   return (
     <div className="kf-stats">
-      <h3>Leaderboard</h3>
+      <h3><Icon name="trophy" />Leaderboard</h3>
       {top?.length ? (
         <ol className="kf-ranks">
           {top.map((p, i) => (
@@ -28,7 +29,7 @@ export function Community({ server }) {
           ))}
         </ol>
       ) : <p className="kf-note">{top ? 'No rated games yet. Play one to claim first place.' : 'Loading…'}</p>}
-      <h3>Online games</h3>
+      <h3><Icon name="clock" />Online games</h3>
       {games.length ? (
         <ul className="kf-archive">
           {games.map(g => (

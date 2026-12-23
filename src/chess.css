@@ -472,3 +472,14 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf .kf-ranks li[data-rank='1'] { background: linear-gradient(90deg, #54421a, var(--kf-panel-2)); }
 .kf-initial { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #5d7d42; font-weight: 800; }
 .kf-score { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---------- icons and section cards ---------- */
+.kf button > svg, .kf h3 > svg, .kf legend > svg, .kf-online-leave > svg { flex: none; margin-right: 7px; vertical-align: -3px; }
+.kf .kf-actions button > svg, .kf .kf-row button > svg, .kf .kf-tabs button > svg, .kf .kf-cta > svg, .kf .kf-daily > svg { margin-right: 0; }
+.kf h3 > svg, .kf legend > svg { color: var(--kf-gold); }
+.kf-games h3, .kf-settings h3, .kf-stats h3, .kf-puzzles h3 { color: var(--kf-text); font-size: 15px; }
+.kf-games > *, .kf-settings > * { padding: 12px; border-radius: 12px; background: var(--kf-panel-2); }
+.kf-games, .kf-settings { gap: 10px; }
+.kf .kf-medal { display: grid; place-items: center; align-self: center; width: 68px; height: 68px; border-radius: 50%; background: var(--kf-raised); color: var(--kf-gold); }
+.kf .kf-result-modal.win .kf-medal { background: #3f5e28; }
+.kf .kf-result-modal.loss .kf-medal { background: #5a2b29; color: #ffb4ad; }

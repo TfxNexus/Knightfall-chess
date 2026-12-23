@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon.jsx'
 import { useEffect, useState } from 'react'
 import { httpBase, session, signOut } from './account.js'
 import { SignInButtons } from './SignInButtons.jsx'
@@ -35,8 +36,8 @@ export function AccountBar({ server }) {
   if (!token || !server) {
     return (
       <div className="kf-account">
-        <button type="button" className="primary" onClick={() => setDialog('Sign up')}>Sign up</button>
-        <button type="button" onClick={() => setDialog('Log in')}>Log in</button>
+        <button type="button" className="primary" onClick={() => setDialog('Sign up')}><Icon name="user" />Sign up</button>
+        <button type="button" onClick={() => setDialog('Log in')}><Icon name="login" />Log in</button>
         {dialog && (
           <div className="kf-modal-backdrop" onClick={() => setDialog(null)} onKeyDown={e => e.key === 'Escape' && setDialog(null)}>
             <div className="kf-modal" role="dialog" aria-modal="true" aria-label={dialog} onClick={e => e.stopPropagation()}>
@@ -53,9 +54,9 @@ export function AccountBar({ server }) {
   return (
     <div className="kf-account">
       {draft === null
-        ? <>Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}>Change name</button></>
+        ? <>Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}><Icon name="pencil" />Change name</button></>
         : <><input aria-label="Display name" maxLength={20} value={draft} onChange={e => setDraft(e.target.value)} /> <button type="button" onClick={rename}>Save name</button></>}
-      <button type="button" onClick={leave}>Sign out</button> {note}
+      <button type="button" onClick={leave}><Icon name="logout" />Sign out</button> {note}
     </div>
   )
 }

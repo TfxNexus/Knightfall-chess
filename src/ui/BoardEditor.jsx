@@ -173,7 +173,7 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
 
       <aside className="kf-panel kf-editor">
         <div className="kf-editor-body">
-          <h3>Board editor</h3>
+          <h3><Icon name="hand" />Board editor</h3>
           <p className="kf-note">Drag a piece from the tray onto the board, drag pieces around, or pick a piece and click squares. Drop a piece off the board to remove it. Arrow keys move between squares.</p>
 
           <div className="kf-tray" role="group" aria-label="Pieces">
@@ -207,8 +207,8 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
           </fieldset>
 
           <div className="kf-row">
-            <button type="button" onClick={reset}>Start position</button>
-            <button type="button" onClick={clear}>Clear board</button>
+            <button type="button" onClick={reset}><Icon name="repeat" />Start position</button>
+            <button type="button" onClick={clear}><Icon name="trash" />Clear board</button>
             <button type="button" onClick={() => setFlipped(f => !f)}><Icon name="flip" /> Flip</button>
           </div>
 
@@ -216,8 +216,8 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
             <label htmlFor="kf-editor-fen">FEN</label>
             <input id="kf-editor-fen" type="text" value={fenText} placeholder={fen} onChange={e => { setFenText(e.target.value); setFenError('') }} spellCheck="false" autoComplete="off" />
             <div className="kf-row nowrap">
-              <button type="submit" disabled={!fenText.trim()}>Apply FEN</button>
-              <button type="button" onClick={copy}>Copy FEN</button>
+              <button type="submit" disabled={!fenText.trim()}><Icon name="check" />Apply FEN</button>
+              <button type="button" onClick={copy}><Icon name="copy" />Copy FEN</button>
             </div>
             {fenError && <p className="kf-error" role="alert">{fenError}</p>}
           </form>
@@ -226,8 +226,8 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
           {result.ok && !canStart && <p className="kf-note" role="status">Finish or resign your current game first to play or analyse this position.</p>}
 
           <div className="kf-row">
-            <button type="button" className="primary" disabled={!result.ok || !canStart} onClick={() => onPlay(result.fen)}>Play the computer from here</button>
-            <button type="button" disabled={!result.ok || !canStart} onClick={() => onAnalyse(result.fen)}>Analyse</button>
+            <button type="button" className="primary" disabled={!result.ok || !canStart} onClick={() => onPlay(result.fen)}><Icon name="play" />Play the computer from here</button>
+            <button type="button" disabled={!result.ok || !canStart} onClick={() => onAnalyse(result.fen)}><Icon name="search" />Analyse</button>
             <button type="button" onClick={onClose}>Back</button>
           </div>
         </div>

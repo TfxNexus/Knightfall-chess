@@ -1,3 +1,4 @@
+import { Icon } from './Icon.jsx'
 import { PUZZLES, dailyPuzzle, dateKey, puzzleThemeNames, solutionSan, sideToMove, themeChoices } from '../puzzles/puzzles.js'
 
 const LEVELS = { 1: 'Easy', 2: 'Medium', 3: 'Hard' }
@@ -38,7 +39,7 @@ export function PuzzlePanel({ active, puzzle, def, stats, theme, blocked, onThem
   if (!active || !puzzle || !def) {
     return (
       <div className="kf-puzzles">
-        <h3>Tactics puzzles</h3>
+        <h3><Icon name="bulb" />Tactics puzzles</h3>
         <p className="kf-note">Find the best move. {PUZZLES.length} puzzles, found and checked by the engine. A wrong move, a hint or a peek at the solution ends your streak or keeps it from growing.</p>
         <Record stats={stats} />
         <ThemeFilter theme={theme} onTheme={onTheme} />
@@ -65,11 +66,11 @@ export function PuzzlePanel({ active, puzzle, def, stats, theme, blocked, onThem
       <Record stats={stats} />
       {finished && <ThemeFilter theme={theme} onTheme={onTheme} />}
       <div className="kf-row">
-        {!finished && <button type="button" onClick={onHint} disabled={puzzle.busy} title="Show the move (H)">Hint</button>}
-        {!finished && <button type="button" onClick={onSolution} disabled={puzzle.busy}>Show solution</button>}
-        {!finished && <button type="button" onClick={onSkip} disabled={puzzle.busy}>Skip</button>}
-        {finished && <button type="button" className="primary" onClick={onNext}>Next puzzle</button>}
-        <button type="button" onClick={onExit}>Exit puzzles</button>
+        {!finished && <button type="button" onClick={onHint} disabled={puzzle.busy} title="Show the move (H)"><Icon name="bulb" />Hint</button>}
+        {!finished && <button type="button" onClick={onSolution} disabled={puzzle.busy}><Icon name="eye" />Show solution</button>}
+        {!finished && <button type="button" onClick={onSkip} disabled={puzzle.busy}><Icon name="next" />Skip</button>}
+        {finished && <button type="button" className="primary" onClick={onNext}><Icon name="next" />Next puzzle</button>}
+        <button type="button" onClick={onExit}><Icon name="x" />Exit puzzles</button>
       </div>
     </div>
   )

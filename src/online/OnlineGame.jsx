@@ -1,3 +1,4 @@
+import { Icon } from '../ui/Icon.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Board } from '../ui/Board.jsx'
 import { PlayerBar } from '../ui/PlayerBar.jsx'
@@ -154,13 +155,13 @@ export function OnlineGame({ server, room }) {
             <div className="kf-actions">
               {!over && <>
                 <button type="button" disabled={link !== 'open' || state.moves.length < 2 || state.drawOffer === color} onClick={() => send({ type: 'draw' })}>
-                  {state?.drawOffer === color ? 'Draw offered' : state?.drawOffer ? 'Accept draw' : 'Offer draw'}
+                  <Icon name="users" />{state?.drawOffer === color ? 'Draw offered' : state?.drawOffer ? 'Accept draw' : 'Offer draw'}
                 </button>
-                <button type="button" className="danger" disabled={link !== 'open' || !seated} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}>Resign</button>
+                <button type="button" className="danger" disabled={link !== 'open' || !seated} onClick={() => window.confirm('Resign this game?') && send({ type: 'resign' })}><Icon name="flag" />Resign</button>
               </>}
-              {over && link === 'open' && <button type="button" className="primary" onClick={() => setClosed(null)}>Show result</button>}
-              {!state?.rated && <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}>Copy invite link</button>}
-              <a className="kf-online-leave" href="#">Leave</a>
+              {over && link === 'open' && <button type="button" className="primary" onClick={() => setClosed(null)}><Icon name="trophy" />Show result</button>}
+              {!state?.rated && <button type="button" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setNote('Link copied.'), () => setNote('Copy the address bar instead.'))}><Icon name="link" />Copy invite link</button>}
+              <a className="kf-online-leave" href="#"><Icon name="logout" />Leave</a>
             </div>
           </aside>
         </div>

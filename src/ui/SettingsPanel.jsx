@@ -1,3 +1,4 @@
+import { Icon } from './Icon.jsx'
 import { Piece } from './pieces.jsx'
 import { THEMES, PIECE_SETS } from './appearance.js'
 
@@ -14,7 +15,7 @@ function Toggle({ id, label, hint, checked, onChange }) {
 export function SettingsPanel({ settings, onChange }) {
   return (
     <div className="kf-settings">
-      <h3>Board</h3>
+      <h3><Icon name="grid" />Board</h3>
       <div className="kf-themes" role="radiogroup" aria-label="Board theme">
         {THEMES.map(([id, label, light, dark]) => (
           <button key={id} type="button" role="radio" aria-checked={settings.theme === id} className={settings.theme === id ? 'on' : ''} onClick={() => onChange({ theme: id })}>
@@ -23,7 +24,7 @@ export function SettingsPanel({ settings, onChange }) {
           </button>
         ))}
       </div>
-      <h3>Pieces</h3>
+      <h3><Icon name="crown" />Pieces</h3>
       <div className="kf-themes kf-sets" role="radiogroup" aria-label="Piece set">
         {PIECE_SETS.map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={settings.pieceSet === id} className={settings.pieceSet === id ? 'on' : ''} onClick={() => onChange({ pieceSet: id })}>
@@ -33,15 +34,15 @@ export function SettingsPanel({ settings, onChange }) {
         ))}
       </div>
       <Toggle id="kf-outline" label="Thin outline style" hint="Lighter pieces drawn with a thinner line" checked={settings.outlinePieces} onChange={v => onChange({ outlinePieces: v })} />
-      <h3>Board options</h3>
+      <h3><Icon name="gear" />Board options</h3>
       <Toggle id="kf-hints" label="Show legal moves" hint="Dots on squares a selected piece can reach" checked={settings.hints} onChange={v => onChange({ hints: v })} />
       <Toggle id="kf-coords" label="Board coordinates" checked={settings.coords} onChange={v => onChange({ coords: v })} />
       <Toggle id="kf-eval" label="Evaluation bar" hint="Shows who is better, calculated by the engine" checked={settings.evalBar} onChange={v => onChange({ evalBar: v })} />
-      <h3>Game</h3>
+      <h3><Icon name="play" />Game</h3>
       <Toggle id="kf-sound" label="Sound effects" checked={settings.sound} onChange={v => onChange({ sound: v })} />
       <Toggle id="kf-premoves" label="Premoves" hint="Queue a move while the computer is thinking" checked={settings.premoves} onChange={v => onChange({ premoves: v })} />
       <Toggle id="kf-autoflip" label="Flip board each turn" hint="In pass and play, face the player who is moving" checked={settings.autoFlip} onChange={v => onChange({ autoFlip: v })} />
-      <h3>Shortcuts</h3>
+      <h3><Icon name="keyboard" />Shortcuts</h3>
       <dl className="kf-keys">
         <dt>← →</dt><dd>Step through moves</dd>
         <dt>↑ ↓</dt><dd>Jump to start or end</dd>

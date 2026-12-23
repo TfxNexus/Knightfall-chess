@@ -1,3 +1,4 @@
+import { Icon } from './Icon.jsx'
 import { describeResult } from './format.js'
 
 export function ConfirmDialog({ title, body, confirmLabel, onConfirm, onCancel, danger }) {
@@ -23,10 +24,10 @@ export function GameOver({ result, onNew, onRematch, onAnalyse, onClose, showRem
       <h2>{you && result.winner ? (result.winner === you ? 'You won' : 'You lost') : r.title}</h2>
       <p>{r.detail}</p>
       <div className="kf-row center">
-        {showRematch && <button type="button" className="primary" onClick={onRematch}>Rematch</button>}
-        {showRematch && <button type="button" onClick={onReview}>Game review</button>}
-        <button type="button" onClick={onAnalyse}>Analyse</button>
-        <button type="button" onClick={onNew}>New game</button>
+        {showRematch && <button type="button" className="primary" onClick={onRematch}><Icon name="repeat" />Rematch</button>}
+        {showRematch && <button type="button" onClick={onReview}><Icon name="chart" />Game review</button>}
+        <button type="button" onClick={onAnalyse}><Icon name="search" />Analyse</button>
+        <button type="button" onClick={onNew}><Icon name="plus" />New game</button>
       </div>
     </div>
   )

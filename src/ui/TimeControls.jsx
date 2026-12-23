@@ -6,7 +6,7 @@ const GROUPS = [['Bullet', 'bolt'], ['Blitz', 'flame'], ['Rapid', 'clock'], ['Un
 export function TimeControls({ value, onChange, timedOnly = false }) {
   return (
     <fieldset className="kf-field">
-      <legend>Time control</legend>
+      <legend><Icon name="clock" />Time control</legend>
       <div className="kf-tcs" role="radiogroup" aria-label="Time control">
         {GROUPS.filter(([g]) => !timedOnly || g !== 'Untimed').map(([group, icon]) => (
           <div key={group} className="kf-tcgroup" data-group={group}>

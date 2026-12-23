@@ -1,3 +1,4 @@
+import { Icon } from './Icon.jsx'
 import { LEVELS } from '../engine/levels.js'
 import { played, scorePercent, totals } from '../stats.js'
 
@@ -18,7 +19,7 @@ export function StatsPanel({ stats, onReset }) {
   const none = played(all) === 0
   return (
     <div className="kf-stats">
-      <h3>Your record against the computer</h3>
+      <h3><Icon name="chart" />Your record against the computer</h3>
       {none && <p className="kf-empty">Finish a game against the computer and your record for that level shows up here.</p>}
       <div className="kf-tiles">
         <div><b>{played(all)}</b><span>Games</span></div>
@@ -50,7 +51,7 @@ export function StatsPanel({ stats, onReset }) {
       </div>
       <p className="kf-note">Score counts a win as 1 and a draw as half. Pass and play and analysis games are not counted.</p>
       <div className="kf-row">
-        <button type="button" className="danger" disabled={none} onClick={onReset}>Reset stats</button>
+        <button type="button" className="danger" disabled={none} onClick={onReset}><Icon name="trash" />Reset stats</button>
       </div>
     </div>
   )

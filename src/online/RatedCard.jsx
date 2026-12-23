@@ -46,12 +46,12 @@ export function RatedCard({ server }) {
       ) : searching ? (
         <>
           <p role="status"><i className="kf-spinner" />Looking for an opponent. {waited}s</p>
-          <button type="button" className="kf-daily" onClick={() => setSearching(false)}>Cancel search</button>
+          <button type="button" className="kf-daily" onClick={() => setSearching(false)}><Icon name="x" />Cancel search</button>
         </>
       ) : (
         <>
           <TimeControls value={tc} onChange={setTc} timedOnly />
-          <button type="button" className="kf-start" onClick={() => { setWaited(0); setNote(''); setSearching(true) }}>Find opponent</button>
+          <button type="button" className="kf-start" onClick={() => { setWaited(0); setNote(''); setSearching(true) }}><Icon name="search" />Find opponent</button>
         </>
       )}
       {note && <p role="alert">{note}</p>}
