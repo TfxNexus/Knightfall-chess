@@ -25,7 +25,7 @@ _Last reviewed: 2026-12-23._
 
 ## Next up (proposed)
 
-Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then start M14.
+Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then start M15.
 
 ## Session log
 

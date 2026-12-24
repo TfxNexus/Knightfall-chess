@@ -566,7 +566,9 @@ export function useChessApp() {
       if (result && current()) {
         setReview({ key, status: 'done', done: moves.length + 1, total: moves.length + 1, result })
         setArchive(prev => {
-          const next = attachAccuracy(prev, key, result.accuracy)
+          const fens = [startFen, ...game.history.map(h => h.fen)]
+          const mistakes = result.moves.flatMap((m, i) => (m.bestUci && (m.cls === 'mistake' || m.cls === 'blunder') ? [{ fen: fens[i], uci: m.bestUci, san: m.san, side: m.color }] : []))
+          const next = attachAccuracy(prev, key, result.accuracy, mistakes)
           if (next !== prev) save('archive', next)
           return next
         })

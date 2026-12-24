@@ -11,13 +11,13 @@ const keyOf = pgn => {
 }
 
 // Every saved copy of the reviewed game gets its accuracy. The same list comes back if none match.
-export function attachAccuracy(archive, key, accuracy) {
+export function attachAccuracy(archive, key, accuracy, mistakes = []) {
   const plies = key.split('|')[1].split(' ').length
   let changed = false
   const next = archive.map(a => {
     if (a.plies !== plies || keyOf(a.pgn) !== key) return a
     changed = true
-    return { ...a, accuracy }
+    return { ...a, accuracy, mistakes }
   })
   return changed ? next : archive
 }

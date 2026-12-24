@@ -41,9 +41,9 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 - [x] Device achievements (10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
 
 ### M14: Training
-- [ ] Puzzle Rush: solve as many as you can in 3 minutes. **Done when:** best score is kept on this device.
-- [ ] Retry my mistakes: turn blunders from a game review into puzzles. **Done when:** the position and best move can be replayed.
-- [ ] Opening trainer built on the ECO table. **Done when:** a chosen line can be drilled from either side.
+- [x] Puzzle Rush: solve as many as you can in 3 minutes. **Done when:** best score is kept on this device.
+- [x] Retry my mistakes: turn blunders from a game review into puzzles. **Done when:** the position and best move can be replayed.
+- [x] Opening trainer built on the ECO table. **Done when:** a chosen line can be drilled from either side.
 
 ### M15: Look and feel
 - [ ] Light app theme alongside the dark one. **Done when:** all tabs stay readable.

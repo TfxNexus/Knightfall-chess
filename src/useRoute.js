@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 // One address per page: #play, #games, #games/<id>, #stats and so on. Hashes need no server setup,
 // and share, room and sign-in hashes are left to the code that owns them.
-const PAGES = ['play', 'puzzles', 'games', 'stats', 'profile', 'settings']
+const PAGES = ['play', 'puzzles', 'train', 'games', 'stats', 'profile', 'settings']
 
 function read() {
   const [tab, id] = window.location.hash.slice(1).split('/')

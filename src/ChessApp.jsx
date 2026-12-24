@@ -23,11 +23,12 @@ import { announcementFor } from './ui/announce.js'
 import { reviewNote } from './ui/reviewText.js'
 import { useRoute } from './useRoute.js'
 import { ReplayBar } from './ui/ReplayBar.jsx'
+import { Train } from './ui/Train.jsx'
 import './chess.css'
 
 export const APP_NAME = 'Knightfall'
 
-const TABS = [['play', 'Play', 'play'], ['puzzles', 'Puzzles', 'bulb'], ['games', 'Games', 'copy'], ['stats', 'Stats', 'chart'], ['settings', 'Settings', 'gear']]
+const TABS = [['play', 'Play', 'play'], ['puzzles', 'Puzzles', 'bulb'], ['train', 'Train', 'bolt'], ['games', 'Games', 'copy'], ['stats', 'Stats', 'chart'], ['settings', 'Settings', 'gear']]
 
 function statusLine(app) {
   const { phase, mode, game, aiToMove, session, shownPly, live } = app
@@ -136,6 +137,8 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
           />
         ) : tab === 'profile' && profile ? (
           <main className="kf-profilepage">{cloneElement(profile, { local: { stats: app.stats, puzzles: app.puzzleStats } })}</main>
+        ) : tab === 'train' ? (
+          <main className="kf-profilepage"><Train archive={app.archive} settings={settings} /></main>
         ) : tab === 'games' && !route.id ? (
           <main className="kf-profilepage">
             <h2>Your games</h2>
