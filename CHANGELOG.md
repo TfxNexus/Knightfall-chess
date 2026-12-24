@@ -2,6 +2,11 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-24 (M13 player progress)
+
+- Stats shows your accuracy across reviewed games against the computer and online.
+- An engine review now stores its accuracy with the saved game.
+
 ## 2026-12-24 (M12 online polish)
 
 - Step back through an online game while it is live.

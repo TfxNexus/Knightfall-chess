@@ -26,15 +26,15 @@ export function Ring({ parts, centre, label }) {
   )
 }
 
-export function RatingGraph({ history }) {
-  if (history.length < 2) return <p className="kf-note">Play a rated game to start your rating graph.</p>
+export function RatingGraph({ history, name = 'Rating', unit = 'rated games', empty = 'Play a rated game to start your rating graph.' }) {
+  if (history.length < 2) return <p className="kf-note">{empty}</p>
   const low = Math.min(...history) - 10, high = Math.max(...history) + 10
   const x = i => 4 + (i / (history.length - 1)) * 292
   const y = v => 106 - ((v - low) / (high - low)) * 100
   const line = history.map((v, i) => `${x(i)},${y(v)}`).join(' ')
   return (
     <figure className="kf-rgraph">
-      <svg viewBox="0 0 300 112" role="img" aria-label={`Rating from ${history[0]} to ${history.at(-1)} over ${history.length - 1} rated games`}>
+      <svg viewBox="0 0 300 112" role="img" aria-label={`${name} from ${history[0]} to ${history.at(-1)} over ${history.length} ${unit}`}>
         <defs><linearGradient id="kf-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#81b64c" stopOpacity=".55" /><stop offset="1" stopColor="#81b64c" stopOpacity="0" /></linearGradient></defs>
         {[6, 56, 106].map(v => <line key={v} x1="4" x2="296" y1={v} y2={v} />)}
         <polygon points={`4,112 ${line} 296,112`} fill="url(#kf-fill)" />

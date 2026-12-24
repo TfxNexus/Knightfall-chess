@@ -36,7 +36,7 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 
 ### M13: Player progress
 - [x] Rating graph on the profile page, drawn as inline SVG. **Done when:** it matches the deltas in recent games.
-- [ ] Accuracy trend (openings are done) and most-played openings from saved games. **Done when:** shown in the Stats tab with no server.
+- [x] Accuracy trend and most-played openings from saved games. **Done when:** shown in the Stats tab with no server.
 - [x] Online achievements on the profile page.
 - [x] Device achievements (10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
 

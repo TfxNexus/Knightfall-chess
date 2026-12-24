@@ -1,3 +1,4 @@
+import { attachAccuracy } from '../progress.js'
 import { TIME_CONTROLS, tcById } from '../timeControls.js'
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Game } from '../engine/game.js'
@@ -562,7 +563,14 @@ export function useChessApp() {
         onProgress: done => { if (current()) setReview(r => (r && r.key === key ? { ...r, done } : r)) },
         isCancelled: () => !current(),
       })
-      if (result && current()) setReview({ key, status: 'done', done: moves.length + 1, total: moves.length + 1, result })
+      if (result && current()) {
+        setReview({ key, status: 'done', done: moves.length + 1, total: moves.length + 1, result })
+        setArchive(prev => {
+          const next = attachAccuracy(prev, key, result.accuracy)
+          if (next !== prev) save('archive', next)
+          return next
+        })
+      }
     } catch {
       if (current()) setReview({ key, status: 'error' })
     } finally {

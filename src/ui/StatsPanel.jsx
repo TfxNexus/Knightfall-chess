@@ -1,5 +1,6 @@
 import { Icon } from './Icon.jsx'
-import { Card, Meter } from '../online/ProfileCharts.jsx'
+import { accuracyTrend } from '../progress.js'
+import { Card, Meter, RatingGraph } from '../online/ProfileCharts.jsx'
 import { LEVELS } from '../engine/levels.js'
 import { played, scorePercent, totals } from '../stats.js'
 
@@ -23,6 +24,7 @@ const openings = archive => Object.entries(archive.reduce((m, a) => {
 
 export function StatsPanel({ stats, onReset, archive = [], puzzles }) {
   const top = openings(archive)
+  const trend = accuracyTrend(archive)
   const beat = id => stats[id]?.w > 0
   const all = totals(stats)
   const none = played(all) === 0
@@ -71,6 +73,9 @@ export function StatsPanel({ stats, onReset, archive = [], puzzles }) {
           <ul className="kf-badges">
             {badges.map(([name, icon, done]) => <li key={name} className={done ? 'done' : ''}><Icon name={done ? icon : 'lock'} size={26} /><b>{name}</b><small>{done ? 'Unlocked' : 'Locked'}</small></li>)}
           </ul>
+        </Card>
+        <Card icon="chart" title="Accuracy trend" wide>
+          <RatingGraph history={trend} name="Accuracy" unit="reviewed games" empty="Review two or more of your saved games to see your accuracy trend." />
         </Card>
         <Card icon="search" title="Favourite openings" wide>
           {top.length ? top.map(([name, n]) => <Meter key={name} label={name} value={n} max={top[0][1]} note={n} />) : <p className="kf-note">Finish a few games to see your openings.</p>}
