@@ -36,9 +36,9 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 
 ### M13: Player progress
 - [x] Rating graph on the profile page, drawn as inline SVG. **Done when:** it matches the deltas in recent games.
-- [ ] Accuracy trend and most-played openings from saved games. **Done when:** shown in the Stats tab with no server.
+- [ ] Accuracy trend (openings are done) and most-played openings from saved games. **Done when:** shown in the Stats tab with no server.
 - [x] Online achievements on the profile page.
-- [ ] Device achievements (10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
+- [x] Device achievements (10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
 
 ### M14: Training
 - [ ] Puzzle Rush: solve as many as you can in 3 minutes. **Done when:** best score is kept on this device.

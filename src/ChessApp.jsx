@@ -7,6 +7,7 @@ import { MovePanel } from './ui/MovePanel.jsx'
 import { SetupPanel } from './ui/SetupPanel.jsx'
 import { GamesPanel } from './ui/GamesPanel.jsx'
 import { SettingsPanel } from './ui/SettingsPanel.jsx'
+import { Confetti } from './ui/Confetti.jsx'
 import { StatsPanel } from './ui/StatsPanel.jsx'
 import { PuzzlePanel } from './ui/PuzzlePanel.jsx'
 import { BoardEditor } from './ui/BoardEditor.jsx'
@@ -122,6 +123,17 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
           />
         ) : tab === 'profile' && profile ? (
           <main className="kf-profilepage">{cloneElement(profile, { local: { stats: app.stats, puzzles: app.puzzleStats } })}</main>
+        ) : tab === 'stats' ? (
+          <main className="kf-profilepage">
+            {tab === 'stats' && community && (
+              <div className="kf-seg kf-statseg" role="radiogroup" aria-label="Stats view">
+                {[['computer', 'Vs computer'], ['online', 'Online']].map(([id, label]) => (
+                  <button key={id} type="button" role="radio" aria-checked={statsView === id} className={statsView === id ? 'on' : ''} onClick={() => setStatsView(id)}>{label}</button>
+                ))}
+              </div>
+            )}
+            {tab === 'stats' && (community && statsView === 'online' ? community : <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} archive={app.archive} puzzles={app.puzzleStats} />)}
+          </main>
         ) : (<>
         <section className="kf-stage" aria-label="Game board">
           {bar(topColor)}
@@ -147,7 +159,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
               onCancelPromotion={actions.cancelPromotion}
             >
               {phase === 'over' && mode !== 'puzzle' && !app.overDismissed && app.live && (
-                <GameOver
+                <>{game.result.winner && (mode === 'local' || game.result.winner === session.humanColor) && <Confetti />}<GameOver
                   result={game.result}
                   you={mode === 'computer' ? session.humanColor : null}
                   onReview={() => { actions.startReview(); actions.dismissOver(); setTab('play') }}
@@ -156,7 +168,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
                   onRematch={actions.rematch}
                   onAnalyse={() => { actions.analyseCurrent(); setTab('play') }}
                   onClose={actions.dismissOver}
-                />
+                /></>
               )}
             </Board>
           </div>
@@ -234,14 +246,6 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
                 onExit={() => { actions.exitPuzzles(); setTab('play') }}
               />
             )}
-            {tab === 'stats' && community && (
-              <div className="kf-seg kf-statseg" role="radiogroup" aria-label="Stats view">
-                {[['computer', 'Vs computer'], ['online', 'Online']].map(([id, label]) => (
-                  <button key={id} type="button" role="radio" aria-checked={statsView === id} className={statsView === id ? 'on' : ''} onClick={() => setStatsView(id)}>{label}</button>
-                ))}
-              </div>
-            )}
-            {tab === 'stats' && (community && statsView === 'online' ? community : <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} />)}
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
         </aside>

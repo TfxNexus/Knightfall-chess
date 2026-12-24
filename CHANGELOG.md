@@ -2,6 +2,13 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-24 (visuals and spacing)
+
+- Board thumbnails on finished games.
+- Full-width Stats page with achievements and favourite openings.
+- Confetti on a win, off when reduced motion is preferred.
+- More consistent spacing across panels and cards.
+
 ## 2026-12-23 (profile dashboard)
 
 - Full-width profile page with a rank badge, stat tiles, rating graph, results ring, recent form, results by colour, how games end, rivals, achievements and game replay.

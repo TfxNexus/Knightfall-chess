@@ -546,3 +546,23 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf-badges li.done { border: 2px solid var(--kf-gold); color: var(--kf-text); background: rgba(245, 185, 66, .12); }
 .kf-badges li.done svg { color: var(--kf-gold); }
 .kf-score.up { color: var(--kf-accent); } .kf-score.down { color: var(--kf-danger); }
+
+/* spacing: one rhythm of 8, 16 and 24px */
+.kf-profilepage { display: flex; flex-direction: column; gap: 24px; padding-bottom: 24px; }
+.kf-stats, .kf-games, .kf-setup { display: flex; flex-direction: column; gap: 24px; }
+.kf-games section { display: flex; flex-direction: column; gap: 12px; }
+.kf-games h3, .kf-stats h3 { margin: 0; }
+.kf-row { gap: 8px; }
+.kf-card, .kf-hero-card { padding: 20px; }
+.kf-cards, .kf-profile { gap: 16px; }
+.kf-archive { display: flex; flex-direction: column; gap: 12px; }
+.kf-archive li { gap: 12px; padding: 12px; border-radius: 12px; }
+
+.kf-mini { display: grid; grid-template-columns: repeat(8, 1fr); flex: none; width: 72px; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
+.kf-mini i { display: block; min-width: 0; aspect-ratio: 1; background: #eeeed2; }
+.kf-mini i.dk { background: #769656; }
+.kf-mini svg { display: block; width: 100%; height: 100%; }
+.kf-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
+.kf-confetti i { position: absolute; top: -12px; width: 8px; height: 14px; animation: kf-fall 2.4s ease-in forwards; opacity: 0; }
+@keyframes kf-fall { 10% { opacity: 1; } to { top: 105%; transform: rotate(540deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kf-confetti { display: none; } }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MiniBoard } from './MiniBoard.jsx'
 import { Icon } from './Icon.jsx'
 import { resultBadge } from './format.js'
 import { levelById } from '../engine/levels.js'
@@ -85,6 +86,7 @@ export function GamesPanel({ archive, game, session, onReview, onDelete, onClear
             const outcome = a.mode !== 'computer' ? 'n' : a.result === '1/2-1/2' ? 'd' : (a.result === '1-0') === humanWhite && (humanWhite || humanBlack) ? 'w' : 'l'
             return (
               <li key={a.id}>
+                <MiniBoard pgn={a.pgn} flipped={humanBlack} />
                 <span className={`kf-chip ${outcome}`} title={a.result}>{a.mode === 'computer' ? (outcome === 'w' ? 'W' : outcome === 'l' ? 'L' : 'D') : badge}</span>
                 <div className="kf-archive-main">
                   <b>{a.mode === 'computer' ? `vs Computer (${levelById(a.level).name})` : 'Pass and play'}</b>
