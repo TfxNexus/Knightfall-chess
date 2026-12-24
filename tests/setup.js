@@ -10,3 +10,5 @@ if (typeof window !== 'undefined' && !window.PointerEvent) {
 }
 
 afterEach(() => cleanup())
+
+afterEach(() => { if (typeof window !== 'undefined') { window.history.replaceState(null, '', '/'); sessionStorage.clear() } })

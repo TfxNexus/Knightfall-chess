@@ -1,6 +1,7 @@
 import { Icon } from '../ui/Icon.jsx'
 import { useEffect, useState } from 'react'
 import { httpBase, session, signOut } from './account.js'
+import { NameDialog } from './NameDialog.jsx'
 import { Avatar } from './Avatar.jsx'
 import { SignInButtons } from './SignInButtons.jsx'
 
@@ -33,14 +34,6 @@ export function AccountBar({ server }) {
     }, () => setNote('Cannot reach the server.'))
   }, [server, token, version]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const rename = async () => {
-    const r = await me({ method: 'PUT', body: JSON.stringify({ name: draft }) }).catch(() => null)
-    if (!r?.ok) return setNote('Could not save that name.')
-    setName((await r.json()).name)
-    setDraft(null)
-    setNote('')
-  }
-
   if (!token || !server) {
     return (
       <div className="kf-account">
@@ -61,15 +54,8 @@ export function AccountBar({ server }) {
   }
   return (
     <div className="kf-account">
-      {draft === null
-        ? <><Avatar name={name} picture={picture} />Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}><Icon name="pencil" />Change name</button></>
-        : (
-          <form className="kf-row nowrap" onSubmit={e => { e.preventDefault(); rename() }} onKeyDown={e => e.key === 'Escape' && setDraft(null)}>
-            <input aria-label="Display name" maxLength={20} autoFocus value={draft} onChange={e => setDraft(e.target.value)} />
-            <button type="submit">Save name</button>
-            <button type="button" onClick={() => setDraft(null)}>Cancel</button>
-          </form>
-        )}
+      <Avatar name={name} picture={picture} />Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}><Icon name="pencil" />Change name</button>
+      {draft !== null && <NameDialog server={server} current={draft} onSaved={setName} onClose={() => setDraft(null)} />}
       <button type="button" onClick={leave}><Icon name="logout" />Sign out</button> {note}
     </div>
   )

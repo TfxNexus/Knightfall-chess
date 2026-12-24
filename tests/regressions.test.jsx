@@ -44,3 +44,22 @@ describe('analysis of a forced move', () => {
     expect(r.score).toBeLessThan(-300)
   })
 })
+
+describe('pages', () => {
+  it('keeps each page in the address, so a reload stays there', () => {
+    render(<ChessApp />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }))
+    expect(window.location.hash).toBe('#settings')
+    cleanup()
+    render(<ChessApp />)
+    expect(screen.getByRole('tab', { name: 'Settings' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('opens a saved game from its address, ready to watch', () => {
+    localStorage.setItem('knightfall:archive', JSON.stringify([{ id: 'x1', date: new Date().toISOString(), mode: 'online', white: 'You', black: 'Opponent', result: '1-0', reason: 'resign', plies: 2, pgn: '1. e4 e5 1-0' }]))
+    window.history.replaceState(null, '', '#games/x1')
+    render(<ChessApp />)
+    expect(screen.getByRole('button', { name: 'Watch' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Engine review' })).toBeTruthy()
+  })
+})

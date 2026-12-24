@@ -1,3 +1,4 @@
+import { NameDialog } from './NameDialog.jsx'
 import { Piece } from '../ui/pieces.jsx'
 import { shareUrl } from '../share.js'
 import { replay } from './room.js'
@@ -18,6 +19,18 @@ const REASONS = { checkmate: 'Checkmate', resign: 'Resignation', timeout: 'Time'
 const replayUrl = (p, g) => {
   const mine = g.color !== 'b'
   return shareUrl(replay(g.moves).pgn({ White: mine ? p.name : g.opponent, Black: mine ? g.opponent : p.name }))
+}
+
+function RenameButton({ server }) {
+  const [current, setCurrent] = useState(null)
+  const open = () => fetch(`${httpBase(server)}/auth/me`, { headers: { Authorization: `Bearer ${session()}` } })
+    .then(r => (r.ok ? r.json() : null)).then(p => p && setCurrent(p.name), () => {})
+  return (
+    <>
+      <button type="button" onClick={open}><Icon name="pencil" />Edit name</button>
+      {current !== null && <NameDialog server={server} current={current} onSaved={() => window.location.reload()} onClose={() => setCurrent(null)} />}
+    </>
+  )
 }
 
 // One player's page. Clicking an opponent in their games opens that player.
@@ -82,7 +95,7 @@ function ProfileView({ server, id, version, children, local, onReplay }) {
         <Card icon="clock" title="Recent games" wide>
           {p.games.length ? (
             <ul className="kf-archive">
-              {p.games.slice(0, 15).map(g => (
+              {p.games.map(g => (
                 <li key={g.id}>
                   <span className={`kf-chip ${g.score === 0.5 ? '' : TONE[g.score]}`} title={RESULT[g.score]}>{RESULT[g.score][0]}</span>
                   <span className="kf-archive-main">
@@ -149,6 +162,7 @@ export function MyProfile({ server, local }) {
           <span className="kf-row">
             <label className="kf-upload"><Icon name="upload" />Change picture<input type="file" accept="image/*" onChange={e => e.target.files[0] && change(e.target.files[0])} /></label>
             <button type="button" onClick={() => change(null)}>Use sign-in picture</button>
+            <RenameButton server={server} />
           </span>
         </ProfileView>
       ) : !note && <p className="kf-note">Loading…</p>}

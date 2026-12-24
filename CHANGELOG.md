@@ -2,6 +2,13 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-24 (pages and replay)
+
+- Each page has its own address and survives a reload, including a watched game.
+- Saved games can be watched with autoplay or reviewed by the engine, with the evaluation bar on. Finished online games are saved too.
+- Changing your name opens a dialog with a large field and preview.
+- Games is a full page with finished games first. Up to 200 games are kept.
+
 ## 2026-12-24 (visuals and spacing)
 
 - Board thumbnails on finished games.

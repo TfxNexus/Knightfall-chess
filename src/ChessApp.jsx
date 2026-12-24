@@ -21,6 +21,8 @@ import { MATE } from './engine/search.js'
 import { openingFor } from './engine/openings.js'
 import { announcementFor } from './ui/announce.js'
 import { reviewNote } from './ui/reviewText.js'
+import { useRoute } from './useRoute.js'
+import { ReplayBar } from './ui/ReplayBar.jsx'
 import './chess.css'
 
 export const APP_NAME = 'Knightfall'
@@ -41,7 +43,9 @@ function statusLine(app) {
 export default function ChessApp({ embedded = false, friend = null, account = null, rated = null, community = null, profile = null }) {
   const app = useChessApp()
   const { settings, setup, session, game, phase, mode, orientation, actions } = app
-  const [tab, setTab] = useState('play')
+  const [route, setTab] = useRoute()
+  const tab = route.tab === 'profile' && !profile ? 'play' : route.tab
+  const watching = tab === 'games' && route.id
   const [editor, setEditor] = useState(null) // { fen } while the board editor is open
   const [confirm, setConfirm] = useState(null)
   const [statsView, setStatsView] = useState('computer')
@@ -52,6 +56,15 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
     const timer = setTimeout(() => { sessionStorage.removeItem('kf-review'); actions.startReview() }, 0)
     return () => clearTimeout(timer)
   }, [mode, session?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // #games/<id> opens that saved game, also after a reload
+  useEffect(() => {
+    if (watching) actions.reviewArchived(route.id)
+  }, [watching, route.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (watching && mode === 'analysis') actions.goTo(0)
+  }, [session?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const showEval = settings.evalBar || mode === 'analysis'
 
   // before a game starts the board previews the colour the player picked
   const boardOrientation = phase === 'setup' ? (setup.mode === 'computer' && setup.color === 'b' ? 'b' : 'w') : orientation
@@ -92,7 +105,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
     : app.evalScore
 
   return (
-    <div className={`kf${embedded ? ' embedded' : ''}`} data-theme={settings.theme} data-pieces={settings.pieceSet} data-piece-style={settings.outlinePieces ? 'outline' : 'solid'} data-eval={settings.evalBar ? 'on' : 'off'}>
+    <div className={`kf${embedded ? ' embedded' : ''}`} data-theme={settings.theme} data-pieces={settings.pieceSet} data-piece-style={settings.outlinePieces ? 'outline' : 'solid'} data-eval={showEval ? 'on' : 'off'}>
       <PieceSetContext.Provider value={settings.pieceSet}>
       <nav className="kf-side" aria-label="Main">
         {!embedded && (
@@ -123,6 +136,23 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
           />
         ) : tab === 'profile' && profile ? (
           <main className="kf-profilepage">{cloneElement(profile, { local: { stats: app.stats, puzzles: app.puzzleStats } })}</main>
+        ) : tab === 'games' && !route.id ? (
+          <main className="kf-profilepage">
+            <h2>Your games</h2>
+            <GamesPanel
+              archive={app.archive}
+              game={game}
+              session={session}
+              notify={actions.notify}
+              onWatch={id => setTab('games', id)}
+              onReview={id => { sessionStorage.setItem('kf-review', '1'); setTab('games', id) }}
+              onDelete={actions.deleteArchived}
+              onClear={() => setConfirm('clear')}
+              onEditor={() => setEditor({ fen: game.fen })}
+              onImportPgn={t => { const r = actions.importPgn(t); if (r.ok) setTab('play'); return r }}
+              onImportFen={t => { const r = actions.importFen(t); if (r.ok) setTab('play'); return r }}
+            />
+          </main>
         ) : tab === 'stats' ? (
           <main className="kf-profilepage">
             {tab === 'stats' && community && (
@@ -138,7 +168,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
         <section className="kf-stage" aria-label="Game board">
           {bar(topColor)}
           <div className="kf-boardline">
-            {settings.evalBar && <EvalBar score={evalScore} orientation={boardOrientation} />}
+            {showEval && <EvalBar score={evalScore} orientation={boardOrientation} />}
             <Board
               board={app.viewPos.board}
               orientation={boardOrientation}
@@ -158,7 +188,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
               onPromote={actions.choosePromotion}
               onCancelPromotion={actions.cancelPromotion}
             >
-              {phase === 'over' && mode !== 'puzzle' && !app.overDismissed && app.live && (
+              {phase === 'over' && !watching && mode !== 'puzzle' && !app.overDismissed && app.live && (
                 <>{game.result.winner && (mode === 'local' || game.result.winner === session.humanColor) && <Confetti />}<GameOver
                   result={game.result}
                   you={mode === 'computer' ? session.humanColor : null}
@@ -173,6 +203,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
             </Board>
           </div>
           {bar(boardOrientation)}
+          {mode === 'analysis' && <ReplayBar key={session.id} ply={app.shownPly} plies={game.history.length} onGoTo={actions.goTo} onReview={actions.startReview} reviewing={app.review?.status === 'running'} />}
         </section>
 
         <aside className="kf-panel">
@@ -215,19 +246,18 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
                 hint={{ enabled: mode === 'computer' || mode === 'local', available: app.hintInfo.available, left: app.hintInfo.left, onClick: actions.requestHint }}
               />
             ))}
-            {tab === 'games' && (
-              <GamesPanel
-                archive={app.archive}
-                game={game}
-                session={session}
-                notify={actions.notify}
-                onReview={id => { actions.reviewArchived(id); setTab('play') }}
-                onDelete={actions.deleteArchived}
-                onClear={() => setConfirm('clear')}
-                onEditor={() => setEditor({ fen: game.fen })}
-                onImportPgn={t => { const r = actions.importPgn(t); if (r.ok) setTab('play'); return r }}
-                onImportFen={t => { const r = actions.importFen(t); if (r.ok) setTab('play'); return r }}
-              />
+            {watching && (
+              <>
+                <button type="button" onClick={() => setTab('games')}>← All games</button>
+                <MovePanel
+                  game={game} shownPly={app.shownPly} phase={phase} mode={mode} opening={opening}
+                  canUndo={false} onGoTo={actions.goTo} onFlip={actions.flip} onUndo={actions.undo}
+                  onNew={() => { actions.newGame(); setTab('play') }} onRematch={actions.rematch} onAnalyse={actions.analyseCurrent}
+                  review={app.review} onReview={actions.startReview} onCancelReview={actions.cancelReview}
+                  moveInput={{ onSubmit: actions.playTyped, inputRef: app.moveInputRef }}
+                  hint={{ enabled: false }}
+                />
+              </>
             )}
             {(tab === 'puzzles' || (tab === 'play' && mode === 'puzzle')) && (
               <PuzzlePanel

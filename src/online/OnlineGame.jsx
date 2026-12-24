@@ -9,7 +9,7 @@ import { shareUrl } from '../share.js'
 import { TimeControls } from '../ui/TimeControls.jsx'
 import { PieceSetContext } from '../ui/pieceSet.js'
 import { cleanAppearance } from '../ui/appearance.js'
-import { load } from '../storage.js'
+import { load, save } from '../storage.js'
 import { playSound } from '../sound.js'
 import { MoveInput } from '../ui/MoveInput.jsx'
 import { announcementFor } from '../ui/announce.js'
@@ -75,6 +75,17 @@ export function OnlineGame({ server, room }) {
     return g
   }, [state])
   const color = state?.color || 'w'
+
+  // finished online games join the saved games on this device, so they can be watched and reviewed
+  useEffect(() => {
+    if (!state?.color || !game.result || !game.history.length) return
+    const id = `online-${state.color}-${game.history.map(h => h.uci).join('')}`
+    const saved = load('archive', [])
+    const list = Array.isArray(saved) ? saved : []
+    if (list.some(a => a.id === id)) return
+    const white = state.color === 'w' ? 'You' : 'Opponent', black = state.color === 'b' ? 'You' : 'Opponent'
+    save('archive', [{ id, date: new Date().toISOString(), mode: 'online', white, black, result: game.resultToken(), reason: game.result.reason, plies: game.history.length, pgn: game.pgn({ White: white, Black: black }) }, ...list].slice(0, 200))
+  }, [state, game])
 
   // one sound per new move; joining or reconnecting stays quiet
   const heard = useRef(null)

@@ -223,7 +223,7 @@ export function useChessApp() {
         plies: g.history.length, pgn: g.pgn({ White: sess.names.w, Black: sess.names.b, ...(op ? { ECO: op.eco, Opening: op.name } : {}) }),
       }
       setArchive(prev => {
-        const next = [entry, ...prev.filter(x => x.id !== entry.id)].slice(0, 40)
+        const next = [entry, ...prev.filter(x => x.id !== entry.id)].slice(0, 200)
         save('archive', next)
         return next
       })
@@ -745,7 +745,7 @@ export function useChessApp() {
 
   // ---------- evaluation bar ----------
   useEffect(() => {
-    if (!settings.evalBar || !session || session.mode === 'puzzle') return
+    if (!(settings.evalBar || session?.mode === 'analysis') || !session || session.mode === 'puzzle') return
     let cancelled = false
     const t = setTimeout(() => {
       evalRef.current.request({

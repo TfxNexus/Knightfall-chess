@@ -23,7 +23,7 @@ async function copy(text, notify, label) {
   }
 }
 
-export function GamesPanel({ archive, game, session, onReview, onDelete, onClear, onImportPgn, onImportFen, onEditor, notify }) {
+export function GamesPanel({ archive, game, session, onWatch, onReview, onDelete, onClear, onImportPgn, onImportFen, onEditor, notify }) {
   const [pgn, setPgn] = useState('')
   const [fen, setFen] = useState('')
   const [pgnError, setPgnError] = useState('')
@@ -83,15 +83,16 @@ export function GamesPanel({ archive, game, session, onReview, onDelete, onClear
             const badge = resultBadge(a.result) // pass and play has no "you", so show the score
             const humanWhite = a.white === 'You'
             const humanBlack = a.black === 'You'
-            const outcome = a.mode !== 'computer' ? 'n' : a.result === '1/2-1/2' ? 'd' : (a.result === '1-0') === humanWhite && (humanWhite || humanBlack) ? 'w' : 'l'
+            const outcome = a.mode === 'local' ? 'n' : a.result === '1/2-1/2' ? 'd' : (a.result === '1-0') === humanWhite && (humanWhite || humanBlack) ? 'w' : 'l'
             return (
               <li key={a.id}>
                 <MiniBoard pgn={a.pgn} flipped={humanBlack} />
-                <span className={`kf-chip ${outcome}`} title={a.result}>{a.mode === 'computer' ? (outcome === 'w' ? 'W' : outcome === 'l' ? 'L' : 'D') : badge}</span>
+                <span className={`kf-chip ${outcome}`} title={a.result}>{a.mode !== 'local' ? (outcome === 'w' ? 'W' : outcome === 'l' ? 'L' : 'D') : badge}</span>
                 <div className="kf-archive-main">
-                  <b>{a.mode === 'computer' ? `vs Computer (${levelById(a.level).name})` : 'Pass and play'}</b>
+                  <b>{a.mode === 'computer' ? `vs Computer (${levelById(a.level).name})` : a.mode === 'online' ? 'Online game' : 'Pass and play'}</b>
                   <small>{new Date(a.date).toLocaleDateString()} · {Math.ceil(a.plies / 2)} moves · {a.reason}</small>
                 </div>
+                <button type="button" onClick={() => onWatch(a.id)}><Icon name="play" />Watch</button>
                 <button type="button" onClick={() => onReview(a.id)}><Icon name="search" />Review</button>
                 <button type="button" className="icon" aria-label="Delete game" onClick={() => onDelete(a.id)}><Icon name="trash" size={16} /></button>
               </li>

@@ -566,3 +566,15 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf-confetti i { position: absolute; top: -12px; width: 8px; height: 14px; animation: kf-fall 2.4s ease-in forwards; opacity: 0; }
 @keyframes kf-fall { 10% { opacity: 1; } to { top: 105%; transform: rotate(540deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kf-confetti { display: none; } }
+
+/* replay controls, name dialog and the games page */
+.kf-replay { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.kf .kf-replay button { min-width: 48px; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 10px; background: var(--kf-raised); font-weight: 800; }
+.kf .kf-replay .primary, .kf .kf-namebox .primary { background: var(--kf-accent); color: #fff; }
+.kf .kf-replay .gold { background: var(--kf-gold); color: #262421; }
+.kf .kf-namebox { display: flex; flex-direction: column; gap: 12px; width: min(420px, 92vw); }
+.kf .kf-namebox input { padding: 14px; font: 700 20px system-ui, sans-serif; color: var(--kf-text); border: 2px solid var(--kf-accent); }
+.kf-profilepage h2 { margin: 0; }
+.kf-profilepage .kf-games > section:last-child { order: -1; }
+.kf-profilepage .kf-games > section { background: var(--kf-panel); border-radius: 14px; padding: 20px; }
+.kf-profilepage .kf-archive li { flex-wrap: wrap; }
