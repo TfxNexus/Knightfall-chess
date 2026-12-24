@@ -165,3 +165,7 @@ See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 ## Licence
 
 MIT
+
+## Browser tests
+
+`npx playwright install chromium` once, then `npm run test:e2e`.

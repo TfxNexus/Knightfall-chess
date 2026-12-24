@@ -51,9 +51,9 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 - [x] A third original piece set.
 
 ### M16: Sharing and polish
-- [ ] Download a game as an animated replay. **Done when:** the file plays outside the app.
-- [ ] First-visit tour of the pages. **Done when:** it can be skipped and never returns.
-- [ ] Browser end-to-end tests for routing, replay and training. **Done when:** they run in CI.
+- [x] Download a game as an animated replay. **Done when:** the file plays outside the app.
+- [x] First-visit tour of the pages. **Done when:** it can be skipped and never returns.
+- [ ] Browser end-to-end tests (written and passing locally, not yet seen in CI) for routing, replay and training. **Done when:** they run in CI.
 
 ## Later
 Endgame tablebases. Spectating. Chess960.

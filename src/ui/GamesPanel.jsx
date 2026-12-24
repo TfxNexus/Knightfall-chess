@@ -1,12 +1,13 @@
 import { useState } from 'react'
+import { replaySvg } from '../replayFile.js'
 import { MiniBoard } from './MiniBoard.jsx'
 import { Icon } from './Icon.jsx'
 import { resultBadge } from './format.js'
 import { levelById } from '../engine/levels.js'
 import { shareUrl, LONG_LINK } from '../share.js'
 
-function download(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/x-chess-pgn' }))
+function download(name, text, type = 'application/x-chess-pgn') {
+  const url = URL.createObjectURL(new Blob([text], { type }))
   const a = document.createElement('a')
   a.href = url
   a.download = name
@@ -93,6 +94,7 @@ export function GamesPanel({ archive, game, session, onWatch, onReview, onDelete
                   <small>{new Date(a.date).toLocaleDateString()} · {Math.ceil(a.plies / 2)} moves · {a.reason}</small>
                 </div>
                 <button type="button" onClick={() => onWatch(a.id)}><Icon name="play" />Watch</button>
+                <button type="button" onClick={() => { try { download('knightfall-replay.svg', replaySvg(a.pgn), 'image/svg+xml') } catch { notify('That game could not be read') } }}><Icon name="download" />Replay file</button>
                 <button type="button" onClick={() => onReview(a.id)}><Icon name="search" />Review</button>
                 <button type="button" className="icon" aria-label="Delete game" onClick={() => onDelete(a.id)}><Icon name="trash" size={16} /></button>
               </li>

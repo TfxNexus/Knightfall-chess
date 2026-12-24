@@ -2,6 +2,12 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-24 (M16 sharing and polish)
+
+- Download any saved game as an animated SVG replay.
+- A short, skippable tour on the first visit.
+- Browser tests with Playwright (`npm run test:e2e`), added to CI.
+
 ## 2026-12-24 (M15 look and feel)
 
 - Light app theme, capture and checkmate effects, and a Geometric piece set.

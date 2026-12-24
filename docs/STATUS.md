@@ -25,7 +25,7 @@ _Last reviewed: 2026-12-23._
 
 ## Next up (proposed)
 
-Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then pick up M16.
+Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then confirm the browser tests pass in CI to close M16.
 
 ## Session log
 

@@ -605,3 +605,7 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 @keyframes kf-burst { from { scale: .3; opacity: 1; } to { scale: 1.8; opacity: 0; } }
 @keyframes kf-pulse { from { opacity: .2; scale: .85; } to { opacity: 1; scale: 1.1; } }
 @media (prefers-reduced-motion: reduce) { .kf-fx { display: none; } }
+
+/* first-visit tour: a .kf wrapper for the colours, without the app layout */
+.kf.kf-tour { min-height: 0; padding: 0; background: none; }
+.kf.kf-tour .primary { background: var(--kf-accent); color: #fff; }
