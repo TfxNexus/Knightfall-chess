@@ -14,7 +14,7 @@ import { useProfile } from './useProfile.js'
 
 const RESULT = { 1: 'Won', 0.5: 'Drew', 0: 'Lost' }
 const TONE = { 1: 'w', 0.5: 'd', 0: 'l' }
-const REASONS = { checkmate: 'Checkmate', resign: 'Resignation', timeout: 'Time', agreement: 'Agreement', stalemate: 'Stalemate' }
+const REASONS = { abandoned: 'Left the game', checkmate: 'Checkmate', resign: 'Resignation', timeout: 'Time', agreement: 'Agreement', stalemate: 'Stalemate' }
 
 const replayUrl = (p, g) => {
   const mine = g.color !== 'b'

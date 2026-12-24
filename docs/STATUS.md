@@ -21,11 +21,11 @@ _Last reviewed: 2026-12-23._
 2. Many puzzles have no tactic tag. No puzzle is tagged skewer.
 3. Master scores only 57% against Strong (20 games), too few to separate them.
 4. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
-5. Online games have no premoves, arrows-by-history or disconnect claim (see M12).
+5. M12 (premoves, history, win claim) has not been tried with two real devices.
 
 ## Next up (proposed)
 
-Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then continue M12.
+Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then start M13.
 
 ## Session log
 

@@ -1,6 +1,6 @@
 import { Icon } from '../ui/Icon.jsx'
 const REASON = { checkmate: 'by checkmate', resign: 'by resignation', timeout: 'on time', agreement: 'by agreement',
-  stalemate: 'by stalemate', 'insufficient material': 'by insufficient material', 'threefold repetition': 'by threefold repetition',
+  abandoned: 'because a player left', stalemate: 'by stalemate', 'insufficient material': 'by insufficient material', 'threefold repetition': 'by threefold repetition',
   'fifty-move rule': 'by the fifty-move rule', 'timeout vs insufficient material': 'on time, but there was not enough material to win' }
 
 export function ResultModal({ winner, color, reason, change, rematch, canReview, onRematch, onReview, onAnalyse, onClose, aborted }) {

@@ -9,6 +9,9 @@ const PROMO = { n: 2, b: 3, r: 4, q: 5 }
 // time at that moment. Rooms saved before clocks existed have no `tc` and stay untimed.
 export const newRoom = (tc = 'rapid-10') => ({ moves: [], seats: { w: null, b: null }, resigned: null, tc, left: null, since: null, flagged: null })
 
+// How long a player must be gone before the other may claim the win.
+export const CLAIM_MS = 30 * 1000
+
 // How long each side has for its first move before the game is called off.
 export const FIRST_MOVE_MS = 60 * 1000
 
@@ -86,6 +89,12 @@ export function act(room, color, msg, now = Date.now()) {
     if (room.moves.length < 2) return { error: 'Both sides need to move first' }
     if (!room.drawOffer || room.drawOffer === color) return { room: { ...room, drawOffer: color } }
     return { room: { ...room, drawn: true, drawOffer: null, left: clockView(room, now).clock, since: null } }
+  }
+  if (msg.type === 'claim') {
+    const other = color === 'w' ? 'b' : 'w'
+    // `away` is written by the server when a player's last connection closes, never by a message
+    if (room.moves.length < 2 || !room.away?.[other] || now - room.away[other] < CLAIM_MS) return { error: 'You cannot claim the win yet' }
+    return { room: { ...room, resigned: other, abandoned: true, left: clockView(room, now).clock, since: null } }
   }
   if (msg.type === 'resign' && room.moves.length < 2) return { room: { ...room, aborted: true, abortAt: null, since: null } }
   if (msg.type === 'resign') return { room: { ...room, resigned: color, left: clockView(room, now).clock, since: null } }

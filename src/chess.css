@@ -578,3 +578,6 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf-profilepage .kf-games > section:last-child { order: -1; }
 .kf-profilepage .kf-games > section { background: var(--kf-panel); border-radius: 14px; padding: 20px; }
 .kf-profilepage .kf-archive li { flex-wrap: wrap; }
+
+.kf .kf-online-moves button { border: 0; background: none; padding: 4px 8px; border-radius: 6px; font-weight: 800; text-align: left; }
+.kf .kf-online-moves button.on { background: var(--kf-accent); color: #fff; }

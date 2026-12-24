@@ -30,9 +30,9 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 
 ### M12: Online polish
 - [x] Move, capture and check sounds, captured pieces, typed moves and move announcements online.
-- [ ] Right-click arrows and last-move history stepping during and after online games. **Done when:** a player can step back without losing their place in the live game.
-- [ ] Premoves online. **Done when:** a queued move is sent the moment the turn arrives, if still legal.
-- [ ] "Opponent disconnected" countdown that lets the other player claim the win. **Done when:** the server, not the client, decides the claim.
+- [x] Right-click arrows and last-move history stepping during and after online games. **Done when:** a player can step back without losing their place in the live game.
+- [x] Premoves online. **Done when:** a queued move is sent the moment the turn arrives, if still legal.
+- [x] "Opponent disconnected" countdown that lets the other player claim the win. **Done when:** the server, not the client, decides the claim.
 
 ### M13: Player progress
 - [x] Rating graph on the profile page, drawn as inline SVG. **Done when:** it matches the deltas in recent games.

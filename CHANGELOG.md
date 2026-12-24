@@ -2,6 +2,15 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-24 (M12 online polish)
+
+- Step back through an online game while it is live.
+- Premoves online. Escape cancels.
+- Claim the win when your opponent has been gone for 30 seconds. The server decides.
+- Fixed: resigned and drawn online games were not saved to Games.
+
+Needs the server redeployed.
+
 ## 2026-12-24 (pages and replay)
 
 - Each page has its own address and survives a reload, including a watched game.
