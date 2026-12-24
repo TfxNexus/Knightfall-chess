@@ -20,7 +20,7 @@ import { cleanStats, emptyStats, outcomeFor, recordResult, statsFromArchive } fr
 
 export { TIME_CONTROLS, tcById }
 
-export const DEFAULT_SETTINGS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, premoves: true, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
+export const DEFAULT_SETTINGS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, mode: 'dark', effects: true, premoves: true, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
 export const DEFAULT_SETUP = { mode: 'computer', color: 'w', level: 3, tcId: 'rapid-10' }
 
 export const HINTS_PER_SIDE = 3

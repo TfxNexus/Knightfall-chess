@@ -24,6 +24,7 @@ import { reviewNote } from './ui/reviewText.js'
 import { useRoute } from './useRoute.js'
 import { ReplayBar } from './ui/ReplayBar.jsx'
 import { Train } from './ui/Train.jsx'
+import { MoveFx } from './ui/MoveFx.jsx'
 import './chess.css'
 
 export const APP_NAME = 'Knightfall'
@@ -106,7 +107,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
     : app.evalScore
 
   return (
-    <div className={`kf${embedded ? ' embedded' : ''}`} data-theme={settings.theme} data-pieces={settings.pieceSet} data-piece-style={settings.outlinePieces ? 'outline' : 'solid'} data-eval={showEval ? 'on' : 'off'}>
+    <div className={`kf${embedded ? ' embedded' : ''}`} data-mode={settings.mode} data-theme={settings.theme} data-pieces={settings.pieceSet} data-piece-style={settings.outlinePieces ? 'outline' : 'solid'} data-eval={showEval ? 'on' : 'off'}>
       <PieceSetContext.Provider value={settings.pieceSet}>
       <nav className="kf-side" aria-label="Main">
         {!embedded && (
@@ -191,6 +192,10 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
               onPromote={actions.choosePromotion}
               onCancelPromotion={actions.cancelPromotion}
             >
+              {settings.effects && (
+                <MoveFx id={app.shownPly} orientation={boardOrientation} move={game.history[app.shownPly - 1]?.move}
+                  mateSq={app.live && game.result?.reason === 'checkmate' ? game.pos.kings[game.turn === WHITE ? 0 : 1] : -1} />
+              )}
               {phase === 'over' && !watching && mode !== 'puzzle' && !app.overDismissed && app.live && (
                 <>{game.result.winner && (mode === 'local' || game.result.winner === session.humanColor) && <Confetti />}<GameOver
                   result={game.result}

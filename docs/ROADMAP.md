@@ -46,9 +46,14 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 - [x] Opening trainer built on the ECO table. **Done when:** a chosen line can be drilled from either side.
 
 ### M15: Look and feel
-- [ ] Light app theme alongside the dark one. **Done when:** all tabs stay readable.
-- [ ] Capture and checkmate animations with a setting to turn them off. **Done when:** `prefers-reduced-motion` disables them.
-- [ ] A third original piece set.
+- [x] Light app theme alongside the dark one. **Done when:** all tabs stay readable.
+- [x] Capture and checkmate animations with a setting to turn them off. **Done when:** `prefers-reduced-motion` disables them.
+- [x] A third original piece set.
+
+### M16: Sharing and polish
+- [ ] Download a game as an animated replay. **Done when:** the file plays outside the app.
+- [ ] First-visit tour of the pages. **Done when:** it can be skipped and never returns.
+- [ ] Browser end-to-end tests for routing, replay and training. **Done when:** they run in CI.
 
 ## Later
 Endgame tablebases. Spectating. Chess960.

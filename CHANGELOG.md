@@ -2,6 +2,10 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-24 (M15 look and feel)
+
+- Light app theme, capture and checkmate effects, and a Geometric piece set.
+
 ## 2026-12-24 (M14 training)
 
 - New Train page: Puzzle Rush, retry your mistakes from reviewed games, and an opening trainer from either side.

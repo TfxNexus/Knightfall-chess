@@ -14,6 +14,7 @@ export const THEMES = [
 export const PIECE_SETS = [
   ['classic', 'Classic'],
   ['flat', 'Flat'],
+  ['geo', 'Geometric'],
 ]
 
 const THEME_IDS = THEMES.map(t => t[0])
@@ -23,6 +24,8 @@ const SET_IDS = PIECE_SETS.map(p => p[0])
 export function cleanAppearance(settings, defaults) {
   return {
     ...settings,
+    ...('mode' in defaults && { mode: settings.mode === 'light' ? 'light' : defaults.mode }),
+    ...('effects' in defaults && { effects: typeof settings.effects === 'boolean' ? settings.effects : defaults.effects }),
     theme: THEME_IDS.includes(settings.theme) ? settings.theme : defaults.theme,
     pieceSet: SET_IDS.includes(settings.pieceSet) ? settings.pieceSet : defaults.pieceSet,
     outlinePieces: typeof settings.outlinePieces === 'boolean' ? settings.outlinePieces : defaults.outlinePieces,

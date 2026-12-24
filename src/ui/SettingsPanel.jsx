@@ -15,6 +15,9 @@ function Toggle({ id, label, hint, checked, onChange }) {
 export function SettingsPanel({ settings, onChange }) {
   return (
     <div className="kf-settings">
+      <h3><Icon name="gear" />Appearance</h3>
+      <Toggle id="kf-light" label="Light theme" checked={settings.mode === 'light'} onChange={v => onChange({ mode: v ? 'light' : 'dark' })} />
+      <Toggle id="kf-effects" label="Capture and checkmate effects" hint="Off automatically if your device asks for reduced motion" checked={settings.effects} onChange={v => onChange({ effects: v })} />
       <h3><Icon name="grid" />Board</h3>
       <div className="kf-themes" role="radiogroup" aria-label="Board theme">
         {THEMES.map(([id, label, light, dark]) => (

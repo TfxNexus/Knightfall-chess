@@ -110,3 +110,14 @@ const FLAT = {
 }
 
 export const PIECE_SHAPES = { classic: CLASSIC, flat: FLAT }
+
+// An original third set built from plain geometric forms.
+const base = <path d="M10 39h25v-4H10z" />
+PIECE_SHAPES.geo = {
+  p: <><circle cx="22.5" cy="16" r="6" /><path d="M16 35l4-13h5l4 13z" />{base}</>,
+  r: <><path d="M12 9h5v4h3V9h5v4h3V9h5v10H12z" /><path d="M15 19h15v16H15z" />{base}</>,
+  n: <><path d="M14 35V20l12-13 2 6 7 8-4 5-8-3 6 12z" /><circle cx="24" cy="16" r="1.5" />{base}</>,
+  b: <><path d="M22.5 7l9 14-9 9-9-9z" /><path d="M18 35l2-7h5l2 7z" />{base}</>,
+  q: <><path d="M9 13l8 9 5.5-14 5.5 14 8-9-5 22H14z" />{base}</>,
+  k: <><path d="M20 4h5v4h4v5h-4v4h-5v-4h-4V8h4z" /><path d="M12 19h21l-5 16H17z" />{base}</>,
+}

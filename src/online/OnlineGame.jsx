@@ -17,11 +17,12 @@ import { parseTypedMove } from '../engine/entry.js'
 import { WHITE } from '../engine/constants.js'
 import { moveToUci } from '../engine/san.js'
 import { replay } from './room.js'
+import { MoveFx } from '../ui/MoveFx.jsx'
 import { Position } from '../engine/position.js'
 import { ReplayBar } from '../ui/ReplayBar.jsx'
 import { seatToken, session } from './account.js'
 
-const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, sound: true, hints: true, coords: true, premoves: true }
+const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, sound: true, mode: 'dark', effects: true, hints: true, coords: true, premoves: true }
 const NAMES = { w: 'White', b: 'Black' }
 
 export function OnlineGame({ server, room }) {
@@ -204,7 +205,7 @@ export function OnlineGame({ server, room }) {
   }
 
   return (
-    <div className="kf kf-online" data-theme={look.theme} data-pieces={look.pieceSet} data-piece-style={look.outlinePieces ? 'outline' : 'solid'} data-eval="off">
+    <div className="kf kf-online" data-mode={look.mode} data-theme={look.theme} data-pieces={look.pieceSet} data-piece-style={look.outlinePieces ? 'outline' : 'solid'} data-eval="off">
       <PieceSetContext.Provider value={look.pieceSet}>
         <div className="kf-layout">
           <section className="kf-stage" aria-label="Game board">
@@ -227,7 +228,9 @@ export function OnlineGame({ server, room }) {
                 promotion={promotion}
                 onPromote={onPromote}
                 onCancelPromotion={() => setPromotion(null)}
-              />
+              >
+                {look.effects && <MoveFx id={shown} orientation={color} move={game.history[shown - 1]?.move} mateSq={live && game.result?.reason === 'checkmate' ? game.pos.kings[turn === 'w' ? 0 : 1] : -1} />}
+              </Board>
             </div>
             {bar(color)}
             <ReplayBar key={state?.round} ply={shown} plies={plies} onGoTo={goTo} />
