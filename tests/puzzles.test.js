@@ -7,7 +7,7 @@ import {
   PUZZLES, cleanPuzzleStats, emptyPuzzleStats, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved,
   sideToMove, solutionSan, uciToMove, cleanTheme, puzzlesFor, puzzleThemeNames, themeChoices,
 } from '../src/puzzles/puzzles.js'
-import { buildLinePuzzle, buildMatePuzzle, isMatingMove, matingMoves, materialLevel, neededDepth } from '../scripts/mine-puzzles.js'
+import { buildLinePuzzle, buildMatePuzzle, buildPuzzle, isMatingMove, matingMoves, materialLevel, neededDepth } from '../scripts/mine-puzzles.js'
 import { detectTags } from '../scripts/tag-puzzles.js'
 
 describe('puzzle data', () => {
@@ -63,6 +63,12 @@ describe('puzzle data', () => {
       expect(materialLevel(neededDepth(new Position(p.fen), p.solution[0])), p.id).toBe(p.level)
     }
   }, 120000)
+
+  it('keeps one clearly best move in every one-move material puzzle', () => {
+    for (const p of PUZZLES.filter(p => p.theme === 'material' && p.solution.length === 1)) {
+      expect(buildPuzzle(p.fen, { allowTrivial: true, screenMs: Infinity }), p.id).toMatchObject({ solution: p.solution })
+    }
+  }, 300000)
 
   it('proves every two-move material puzzle: both moves clearly best and the gain lasts', () => {
     const lines = PUZZLES.filter(p => p.theme === 'material' && p.solution.length > 1)

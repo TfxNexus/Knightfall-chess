@@ -49,12 +49,14 @@ export const materialLevel = depth => (depth <= 2 ? 1 : depth === 3 ? 2 : 3)
 
 // Turns a position into a puzzle, or returns null with the reason it was rejected.
 // `allowTrivial` keeps positions where a depth 2 search already finds the answer (mate in one).
-export function buildPuzzle(fen, { allowTrivial = false } = {}) {
+// `screenMs` caps the first screening search; tests pass Infinity so a slow machine cannot change
+// the verdict.
+export function buildPuzzle(fen, { allowTrivial = false, screenMs = 150 } = {}) {
   let pos
   try { pos = new Position(fen) } catch { return { reason: 'bad fen' } }
   const searcher = new Searcher()
   // cheap screen: one ordinary search tells us whether anything big is on at all
-  const quick = searcher.think(pos, { maxDepth: 4, timeMs: 150 })
+  const quick = searcher.think(pos, { maxDepth: 4, timeMs: screenMs })
   if (!quick.move) return { reason: 'no moves' }
   if (quick.score < 150 && !isMate(quick.score)) return { reason: 'no big gain' }
   const roots = scoreRootMoves(searcher, pos, 5)

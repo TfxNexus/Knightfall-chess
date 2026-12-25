@@ -1,11 +1,11 @@
 # Status
 
-_Last reviewed: 2026-12-23._
+_Last reviewed: 2026-12-25._
 
 ## Verified
 
 - `npm run lint` clean.
-- `npm test`: all tests pass (34 files, 279 tests, about 4 minutes).
+- `npm test`: all tests pass (39 files, 288 tests, about 6 minutes; the puzzle tests were run separately from the rest).
 - `npm run build` succeeds.
 - Owner confirmed online play and matchmaking (up to M9) work.
 
@@ -17,11 +17,10 @@ _Last reviewed: 2026-12-23._
 
 ## Known issues
 
-1. p033's solution is still the engine's choice, but it leads the second-best move by 107 centipawns, under the miner's margin of 120.
-2. Many puzzles have no tactic tag. No puzzle is tagged skewer.
-3. Master scores only 57% against Strong (20 games), too few to separate them.
-4. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
-5. M12 (premoves, history, win claim) has not been tried with two real devices.
+1. Many puzzles have no tactic tag. No puzzle is tagged skewer.
+2. Master scores only 57% against Strong (20 games), too few to separate them.
+3. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
+4. M12 (premoves, history, win claim) has not been tried with two real devices.
 
 ## Next up (proposed)
 
@@ -52,3 +51,4 @@ Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md
 | 2026-12-23 | Icon and polish pass. Not checked in a real browser. |
 | 2026-12-23 | Profiles and pictures. Unit tested; real sign-in pictures and uploads not tried in a browser. |
 | 2026-12-23 | Code audit: fixed saved-game loss, rematch from custom positions, forced-move analysis, service worker caching, server retry handling and more. Docs and roadmap brought up to date. |
+| 2026-12-25 | Replaced puzzle p033 with p101 and added a test that every one-move material puzzle has a clearly best move. |

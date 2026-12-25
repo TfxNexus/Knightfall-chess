@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated 2026-12-23. M1 to M11 are built. What is left of them is listed under *Open items*. M12 onwards is proposed: the owner sets the order.
+Last updated 2026-12-25. M1 to M11 are built. What is left of them is listed under *Open items*. M12 onwards is proposed: the owner sets the order.
 
 ## Done
 
@@ -23,7 +23,7 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 ## Open items
 
 - [ ] Redeploy the server and site, then check M10, M11 and the 2026-12-23 fixes in a real browser. **Done when:** two devices play a rated game, rematch, and see it in history.
-- [ ] Replace or re-check puzzle p033, which no longer passes the miner's "clearly best move" margin. **Done when:** every material puzzle passes `buildPuzzle`.
+- [x] Replace or re-check puzzle p033, which no longer passes the miner's "clearly best move" margin. **Done when:** every material puzzle passes `buildPuzzle`.
 - [ ] Widen the gap between Strong and Master. **Done when:** a larger benchmark shows Master clearly ahead.
 
 ## Proposed

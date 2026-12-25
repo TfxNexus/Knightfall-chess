@@ -2,6 +2,10 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-25 (puzzle fix)
+
+- Replaced puzzle p033, whose answer was no longer clearly best, with p101 (a pin).
+
 ## 2026-12-24 (M16 sharing and polish)
 
 - Download any saved game as an animated SVG replay.
