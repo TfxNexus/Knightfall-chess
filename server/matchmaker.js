@@ -4,6 +4,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { pairUp } from '../src/online/queue.js'
 import { randomId } from '../src/online/ids.js'
 import { tcById, TIME_CONTROLS } from '../src/timeControls.js'
+import { poolOf } from '../src/online/rating.js'
 import { displayName, verify } from './auth.js'
 
 export class Matchmaker extends DurableObject {
@@ -20,7 +21,8 @@ export class Matchmaker extends DurableObject {
     if (!TIME_CONTROLS.some(t => t.id === msg.tc) || !tcById(msg.tc).base) return ws.close(1008, 'Bad time control')
     const who = await verify(msg.session || '', this.env.SESSION_SECRET, 'session')
     if (!who) return ws.close(4001, 'Sign in first')
-    const rating = await this.env.USERS.get(this.env.USERS.idFromName(who.sub)).getRating()
+    // players are paired by their rating for this speed
+    const rating = await this.env.USERS.get(this.env.USERS.idFromName(who.sub)).getRating(poolOf(msg.tc))
     const name = await displayName(this.env, who)
     // one place in the queue per account: the newest tab wins
     for (const [socket, player] of this.waiting()) {

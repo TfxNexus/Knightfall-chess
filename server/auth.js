@@ -1,5 +1,6 @@
 // Sign-in with GitHub or Google (OAuth code flow). Sessions are HMAC-signed tokens, so the only
 // thing stored is a player's chosen display name.
+import { DEFAULT_POOL, POOLS } from '../src/online/rating.js'
 const DAY = 24 * 60 * 60 * 1000
 const enc = new TextEncoder()
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -109,11 +110,12 @@ export async function handleAuth(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
   if (first === 'config') return json({ providers: enabled(env) })
   if (first === 'leaderboard') {
-    const top = await env.LEADERBOARD.get(env.LEADERBOARD.idFromName('main')).top()
+    const pool = POOLS.includes(url.searchParams.get('pool')) ? url.searchParams.get('pool') : DEFAULT_POOL
+    const top = await env.LEADERBOARD.get(env.LEADERBOARD.idFromName('main')).top(pool)
     // account ids stay on the server; names and pictures are read fresh
-    return json({ players: await Promise.all(top.map(async p => {
+    return json({ pool, players: await Promise.all(top.map(async p => {
       const profile = await userOf(env, p.sub).getProfile()
-      return { id: publicId(env, p.sub), name: profile?.name || p.name, picture: profile?.picture || null, rating: p.rating }
+      return { id: publicId(env, p.sub), name: profile?.name || p.name, picture: profile?.picture || null, rating: p.rating, provisional: !!p.provisional }
     })) })
   }
   if (first === 'profile') {
@@ -140,7 +142,7 @@ export async function handleAuth(request, env) {
       await userOf(env, session.sub).setName(name)
     }
   }
-  const rating = await userOf(env, session.sub).getRating?.()
+  const { rating, pool, ratings } = (await userOf(env, session.sub).ratingView?.()) || {}
   const profile = await userOf(env, session.sub).seen?.({ name: session.name, picture: session.picture })
-  return json({ id: session.sub, pid: publicId(env, session.sub), picture: profile?.picture, name: await displayName(env, session), rating })
+  return json({ id: session.sub, pid: publicId(env, session.sub), picture: profile?.picture, name: await displayName(env, session), rating, pool, ratings })
 }

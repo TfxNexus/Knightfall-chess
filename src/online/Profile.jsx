@@ -2,7 +2,9 @@ import { NameDialog } from './NameDialog.jsx'
 import { Piece } from '../ui/pieces.jsx'
 import { shareUrl } from '../share.js'
 import { replay } from './room.js'
-import { achievements, summarise, tierFor } from './profileStats.js'
+import { achievements, bestPeak, poolsOf, summarise, tierFor } from './profileStats.js'
+import { DEFAULT_POOL, NEW_GAMES, POOL_NAMES, provisional, showRating } from './rating.js'
+import { PoolTabs } from './PoolTabs.jsx'
 import { Card, DeviceStats, Meter, RatingGraph, Ring, Tile } from './ProfileCharts.jsx'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Icon } from '../ui/Icon.jsx'
@@ -36,13 +38,19 @@ function RenameButton({ server }) {
 // One player's page. Clicking an opponent in their games opens that player.
 function ProfileView({ server, id, version, children, local, onReplay }) {
   const [shown, setShown] = useState(id)
+  const [chosen, setChosen] = useState(null)
   const p = useProfile(server, shown, version)
   if (!p) return <p className="kf-note">{p === null ? 'This profile is not available.' : 'Loading…'}</p>
-  const s = summarise(p.rating, p.games)
-  const tier = tierFor(p.rating)
+  const open = next => { setShown(next); setChosen(null) }
+  // each speed has its own rating; the page opens on the one played most
+  const ratings = poolsOf(p)
+  const pool = chosen || p.pool || DEFAULT_POOL
+  const mine = ratings[pool]
+  const s = summarise(mine.rating, p.games, pool)
+  const tier = tierFor(mine.rating)
   const { w, l, d } = p.totals
   const total = w + l + d
-  const badges = achievements(p, s)
+  const badges = achievements(p, { ...s, peak: bestPeak(ratings, p.games) })
   return (
     <div className="kf-profile">
       <header className="kf-hero-card">
@@ -51,13 +59,15 @@ function ProfileView({ server, id, version, children, local, onReplay }) {
           <h2>{p.name}</h2>
           <p><Icon name="calendar" size={14} />Playing since {new Date(p.since).toLocaleDateString()}</p>
           {shown === id && children}
-          {shown !== id && <button type="button" className="link" onClick={() => setShown(id)}>Back</button>}
+          {shown !== id && <button type="button" className="link" onClick={() => open(id)}>Back</button>}
         </div>
         <div className="kf-tier">
+          <PoolTabs value={pool} onChange={setChosen} />
           <Piece type={tier.piece} color="w" />
-          <b>{p.rating}</b><span>{tier.name} rank</span>
+          <b>{showRating(mine.rating, mine.games)}</b><span>{POOL_NAMES[pool]} · {tier.name} rank</span>
           <i><i style={{ width: `${tier.progress * 100}%` }} /></i>
           <small>{tier.next ? `${tier.toNext} to ${tier.next}` : 'Top rank'}</small>
+          {provisional(mine.games) && <small>Provisional: {NEW_GAMES - mine.games} more rated {POOL_NAMES[pool].toLowerCase()} games to settle</small>}
         </div>
       </header>
 
@@ -65,13 +75,13 @@ function ProfileView({ server, id, version, children, local, onReplay }) {
         <Tile icon="play" value={total} label="Games" />
         <Tile icon="trophy" value={w} label="Wins" tone="good" />
         <Tile icon="chart" value={total ? `${Math.round(((w + d / 2) / total) * 100)}%` : '0%'} label="Win score" />
-        <Tile icon="crown" value={s.peak} label="Peak rating" tone="gold" />
+        <Tile icon="crown" value={s.peak} label={`Peak ${POOL_NAMES[pool].toLowerCase()}`} tone="gold" />
         <Tile icon="flame" value={s.current} label="Win streak" tone="hot" />
         <Tile icon="bolt" value={s.best} label="Best streak" />
       </div>
 
       <div className="kf-cards">
-        <Card icon="chart" title="Rating history" wide><RatingGraph history={s.history} /></Card>
+        <Card icon="chart" title={`${POOL_NAMES[pool]} rating history`} wide><RatingGraph history={s.history} name={`${POOL_NAMES[pool]} rating`} /></Card>
         <Card icon="grid" title="Results">
           <Ring parts={[[w, 'w'], [d, 'd'], [l, 'l']]} centre={total} label={`${w} wins, ${d} draws, ${l} losses`} />
           <p className="kf-legend"><span className="w">{w} won</span><span className="d">{d} drawn</span><span className="l">{l} lost</span></p>
@@ -84,7 +94,7 @@ function ProfileView({ server, id, version, children, local, onReplay }) {
           {s.reasons.length ? s.reasons.map(([r, n]) => <Meter key={r} label={REASONS[r] || r} value={n} max={s.reasons[0][1]} note={n} />) : <p className="kf-note">Shown for games played from now on.</p>}
         </Card>
         <Card icon="users" title="Top rivals">
-          {s.rivals.length ? s.rivals.map(r => <div key={r.id} className="kf-rival"><button type="button" className="link" onClick={() => setShown(r.id)}>{r.name}</button><span>{r.w}W {r.d}D {r.l}L</span></div>) : <p className="kf-note">No rivals yet.</p>}
+          {s.rivals.length ? s.rivals.map(r => <div key={r.id} className="kf-rival"><button type="button" className="link" onClick={() => open(r.id)}>{r.name}</button><span>{r.w}W {r.d}D {r.l}L</span></div>) : <p className="kf-note">No rivals yet.</p>}
         </Card>
         <Card icon="trophy" title={`Achievements ${badges.filter(x => x.done).length}/${badges.length}`} wide>
           <ul className="kf-badges">
@@ -99,7 +109,7 @@ function ProfileView({ server, id, version, children, local, onReplay }) {
                 <li key={g.id}>
                   <span className={`kf-chip ${g.score === 0.5 ? '' : TONE[g.score]}`} title={RESULT[g.score]}>{RESULT[g.score][0]}</span>
                   <span className="kf-archive-main">
-                    {g.opponentId ? <button type="button" className="link" onClick={() => setShown(g.opponentId)}>{g.opponent}</button> : <b>{g.opponent}</b>}
+                    {g.opponentId ? <button type="button" className="link" onClick={() => open(g.opponentId)}>{g.opponent}</button> : <b>{g.opponent}</b>}
                     <small>{[g.color && (g.color === 'w' ? 'White' : 'Black'), REASONS[g.reason] || g.reason, g.moves && `${Math.ceil(g.moves.length / 2)} moves`, new Date(g.at).toLocaleDateString()].filter(Boolean).join(' · ')}</small>
                   </span>
                   <span className={`kf-score ${g.delta > 0 ? 'up' : g.delta < 0 ? 'down' : ''}`}>{g.rated ? `${g.delta > 0 ? '+' : ''}${g.delta}` : 'Unrated'}</span>

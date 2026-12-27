@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated 2026-12-25. M1 to M11 are built. What is left of them is listed under *Open items*. M12 onwards is proposed: the owner sets the order.
+Last updated 2026-12-27. M1 to M11 are built. What is left of them is listed under *Open items*. M12 onwards is proposed: the owner sets the order.
 
 ## Done
 
@@ -13,7 +13,7 @@ Last updated 2026-12-25. M1 to M11 are built. What is left of them is listed und
 | M5 Online multiplayer | Relay server, invite links, reconnect. Owner confirmed online play works |
 | M6 Server clocks | Server keeps time, host picks the time control, flag falls |
 | M7 Accounts | Google and GitHub sign-in with a display name; guests can still play by link |
-| M8 Elo | Server-side ratings, first-move abort |
+| M8 Elo | Server-side ratings, first-move abort. Since 2026-12-27: a rating per speed and a new-player period (D-020) |
 | M9 Matchmaking | Rating-based queue. Owner confirmed pairing works |
 | M10 Online extras | Leaderboard, online history, draw offers, rematch, result window |
 | M11 Profiles | Profile pictures and public player pages |
@@ -24,6 +24,7 @@ Known limit: the server blocks illegal moves but cannot reliably detect a player
 
 - [ ] Redeploy the server and site, then check M10, M11 and the 2026-12-23 fixes in a real browser. **Done when:** two devices play a rated game, rematch, and see it in history.
 - [x] Replace or re-check puzzle p033, which no longer passes the miner's "clearly best move" margin. **Done when:** every material puzzle passes `buildPuzzle`.
+- [ ] Deploy the rating pools (D-020), then check in a real browser that an old account keeps its rating in every pool, a new account shows a provisional mark, and a blitz game changes only the Blitz rating. **Done when:** all three are seen on the live site.
 - [ ] Widen the gap between Strong and Master. **Done when:** a larger benchmark shows Master clearly ahead.
 
 ## Proposed

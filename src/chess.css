@@ -514,11 +514,14 @@ html:has(.kf:not(.embedded)) { background: #302e2b; }
 .kf-hero-card h2 { margin: 0; font-size: 30px; }
 .kf-hero-card p { display: flex; align-items: center; gap: 6px; margin: 6px 0; color: var(--kf-muted); }
 .kf-hero-card .kf-pfp { font-size: 42px; border: 4px solid var(--kf-gold); box-shadow: 0 0 24px rgba(245, 185, 66, .5); }
-.kf-tier { display: flex; flex-direction: column; align-items: center; min-width: 130px; }
+.kf-tier { display: flex; flex-direction: column; align-items: center; min-width: 200px; }
 .kf-tier > svg { width: 56px; height: 56px; }
 .kf-tier b { font-size: 34px; color: var(--kf-gold); }
 .kf-tier > i, .kf-meter > i { display: block; width: 100%; height: 8px; border-radius: 4px; background: var(--kf-line); overflow: hidden; }
 .kf-tier i i, .kf-meter i i { display: block; height: 100%; background: linear-gradient(90deg, var(--kf-accent), var(--kf-gold)); }
+.kf-pools { width: 100%; margin-bottom: 10px; }
+.kf-pools button { padding: 6px 8px; font-size: 13px; }
+.kf-tier small { text-align: center; }
 .kf-statgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .kf-statgrid.wide { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 .kf-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; border-bottom: 3px solid var(--kf-line); }

@@ -2,7 +2,7 @@
 // Cloudflare Worker: one Durable Object per room relays moves and checks they are legal.
 import { DurableObject } from 'cloudflare:workers'
 import { act, arm, clockView, deadline, flagFall, newRoom, replay, takeSeat, CLAIM_MS } from '../src/online/room.js'
-import { START_RATING, eloDelta, whiteScore } from '../src/online/rating.js'
+import { DEFAULT_POOL, POOLS, mainPool, migrateRatings, poolOf, provisional, ratingChange, whiteScore } from '../src/online/rating.js'
 
 import { displayName, handleAuth, verify } from './auth.js'
 export { Matchmaker } from './matchmaker.js'
@@ -14,7 +14,16 @@ const KEEP_MS = 7 * 24 * 60 * 60 * 1000
 export class User extends DurableObject {
   async getName() { return (await this.ctx.storage.get('name')) || null }
   async setName(name) { await this.ctx.storage.put('name', name) }
-  async getRating() { return (await this.ctx.storage.get('rating')) ?? START_RATING }
+  // One rating per pool. The first read after pools arrived seeds them from the old single rating.
+  async getRatings() {
+    const stored = await this.ctx.storage.get('ratings')
+    if (stored && POOLS.every(p => stored[p])) return stored
+    const ratings = migrateRatings(stored, await this.ctx.storage.get('rating'), (await this.getGames()).filter(g => g.rated).length)
+    await this.ctx.storage.put('ratings', ratings)
+    return ratings
+  }
+  async getPool(pool = DEFAULT_POOL) { return (await this.getRatings())[pool] }
+  async getRating(pool = DEFAULT_POOL) { return (await this.getPool(pool)).rating }
 
   async getGames() { return (await this.ctx.storage.get('games')) || [] }
   async addGame(entry) {
@@ -41,15 +50,24 @@ export class User extends DurableObject {
     const games = await this.getGames()
     return {
       name: (await this.getName()) || base.name, picture: (await this.ctx.storage.get('picture')) || base.picture,
-      custom: !!(await this.ctx.storage.get('picture')), since: base.since, rating: await this.getRating(),
+      custom: !!(await this.ctx.storage.get('picture')), since: base.since, ...(await this.ratingView()),
       totals: (await this.ctx.storage.get('totals')) || { w: 0, l: 0, d: 0 }, games,
     }
   }
 
+  // Every pool's rating, and the one to show where only one fits.
+  async ratingView() {
+    const ratings = await this.getRatings()
+    const pool = mainPool(ratings)
+    return { rating: ratings[pool].rating, pool, ratings }
+  }
+
   // Only rooms call this; no web request reaches it. A game counts once, however often it is sent.
-  async record(game, delta) {
+  async record(game, delta, pool = DEFAULT_POOL) {
     if (await this.ctx.storage.get(`game:${game}`) !== undefined) return
-    await this.ctx.storage.put({ rating: (await this.getRating()) + delta, [`game:${game}`]: delta })
+    const ratings = await this.getRatings()
+    const now = { rating: ratings[pool].rating + delta, games: ratings[pool].games + 1 }
+    await this.ctx.storage.put({ ratings: { ...ratings, [pool]: now }, [`game:${game}`]: delta })
   }
 }
 
@@ -134,10 +152,15 @@ export class Room extends DurableObject {
     if (score === null || room.recorded || w === b) return room
     const user = sub => this.env.USERS.get(this.env.USERS.idFromName(sub))
     const rated = !!(room.rated && w && b)
+    const pool = room.rating?.pool || poolOf(room.tc) || DEFAULT_POOL
     if (rated && !room.rating) {
-      const before = { w: await user(w).getRating(), b: await user(b).getRating() }
-      const delta = eloDelta(before.w, before.b, score)
-      room = { ...room, rating: { w: { delta, now: before.w + delta }, b: { delta: -delta, now: before.b - delta } } }
+      // each side moves by its own K, so a new player's game swings more for them only
+      const before = { w: await user(w).getPool(pool), b: await user(b).getPool(pool) }
+      const side = (me, them, s) => {
+        const delta = ratingChange(me.rating, them.rating, s, me.games)
+        return { delta, now: me.rating + delta, provisional: provisional(me.games + 1) }
+      }
+      room = { ...room, rating: { pool, w: side(before.w, before.b, score), b: side(before.b, before.w, 1 - score) } }
       await this.ctx.storage.put('room', room)
     }
     const id = `${this.ctx.id}:${room.round || 0}`
@@ -146,11 +169,12 @@ export class Room extends DurableObject {
       if (!sub) continue
       const delta = rated ? room.rating[color].delta : 0
       if (rated) {
-        await user(sub).record(id, delta)
+        await user(sub).record(id, delta, pool)
         const board = this.env.LEADERBOARD.get(this.env.LEADERBOARD.idFromName('main'))
-        await board.update(sub, room.names?.[color] || 'Player', await user(sub).getRating())
+        const now = await user(sub).getPool(pool)
+        await board.update(sub, room.names?.[color] || 'Player', now.rating, pool, provisional(now.games))
       }
-      await user(sub).addGame({ id, at: Date.now(), opponent: room.names?.[other] || 'Guest', opponentId: room.players[other] ? this.env.USERS.idFromName(room.players[other]).toString() : null, score: color === 'w' ? score : 1 - score, rated, delta, moves: room.moves, color, reason })
+      await user(sub).addGame({ id, at: Date.now(), opponent: room.names?.[other] || 'Guest', opponentId: room.players[other] ? this.env.USERS.idFromName(room.players[other]).toString() : null, score: color === 'w' ? score : 1 - score, rated, delta, pool: rated ? pool : null, moves: room.moves, color, reason })
     }
     room = { ...room, recorded: true }
     await this.ctx.storage.put('room', room)

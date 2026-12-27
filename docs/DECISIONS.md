@@ -84,3 +84,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 ## D-019: Only played games own the saved game
 - **Decision:** Only computer and pass and play games save or remove `knightfall:active`. Loading something to analyse keeps it, and the start screen offers to resume.
 - **Reason:** Looking at a PGN or a puzzle could silently delete a game in progress.
+
+## D-020: A rating per speed, with a new-player period
+- **Decision:** (owner asked for it) Separate Elo ratings for Bullet, Blitz and Rapid. K is 48 for a player's first 15 rated games in a pool, then 32, and each player's change uses their own K. A rating under 15 games is shown with a question mark.
+- **Reason:** One shared rating mixed very different strengths, and new players took too long to reach their level.
+- **Consequences:** Games between a new and an established player are not zero-sum. Accounts and the leaderboard from before this are migrated on first read: every pool starts from the old rating and game count. The old `rating` key is kept but no longer used. The server must be redeployed with the site.

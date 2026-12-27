@@ -2,6 +2,12 @@
 
 History before these docs were added is in `git log`.
 
+## 2026-12-27 (rating pools)
+
+- Separate ratings for Bullet, Blitz and Rapid. Matchmaking, the leaderboard, the profile page and the result window use the rating for the game's speed.
+- New players move faster: K is 48 for the first 15 rated games in a pool, then 32. A provisional rating shows a question mark.
+- Existing accounts keep their rating: every pool starts from it the first time the account is read.
+
 ## 2026-12-25 (puzzle fix)
 
 - Replaced puzzle p033, whose answer was no longer clearly best, with p101 (a pin).

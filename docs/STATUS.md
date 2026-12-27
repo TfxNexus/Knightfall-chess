@@ -1,11 +1,11 @@
 # Status
 
-_Last reviewed: 2026-12-25._
+_Last reviewed: 2026-12-27._
 
 ## Verified
 
 - `npm run lint` clean.
-- `npm test`: all tests pass (39 files, 288 tests, about 6 minutes; the puzzle tests were run separately from the rest).
+- `npm test`: all tests pass (39 files, 295 tests, about 7 minutes).
 - `npm run build` succeeds.
 - Owner confirmed online play and matchmaking (up to M9) work.
 
@@ -14,6 +14,7 @@ _Last reviewed: 2026-12-25._
 - The new profile dashboard, M10, M11 and the 2026-12-23 audit fixes have not been checked in a real browser.
 - The changes in `server/` need a redeploy and were not run on `wrangler dev`.
 - The service worker fix is covered by the existing tests only.
+- Rating pools (D-020) are unit tested with fake storage only: not run on `wrangler dev`, not deployed, not checked in a browser.
 
 ## Known issues
 
@@ -52,3 +53,4 @@ Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md
 | 2026-12-23 | Profiles and pictures. Unit tested; real sign-in pictures and uploads not tried in a browser. |
 | 2026-12-23 | Code audit: fixed saved-game loss, rematch from custom positions, forced-move analysis, service worker caching, server retry handling and more. Docs and roadmap brought up to date. |
 | 2026-12-25 | Replaced puzzle p033 with p101 and added a test that every one-move material puzzle has a clearly best move. |
+| 2026-12-27 | Rating pools (D-020): Bullet, Blitz and Rapid ratings, K 48 for the first 15 games in a pool, migration from the single rating, per-pool leaderboard and profile tabs. Unit tested and pushed to main; server and site not redeployed. |

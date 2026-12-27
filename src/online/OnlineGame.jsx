@@ -196,7 +196,7 @@ export function OnlineGame({ server, room }) {
   }
 
   const claimLeft = state?.claimIn == null ? null : Math.max(0, Math.ceil((state.claimIn - (now - state.at)) / 1000))
-  const change = state?.rating?.[color]
+  const change = state?.rating?.[color] && { ...state.rating[color], pool: state.rating.pool }
   const winner = state?.resigned ? (state.resigned === 'w' ? 'b' : 'w') : game.result?.winner
   // the finished game opens on the analysis board through the same link the Share button makes
   const study = review => {

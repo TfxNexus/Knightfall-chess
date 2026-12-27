@@ -1,4 +1,5 @@
 import { Icon } from '../ui/Icon.jsx'
+import { POOL_NAMES } from './rating.js'
 const REASON = { checkmate: 'by checkmate', resign: 'by resignation', timeout: 'on time', agreement: 'by agreement',
   abandoned: 'because a player left', stalemate: 'by stalemate', 'insufficient material': 'by insufficient material', 'threefold repetition': 'by threefold repetition',
   'fifty-move rule': 'by the fifty-move rule', 'timeout vs insufficient material': 'on time, but there was not enough material to win' }
@@ -12,7 +13,8 @@ export function ResultModal({ winner, color, reason, change, rematch, canReview,
         <span className="kf-medal"><Icon name={{ win: 'trophy', loss: 'flag', draw: 'users' }[kind]} size={34} /></span>
         <h2>{title}</h2>
         <p>{aborted ? 'A side never moved, so ratings stay the same.' : REASON[reason] || String(reason || '')}</p>
-        {change && <div className="kf-delta"><b>{change.now}</b><span>{change.delta < 0 ? '' : '+'}{change.delta}</span></div>}
+        {change && <div className="kf-delta"><b>{change.now}{change.provisional ? '?' : ''}</b><span>{change.delta < 0 ? '' : '+'}{change.delta}</span></div>}
+        {change?.pool && <small className="kf-note">{POOL_NAMES[change.pool]} rating{change.provisional ? ', still provisional' : ''}</small>}
         <button type="button" autoFocus className="primary" disabled={rematch === color} onClick={onRematch}>
           <Icon name="repeat" />{rematch === color ? 'Waiting for rematch' : rematch ? 'Accept rematch' : 'Rematch'}
         </button>
