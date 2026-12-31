@@ -6,7 +6,7 @@ Each milestone should pass one question: does it make the app more correct, more
 
 ## Now: confirm what is live
 
-- [ ] Deploy the game server: `npx wrangler@4.171.0 deploy -c server/wrangler.jsonc`. The live one is from 2026-12-25, before the rating pools (D-020). **Done when:** a rated game changes only its own speed's rating.
+- [x] Deploy the game server with the rating pools (D-020). Deployed 2027-01-01.
 - [ ] **Owner:** play one rated game between two devices with two accounts: moves, premove, step back, rematch. **Done when:** both players see it in their history and only that speed's rating moved.
 - [ ] **Owner:** open your profile. **Done when:** your old rating shows in Bullet, Blitz and Rapid.
 - [ ] Show the provisional mark on the leaderboard for players carried over from the single rating. Today it appears only after their next rated game.

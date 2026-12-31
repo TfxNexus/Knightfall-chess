@@ -18,7 +18,6 @@ _Last reviewed: 2027-01-01._
 
 ## Known issues
 
-0. The live game server predates the rating pools (D-020), so the site shows one shared rating for every speed until it is deployed.
 1. Many puzzles have no tactic tag. No puzzle is tagged skewer.
 2. Master scores only 57% against Strong (20 games), too few to separate them.
 3. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
@@ -55,4 +54,4 @@ The *Now* list in `ROADMAP.md`, then M18.
 | 2026-12-23 | Code audit: fixed saved-game loss, rematch from custom positions, forced-move analysis, service worker caching, server retry handling and more. Docs and roadmap brought up to date. |
 | 2026-12-25 | Replaced puzzle p033 with p101 and added a test that every one-move material puzzle has a clearly best move. |
 | 2026-12-27 | Rating pools (D-020): Bullet, Blitz and Rapid ratings, K 48 for the first 15 games in a pool, migration from the single rating, per-pool leaderboard and profile tabs. Unit tested and pushed to main; server and site not redeployed. |
-| 2027-01-01 | M17 Dusk redesign (D-021), new icon and share image, jsdom upgrade. Rating pool upgrade rehearsed locally. Roadmap rewritten as M18 to M21. |
+| 2027-01-01 | M17 Dusk redesign (D-021), new icon and share image, jsdom upgrade. Rating pool upgrade rehearsed locally. Roadmap rewritten as M18 to M21. Game server deployed with the rating pools. |
