@@ -5,13 +5,22 @@ import { levelById } from './levels.js'
 import { WHITE } from './constants.js'
 import { bookMove } from './book.js'
 import { allocateTime } from './timing.js'
+import { moveToSan } from './san.js'
 
 const toWire = m => m && { from: m.from, to: m.to, promo: m.promo }
 
+function lineToSan(pos, line) {
+  const sans = line.map(m => { const san = moveToSan(pos, m); pos.makeMove(m); return san })
+  line.forEach(() => pos.undoMove())
+  return sans
+}
+
+// `onProgress` is optional: called after each finished depth of a 'best' search that asked to be
+// watched (`watch: true`), with { depth, nodes, score, line } and the line in algebraic notation.
 // `levels` is optional too: a map of level id to preset that replaces the built-in ones.
 // `clock` is optional: { ms, incMs } for the side the engine plays, so it can budget its time.
-export function handleRequest(searcher, data) {
-  const { type, startFen, moves, level, depth, timeMs, clock, levels } = data
+export function handleRequest(searcher, data, onProgress) {
+  const { type, startFen, moves, level, depth, timeMs, clock, levels, watch } = data
   const pos = Game.fromMoves(startFen, moves).pos
   const sign = pos.turn === WHITE ? 1 : -1 // convert scores to White's point of view
   if (type === 'best') {
@@ -21,8 +30,9 @@ export function handleRequest(searcher, data) {
       if (m) return { move: toWire(m), score: 0, depth: 0, book: true }
     }
     const budget = allocateTime({ baseMs: lvl.timeMs, clock, ply: moves.length })
-    const r = searcher.think(pos, { ...lvl, timeMs: budget })
-    return { move: toWire(r.move), score: sign * r.score, depth: r.depth }
+    const onDepth = watch && onProgress ? p => onProgress({ ...p, score: sign * p.score, line: lineToSan(pos, p.line) }) : null
+    const r = searcher.think(pos, { ...lvl, timeMs: budget, onDepth })
+    return { move: toWire(r.move), score: sign * r.score, depth: r.depth, nodes: r.nodes, forced: !!r.forced }
   }
   const r = searcher.think(pos, { maxDepth: depth || 4, timeMs: timeMs || 600, scored: true })
   // 'analyse' is like 'eval' but also returns the engine's preferred move, for game review

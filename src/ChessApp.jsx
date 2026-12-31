@@ -26,6 +26,7 @@ import { ReplayBar } from './ui/ReplayBar.jsx'
 import { Train } from './ui/Train.jsx'
 import { MoveFx } from './ui/MoveFx.jsx'
 import { Skyline } from './ui/Skyline.jsx'
+import { EngineRoom } from './ui/EngineRoom.jsx'
 import './chess.css'
 
 export const APP_NAME = 'Knightfall'
@@ -246,6 +247,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
                 onReview={actions.startReview}
                 onCancelReview={actions.cancelReview}
                 moveInput={{ onSubmit: actions.playTyped, inputRef: app.moveInputRef }}
+                engine={mode === 'computer' && <EngineRoom open={!!settings.engineRoom} onToggle={v => actions.updateSettings({ engineRoom: v })} thought={app.thought} thinking={app.aiToMove} />}
                 hint={{ enabled: mode === 'computer' || mode === 'local', available: app.hintInfo.available, left: app.hintInfo.left, onClick: actions.requestHint }}
               />
             ))}

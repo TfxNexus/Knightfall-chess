@@ -1,14 +1,11 @@
 import { MATE } from '../engine/search.js'
+import { evalLabel } from './format.js'
 
 export function EvalBar({ score, orientation }) {
   const known = score !== null && score !== undefined
   const isMate = known && Math.abs(score) > MATE - 200
   const pct = !known ? 50 : isMate ? (score > 0 ? 100 : 0) : 100 / (1 + Math.exp(-score / 280))
-  let label = ''
-  if (known) {
-    if (isMate) label = `#${Math.max(1, Math.ceil((MATE - Math.abs(score)) / 2))}`
-    else label = `${score > 0 ? '+' : score < 0 ? '-' : ''}${(Math.abs(score) / 100).toFixed(1)}`
-  }
+  const label = known ? evalLabel(score) : ''
   const whiteAhead = known && score >= 0
   const whiteOnBottom = orientation === 'w'
   return (

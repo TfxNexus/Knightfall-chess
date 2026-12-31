@@ -12,9 +12,10 @@ export class AiClient {
     try {
       this.worker = new Worker(new URL('./engine/ai.worker.js', import.meta.url), { type: 'module' })
       this.worker.onmessage = e => {
-        const { id, error, ...rest } = e.data
+        const { id, error, progress, ...rest } = e.data
         const p = this.pending.get(id)
         if (!p) return
+        if (progress) { p.onProgress?.(progress); return }
         this.pending.delete(id)
         if (error) p.reject(new Error(error)); else p.resolve(rest)
       }
@@ -35,13 +36,13 @@ export class AiClient {
 
   runLocal(data, p) {
     setTimeout(() => {
-      try { p.resolve(handleRequest(this.local, data)) } catch (err) { p.reject(err) }
+      try { p.resolve(handleRequest(this.local, data, p.onProgress)) } catch (err) { p.reject(err) }
     }, 20)
   }
 
-  request(data) {
+  request(data, onProgress) {
     return new Promise((resolve, reject) => {
-      const p = { resolve, reject, data }
+      const p = { resolve, reject, data, onProgress }
       if (this.worker) {
         const id = this.nextId++
         this.pending.set(id, p)

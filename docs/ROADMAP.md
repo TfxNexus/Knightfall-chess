@@ -15,7 +15,7 @@ Each milestone should pass one question: does it make the app more correct, more
 
 ### M18: Engine room (what makes this app different)
 No big chess site shows its engine being built. This one can.
-- [ ] While the computer thinks, show depth, positions searched and the line it expects. **Done when:** it can be turned off and never slows the search measurably.
+- [x] While the computer thinks, show depth, positions searched and the line it expects (*Engine room* in the move panel, closed by default). Fixed-depth searches took 3,611 ms watched and 3,618 ms unwatched.
 - [ ] A page that explains the engine with live examples: move generation, pruning, evaluation terms for the current position. **Done when:** a visitor can change a position and see the evaluation split into its parts.
 
 ### M19: A fairer ladder

@@ -20,7 +20,7 @@ import { cleanStats, emptyStats, outcomeFor, recordResult, statsFromArchive } fr
 
 export { TIME_CONTROLS, tcById }
 
-export const DEFAULT_SETTINGS = { look: LOOK, theme: 'dusk', pieceSet: 'classic', outlinePieces: false, mode: 'dark', effects: true, premoves: true, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
+export const DEFAULT_SETTINGS = { look: LOOK, theme: 'dusk', pieceSet: 'classic', outlinePieces: false, mode: 'dark', effects: true, premoves: true, sound: true, hints: true, coords: true, evalBar: false, engineRoom: false, autoFlip: false }
 export const DEFAULT_SETUP = { mode: 'computer', color: 'w', level: 3, tcId: 'rapid-10' }
 
 export const HINTS_PER_SIDE = 3
@@ -83,6 +83,7 @@ export function useChessApp() {
   const [message, setMessage] = useState(() => (shared ? (shared.error ? SHARE_BAD : SHARE_OK) : null))
   const [animate, setAnimate] = useState(true)
   const [evalState, setEvalState] = useState(null)
+  const [thought, setThought] = useState(null) // { id, ply, depth, nodes, score, line } of the computer's latest search
   const [archive, setArchive] = useState(loadArchive)
   const [stats, setStats] = useState(() => {
     const saved = load('stats', null)
@@ -712,10 +713,13 @@ export function useChessApp() {
     const c = clock.current
     const side = game.turn === WHITE ? 'w' : 'b'
     const engineClock = timed ? { ms: c[side] - (c.running === side ? performance.now() - c.last : 0), incMs: (session.tc.inc || 0) * 1000 } : null
+    const watch = settingsRef.current.engineRoom
+    const where = { id: session.id, ply: plies }
     aiRef.current.request({
-      type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: session.level, clock: engineClock,
-    }).then(r => {
+      type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: session.level, clock: engineClock, watch,
+    }, p => { if (!cancelled) setThought({ ...where, ...p }) }).then(r => {
       if (cancelled || !r.move) return
+      if (watch) setThought(t => (t && t.id === where.id && t.ply === plies && t.line ? { ...t, nodes: r.nodes } : { ...where, book: r.book, forced: r.forced, nodes: r.nodes }))
       const wait = Math.max(0, 450 - (performance.now() - started))
       setTimeout(() => {
         if (cancelled) return
@@ -790,9 +794,12 @@ export function useChessApp() {
   const canResume = phase === 'setup' && !!restoreActive()
   const evalScore = evalState && evalState.key === viewFen ? evalState.score : null
 
+  // the search for the move being chosen, or for the one just played
+  const thoughtHere = thought && thought.id === session?.id && (thought.ply === plies || (!aiToMove && thought.ply === plies - 1)) ? thought : null
+
   return {
     settings, setup, session, game, phase, mode, plies, live, shownPly, viewPos, lastMove, checkSq,
-    orientation, canInteract, aiToMove, timed, clockView, promotion, message, animate, evalScore,
+    orientation, canInteract, aiToMove, timed, clockView, promotion, message, animate, evalScore, thought: thoughtHere,
     archive, stats, material, overDismissed, humanColor, hint, review: reviewHere, reviewArrow,
     puzzleHint: shownPuzzleHint, puzzle, puzzleDef, puzzleStats, puzzleTheme,
     premove: shownPremove, canPremove, humanSign, canResume,

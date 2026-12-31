@@ -2,6 +2,10 @@
 
 History before these docs were added is in `git log`.
 
+## 2027-01-01 (Engine room)
+
+- New *Engine room* in games against the computer: open it to watch the depth, positions searched, score and expected line change while it thinks. It is closed at first and remembers your choice.
+
 ## 2027-01-01 (Dusk redesign)
 
 - New look (D-021): petrol night and apricot last light, a skyline made of our own pieces, and moves set like a printed game score. A matching light theme.

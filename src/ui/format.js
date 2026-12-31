@@ -1,3 +1,4 @@
+import { MATE } from '../engine/search.js'
 export function formatClock(ms) {
   const total = Math.max(0, ms)
   if (total < 20000) {
@@ -24,4 +25,10 @@ export function describeResult(result) {
 
 export function resultBadge(token) {
   return token === '1-0' ? '1-0' : token === '0-1' ? '0-1' : '½'
+}
+
+// A score from White's point of view: "+0.4", or "#3" for a forced mate in three
+export function evalLabel(score) {
+  if (Math.abs(score) > MATE - 200) return `#${Math.max(1, Math.ceil((MATE - Math.abs(score)) / 2))}`
+  return `${score > 0 ? '+' : score < 0 ? '-' : ''}${(Math.abs(score) / 100).toFixed(1)}`
 }

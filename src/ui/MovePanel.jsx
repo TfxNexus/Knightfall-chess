@@ -12,7 +12,7 @@ function figurine(san) {
   return PIECE_GLYPH[first] ? PIECE_GLYPH[first] + san.slice(1) : san
 }
 
-export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip, onUndo, onDraw, onResign, onNew, onRematch, onAnalyse, hint, opening, moveInput, review, onReview, onCancelReview }) {
+export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip, onUndo, onDraw, onResign, onNew, onRematch, onAnalyse, hint, opening, moveInput, review, onReview, onCancelReview, engine }) {
   const listRef = useRef(null)
   const entries = game.history
   const parts = game.startFen.split(' ')
@@ -71,6 +71,8 @@ export function MovePanel({ game, shownPly, phase, mode, canUndo, onGoTo, onFlip
           <strong>{res.title}</strong> <span>{res.detail}</span>
         </div>
       )}
+
+      {engine}
 
       {phase === 'playing' && moveInput && <MoveInput onSubmit={moveInput.onSubmit} inputRef={moveInput.inputRef} />}
 

@@ -27,6 +27,8 @@ src/engine/                       pure rules and search
 ## Request flow
 `AiClient.request` posts `{type, startFen, moves, level, ...}`. `handleRequest` replays the moves, then handles `best`, `analyse` or evaluation. Scores are returned from White's point of view. If the worker fails, the same function runs on the main thread. Game review uses its own worker.
 
+A `best` request with `watch: true` also reports each finished depth (`{depth, nodes, score, line}`) through the second argument of `AiClient.request`. The Engine room panel (`src/ui/EngineRoom.jsx`) shows it; the request is only watched while the panel is open.
+
 ## Build
 Vite builds to `dist/`; a small plugin then runs `scripts/pwa.js` to fill the service worker file list.
 

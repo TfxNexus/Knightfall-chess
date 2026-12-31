@@ -159,8 +159,24 @@ export class Searcher {
     return best
   }
 
+  // The line the engine expects after `first`, read back from the transposition table.
+  expectedLine(pos, first, length) {
+    const line = []
+    let m = first
+    while (m) {
+      pos.makeMove(m)
+      line.push(m)
+      if (line.length >= length || pos.isRepetition(2)) break
+      const next = this.tt.get(pos.key())?.move
+      m = next && pos.legalMoves().find(o => o.from === next.from && o.to === next.to && o.promo === next.promo)
+    }
+    for (let i = 0; i < line.length; i++) pos.undoMove()
+    return line
+  }
+
+  // `onDepth` is optional and called after every finished depth with { depth, nodes, score, line }.
   // Returns { move, score, depth, nodes } with score in centipawns for the side to move.
-  think(pos, { maxDepth = 4, timeMs = 1000, noise = 0, blunder = 0, scored: wantScore = false } = {}) {
+  think(pos, { maxDepth = 4, timeMs = 1000, noise = 0, blunder = 0, scored: wantScore = false, onDepth = null } = {}) {
     this.nodes = 0
     this.baseLen = pos.moveStack.length
     this.startedAt = Date.now()
@@ -202,6 +218,7 @@ export class Searcher {
           }
         }
         best = { move: pick.m, score: scored[0].s, depth }
+        if (onDepth) onDepth({ depth, nodes: this.nodes, score: pick.s, line: this.expectedLine(pos, pick.m, Math.min(depth, 6)) })
         if (Math.abs(scored[0].s) > MATE - 200) break // forced mate found
         // The next depth usually takes several times longer than this one, so when about half the
         // time is gone it is better to move now than to be cut off halfway through a deeper search.
