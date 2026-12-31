@@ -18,6 +18,7 @@ _Last reviewed: 2027-01-01._
 
 ## Known issues
 
+0. The live game server predates the rating pools (D-020), so the site shows one shared rating for every speed until it is deployed.
 1. Many puzzles have no tactic tag. No puzzle is tagged skewer.
 2. Master scores only 57% against Strong (20 games), too few to separate them.
 3. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
