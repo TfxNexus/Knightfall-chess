@@ -2,6 +2,16 @@
 
 History before these docs were added is in `git log`.
 
+## 2027-01-01 (Dusk redesign)
+
+- New look (D-021): petrol night and apricot last light, a skyline made of our own pieces, and moves set like a printed game score. A matching light theme.
+- A top bar replaces the sidebar on computers. On phones the pages stay at the bottom and the sign-in buttons moved to the top, which frees a row.
+- *Start game* is now visible without scrolling. Online play and puzzles follow below it. Phones no longer show an empty board above the setup.
+- New default board, Dusk. Devices still on the old default green move to it once; green can be picked again in Settings.
+- Puzzle Rush and the trainers now fit the board to the screen.
+- New app icon, share image and README screenshot.
+- Upgraded jsdom (tests only) to clear two high severity `npm audit` alerts.
+
 ## 2026-12-27 (rating pools)
 
 - Separate ratings for Bullet, Blitz and Rapid. Matchmaking, the leaderboard, the profile page and the result window use the rating for the game's speed.

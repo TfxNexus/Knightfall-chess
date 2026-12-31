@@ -54,9 +54,11 @@ export function AccountBar({ server }) {
   }
   return (
     <div className="kf-account">
-      <Avatar name={name} picture={picture} />Signed in{name && ` as ${name}`}{rating ? ` (${rating})` : ''} <button type="button" disabled={!name} onClick={() => setDraft(name)}><Icon name="pencil" />Change name</button>
+      <span className="kf-who"><Avatar name={name} picture={picture} /><span className="kf-sr">Signed in{name && ' as '}</span><b title={name}>{name}</b>{rating && <small>{rating}</small>}</span>
+      <button type="button" className="icon" disabled={!name} aria-label="Change name" title="Change name" onClick={() => setDraft(name)}><Icon name="pencil" /></button>
       {draft !== null && <NameDialog server={server} current={draft} onSaved={setName} onClose={() => setDraft(null)} />}
-      <button type="button" onClick={leave}><Icon name="logout" />Sign out</button> {note}
+      <button type="button" className="icon" aria-label="Sign out" title="Sign out" onClick={leave}><Icon name="logout" /></button>
+      {note && <span role="status">{note}</span>}
     </div>
   )
 }

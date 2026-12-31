@@ -8,7 +8,7 @@ import { parseTypedMove } from '../engine/entry.js'
 import { runReview } from '../engine/review.js'
 import { parseSquare, squareName, QUEEN } from '../engine/constants.js'
 import { PUZZLES, cleanPuzzleStats, cleanTheme, judgeMove, pickPuzzle, recordGaveUp, recordMistake, recordSolved, uciToMove } from '../puzzles/puzzles.js'
-import { cleanAppearance } from '../ui/appearance.js'
+import { cleanAppearance, upgradeLook, LOOK } from '../ui/appearance.js'
 import { openingFor } from '../engine/openings.js'
 import { START_FEN, WHITE, BLACK, F_KCASTLE, F_QCASTLE, F_PROMO } from '../engine/constants.js'
 import { levelById } from '../engine/levels.js'
@@ -20,7 +20,7 @@ import { cleanStats, emptyStats, outcomeFor, recordResult, statsFromArchive } fr
 
 export { TIME_CONTROLS, tcById }
 
-export const DEFAULT_SETTINGS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, mode: 'dark', effects: true, premoves: true, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
+export const DEFAULT_SETTINGS = { look: LOOK, theme: 'dusk', pieceSet: 'classic', outlinePieces: false, mode: 'dark', effects: true, premoves: true, sound: true, hints: true, coords: true, evalBar: false, autoFlip: false }
 export const DEFAULT_SETUP = { mode: 'computer', color: 'w', level: 3, tcId: 'rapid-10' }
 
 export const HINTS_PER_SIDE = 3
@@ -72,7 +72,7 @@ export function useChessApp() {
   const [shared] = useState(readShared)
   const sharedGame = shared && shared.game ? shared.game : null
   const [boot] = useState(() => (sharedGame ? null : restoreActive()))
-  const [settings, setSettings] = useState(() => cleanAppearance({ ...DEFAULT_SETTINGS, ...load('settings', {}) }, DEFAULT_SETTINGS))
+  const [settings, setSettings] = useState(() => cleanAppearance({ ...DEFAULT_SETTINGS, ...upgradeLook(load('settings', {})) }, DEFAULT_SETTINGS))
   const [setup, setSetup] = useState(() => ({ ...DEFAULT_SETUP, ...load('setup', {}) }))
   const [game, setGame] = useState(() => (boot ? boot.game : sharedGame || new Game()))
   const [session, setSession] = useState(() => (boot ? boot.session : sharedGame ? analysisSession(sharedGame) : null))

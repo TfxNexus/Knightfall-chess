@@ -1,7 +1,7 @@
 # Project scope: Knightfall
 
 ## Vision
-A polished chess.com style app that runs entirely in the browser and shows engine work written from scratch. Also a portfolio piece.
+A polished chess app with its own identity (dusk, D-021) that runs entirely in the browser and shows engine work written from scratch. Also a portfolio piece.
 
 ## Design pillars
 1. **Correct rules first**, proven by perft.
@@ -17,7 +17,7 @@ Computer play (5 levels) and pass and play, full rules, clocks, move list and hi
 Payments, copying any chess site's assets or branding.
 
 ## Larger ideas (need a decision first)
-Endgame tablebases.
+See *Later* in `ROADMAP.md`.
 
 Online play, accounts, ratings, matchmaking and profiles are built (M5 to M11, D-015 to D-018).
 

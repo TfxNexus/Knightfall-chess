@@ -29,7 +29,7 @@ function Rush({ settings }) {
   }
   return (
     <>
-      <p className="kf-scoreline"><b>{run?.score ?? 0}</b> solved <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b> left <b>{best}</b> best</p>
+      <p className="kf-scoreline"><span>solved <b>{run?.score ?? 0}</b></span><span>time left <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b></span><span>best <b>{best}</b></span></p>
       {run && left > 0
         ? <Drill key={run.order[run.at].id} drill={run.order[run.at]} settings={settings} onSolved={() => next(1)} onWrong={() => next(0)} />
         : <><p>Solve as many puzzles as you can in 3 minutes. A wrong move skips to the next one.</p><button type="button" className="kf-cta" onClick={start}>{run ? 'Play again' : 'Start Rush'}</button></>}
@@ -63,7 +63,7 @@ export function Train({ archive, settings }) {
   const openings = useMemo(() => openingDrills(), [])
   const mistakes = useMemo(() => mistakeDrills(archive), [archive])
   return (
-    <section className="kf-card kf-train">
+    <section className="kf-train">
       <div className="kf-seg" role="radiogroup" aria-label="Training mode">
         {MODES.map(([id, label, icon]) => <button key={id} type="button" role="radio" aria-checked={mode === id} className={mode === id ? 'on' : ''} onClick={() => setMode(id)}><Icon name={icon} />{label}</button>)}
       </div>

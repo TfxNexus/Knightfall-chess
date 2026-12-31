@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { THEMES, PIECE_SETS, cleanAppearance } from '../src/ui/appearance.js'
+import { THEMES, PIECE_SETS, LOOK, cleanAppearance, upgradeLook } from '../src/ui/appearance.js'
 import { PIECE_SHAPES } from '../src/ui/pieceSets.jsx'
 
 const css = readFileSync('src/chess.css', 'utf8')
@@ -9,7 +9,7 @@ const defaults = { theme: 'green', pieceSet: 'classic', outlinePieces: false }
 describe('themes', () => {
   it('has a CSS rule for every theme the settings panel offers', () => {
     for (const [id] of THEMES) {
-      if (id === 'green') continue // the default colours live on .kf itself
+      if (id === 'dusk') continue // the default colours live on .kf itself
       expect(css, id).toContain(`.kf[data-theme='${id}']`)
     }
   })
@@ -39,6 +39,19 @@ describe('piece sets', () => {
     const rules = css.split('\n').filter(l => /data-piece-style|\.kf-piece\[/.test(l))
     expect(rules.length).toBeGreaterThan(0)
     for (const l of rules) expect(l.startsWith('.kf'), l).toBe(true)
+  })
+})
+
+describe('upgradeLook', () => {
+  it('moves a save holding the old default board to Dusk once', () => {
+    expect(upgradeLook({ theme: 'green', sound: false })).toEqual({ look: LOOK, theme: 'dusk', sound: false })
+    expect(upgradeLook({ look: LOOK, theme: 'green' }).theme).toBe('green') // picked again later
+  })
+
+  it('leaves a chosen board alone and survives an empty save', () => {
+    expect(upgradeLook({ theme: 'walnut' }).theme).toBe('walnut')
+    expect(upgradeLook({})).toEqual({ look: LOOK })
+    expect(upgradeLook(null)).toEqual({ look: LOOK })
   })
 })
 

@@ -1,5 +1,5 @@
 import { Icon } from './Icon.jsx'
-import { LEVELS } from '../engine/levels.js'
+import { LEVELS, levelById } from '../engine/levels.js'
 import { TimeControls } from './TimeControls.jsx'
 import { Piece } from './pieces.jsx'
 
@@ -36,10 +36,11 @@ export function SetupPanel({ setup, onChange, onStart, onEditor, onResume }) {
               {LEVELS.map(l => (
                 <button key={l.id} type="button" role="radio" aria-checked={setup.level === l.id} className={setup.level === l.id ? 'on' : ''} onClick={() => onChange({ level: l.id })}>
                   <Piece type={RANKS[l.id - 1]} color="w" />
-                  <span><b>{l.name}</b><small>{l.blurb}</small></span>
+                  <span>{l.name}<span className="kf-sr"> {l.blurb}</span></span>
                 </button>
               ))}
             </div>
+            <p className="kf-note kf-levelnote" aria-hidden="true">{levelById(setup.level).blurb}.</p>
           </fieldset>
         </>
       )}

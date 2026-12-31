@@ -35,7 +35,7 @@ export function RatingGraph({ history, name = 'Rating', unit = 'rated games', em
   return (
     <figure className="kf-rgraph">
       <svg viewBox="0 0 300 112" role="img" aria-label={`${name} from ${history[0]} to ${history.at(-1)} over ${history.length} ${unit}`}>
-        <defs><linearGradient id="kf-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#81b64c" stopOpacity=".55" /><stop offset="1" stopColor="#81b64c" stopOpacity="0" /></linearGradient></defs>
+        <defs><linearGradient id="kf-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopOpacity=".55" /><stop offset="1" stopOpacity="0" /></linearGradient></defs>
         {[6, 56, 106].map(v => <line key={v} x1="4" x2="296" y1={v} y2={v} />)}
         <polygon points={`4,112 ${line} 296,112`} fill="url(#kf-fill)" />
         <polyline points={line} />

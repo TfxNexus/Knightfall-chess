@@ -30,6 +30,9 @@ src/engine/                       pure rules and search
 ## Build
 Vite builds to `dist/`; a small plugin then runs `scripts/pwa.js` to fill the service worker file list.
 
+## Styling
+One file, `src/chess.css`, scoped under `.kf`. The tokens come first (dark, then the light theme, then board themes), followed by shared controls, then one block per page, then the breakpoints at 1180, 960, 400 and 350px. See D-021.
+
 ## Online play
 `src/online/Root.jsx` routes `#online=<room>` to `OnlineGame.jsx`. `room.js` holds the pure rules, shared with `server/worker.js`. The client sends `join`, `tc`, `move` and `resign`; the server answers with the whole `state` or an `error`.
 

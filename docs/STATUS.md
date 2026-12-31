@@ -1,31 +1,31 @@
 # Status
 
-_Last reviewed: 2026-12-27._
+_Last reviewed: 2027-01-01._
 
 ## Verified
 
-- `npm run lint` clean.
-- `npm test`: all tests pass (39 files, 295 tests, about 7 minutes).
-- `npm run build` succeeds.
+- `npm run lint`, `npm test` (39 files) and `npm run build` pass, and so do the three browser tests.
+- The Dusk redesign (M17) was checked in Chromium at 1440, 1024, 768, 390 and 320px, dark and light: every page, a computer game, a review, the board editor, Puzzle Rush, the tour, the dialogs and an online game.
+- Two browser pages played a guest game through a local `wrangler dev`: moves, clocks, resignation and the result window.
+- The rating pool upgrade (D-020) was rehearsed on `wrangler dev`: a rated game on the old server, then the new server on the same data. Ratings carried into every pool and a blitz game moved only Blitz.
 - Owner confirmed online play and matchmaking (up to M9) work.
 
 ## Not verified
 
-- The new profile dashboard, M10, M11 and the 2026-12-23 audit fixes have not been checked in a real browser.
-- The changes in `server/` need a redeploy and were not run on `wrangler dev`.
-- The service worker fix is covered by the existing tests only.
-- Rating pools (D-020) are unit tested with fake storage only: not run on `wrangler dev`, not deployed, not checked in a browser.
+- Signing in with a real Google or GitHub account in the new look. The account bar, profile and leaderboard were checked with local test players only.
+- Safari, Firefox and a real phone. All checks above used Chromium.
+- Premoves, claiming a win and real sign-in pictures with two real devices.
 
 ## Known issues
 
 1. Many puzzles have no tactic tag. No puzzle is tagged skewer.
 2. Master scores only 57% against Strong (20 games), too few to separate them.
 3. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
-4. M12 (premoves, history, win claim) has not been tried with two real devices.
+4. On the leaderboard, players carried over from the single rating show no question mark until their next rated game.
 
-## Next up (proposed)
+## Next up
 
-Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md`, then confirm the browser tests pass in CI to close M16.
+The *Now* list in `ROADMAP.md`, then M18.
 
 ## Session log
 
@@ -54,3 +54,4 @@ Deploy (`docs/WORKFLOW.md`), run the manual check in *Open items* of `ROADMAP.md
 | 2026-12-23 | Code audit: fixed saved-game loss, rematch from custom positions, forced-move analysis, service worker caching, server retry handling and more. Docs and roadmap brought up to date. |
 | 2026-12-25 | Replaced puzzle p033 with p101 and added a test that every one-move material puzzle has a clearly best move. |
 | 2026-12-27 | Rating pools (D-020): Bullet, Blitz and Rapid ratings, K 48 for the first 15 games in a pool, migration from the single rating, per-pool leaderboard and profile tabs. Unit tested and pushed to main; server and site not redeployed. |
+| 2027-01-01 | M17 Dusk redesign (D-021), new icon and share image, jsdom upgrade. Rating pool upgrade rehearsed locally. Roadmap rewritten as M18 to M21. |

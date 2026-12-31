@@ -38,7 +38,7 @@ describe('appearance settings', () => {
   it('ignores an unknown saved theme', () => {
     localStorage.setItem('knightfall:settings', JSON.stringify({ theme: 'neon', pieceSet: 'gothic' }))
     const { container } = render(<ChessApp />)
-    expect(root(container)).toHaveAttribute('data-theme', 'green')
+    expect(root(container)).toHaveAttribute('data-theme', 'dusk')
     expect(root(container)).toHaveAttribute('data-pieces', 'classic')
   })
 })

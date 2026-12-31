@@ -6,7 +6,7 @@
 
 ![Knightfall screenshot](docs/screenshot.png)
 
-A chess.com style chess app that runs entirely in the browser. The rules engine, the search
+A chess app with its own look that runs entirely in the browser. The rules engine, the search
 algorithm, the piece artwork and the sound effects are all written from scratch. The only runtime
 dependencies are React and React DOM.
 
@@ -24,7 +24,7 @@ dependencies are React and React DOM.
 - Share link: copy a URL that holds the whole game in its hash, so anyone can open the exact game in the analysis board. No server involved
 - Stats tab: win, loss and draw record per difficulty, kept on this device
 - Keyboard move entry: type e4, Nf3, O-O or e7e8q into the move field (press / to jump to it). A screen reader live region announces every move in plain words, including while stepping through history
-- Eight board themes (including high contrast), two original piece sets (Classic and Flat) and a thin outline style for either set
+- Nine board themes (including high contrast), three original piece sets (Classic, Flat and Geometric), a thin outline style, and dark and light app themes
 - Installable PWA: works offline after the first visit and can be added to a home screen. A small service worker is written by hand and its file list is filled in at build time by `scripts/pwa.js`
 - Stronger engine: a small opening book (levels Club and up), evaluation with mobility, king safety, rooks and endgame terms, and time management that budgets the clock in timed games
 - Measured difficulty: `npm run bench:levels` plays the five levels against each other, and the README table shows the results

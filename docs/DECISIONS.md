@@ -89,3 +89,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** (owner asked for it) Separate Elo ratings for Bullet, Blitz and Rapid. K is 48 for a player's first 15 rated games in a pool, then 32, and each player's change uses their own K. A rating under 15 games is shown with a question mark.
 - **Reason:** One shared rating mixed very different strengths, and new players took too long to reach their level.
 - **Consequences:** Games between a new and an established player are not zero-sum. Accounts and the leaderboard from before this are migrated on first read: every pool starts from the old rating and game count. The old `rating` key is kept but no longer used. The server must be redeployed with the site.
+
+## D-021: The app has its own look, called Dusk
+- **Decision:** (owner asked for it) The name is taken literally: nightfall. Petrol and apricot tokens, a top bar, the board on the right, a serif for headings, clocks and moves, and a home picture drawn from our own pieces (`Skyline.jsx`). Only system fonts are used.
+- **Reason:** The green board, warm grey panels, 3D green buttons and icon sidebar read as a copy of chess.com, which the project scope rules out.
+- **Consequences:** Colours are tokens at the top of `chess.css`; themes replace tokens and nothing else. Apricot marks the one next action, green and rose mean win and loss only. `LOOK` in `appearance.js` moves devices with the old default board to Dusk once.

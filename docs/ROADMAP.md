@@ -1,6 +1,46 @@
 # Roadmap
 
-Last updated 2026-12-27. M1 to M11 are built. What is left of them is listed under *Open items*. M12 onwards is proposed: the owner sets the order.
+Last updated 2027-01-01. M1 to M17 are built. The order below is a recommendation: finish *Now* first, then take milestones from the top. The owner can reorder them.
+
+Each milestone should pass one question: does it make the app more correct, more useful to a returning player, or a better show of the from-scratch engine? More themes and piece sets do not, so they are not planned.
+
+## Now: confirm what is live
+
+- [ ] **Owner:** play one rated game between two devices with two accounts: moves, premove, step back, rematch. **Done when:** both players see it in their history and only that speed's rating moved.
+- [ ] **Owner:** open your profile. **Done when:** your old rating shows in Bullet, Blitz and Rapid.
+- [ ] Show the provisional mark on the leaderboard for players carried over from the single rating. Today it appears only after their next rated game.
+
+## Next
+
+### M18: Engine room (what makes this app different)
+No big chess site shows its engine being built. This one can.
+- [ ] While the computer thinks, show depth, positions searched and the line it expects. **Done when:** it can be turned off and never slows the search measurably.
+- [ ] A page that explains the engine with live examples: move generation, pruning, evaluation terms for the current position. **Done when:** a visitor can change a position and see the evaluation split into its parts.
+
+### M19: A fairer ladder
+- [ ] Widen the gap between Strong and Master (57% over 20 games is too close). **Done when:** Master scores at least 65% over 200 games.
+- [ ] Re-run `npm run bench:levels` for every neighbouring pair with enough games to separate them. **Done when:** the README table states the number of games and the margin of error.
+
+### M20: Keep players coming back
+- [ ] Back up and restore everything on this device (games, stats, puzzles, settings) as one file. Today clearing the browser loses it all. **Done when:** a file from one browser restores in another and a damaged file is refused.
+- [ ] Grow to 300 puzzles, including skewers. Puzzle Rush runs through the same 100. **Done when:** every puzzle passes the existing proof tests.
+- [ ] Bring back missed puzzles after 1, 3 and 7 days. **Done when:** a missed puzzle returns on the right day and leaves after three clean solves.
+- [ ] Daily puzzle streak on the home page.
+
+### M21: Safe to keep changing
+- [ ] Split CI: the puzzle proofs in their own job beside the rest. **Done when:** a normal push gets its answer in under 3 minutes.
+- [ ] A browser test that plays an online game between two pages against a local `wrangler dev`. **Done when:** it runs in CI.
+- [ ] Split `useChessApp.js` (over 800 lines) into game, clock, puzzle and storage hooks. **Done when:** no file is over 400 lines and no test changed.
+- [ ] Upgrade ESLint 10, Vitest 5 and jest-dom 8, one at a time.
+- [ ] Limit how often one address can open rooms or join the queue. **Done when:** a flood is refused and normal play is not.
+
+## Later (each needs a decision first)
+- Spectating a live game by link. Mostly server work; the room already broadcasts its state.
+- Chess960. Touches castling, FEN and the hash, so perft must cover it first.
+- Endgame tablebases, small ones only (up to 4 pieces), to stay offline.
+
+## Known limits
+The server blocks illegal moves but cannot reliably detect a player using a chess engine.
 
 ## Done
 
@@ -10,51 +50,16 @@ Last updated 2026-12-27. M1 to M11 are built. What is left of them is listed und
 | M2 Strength | Better evaluation, level benchmark re-run |
 | M3 One source of truth | The portfolio frames the live app (D-011) |
 | M4 Daily puzzle | One puzzle per local date, no server |
-| M5 Online multiplayer | Relay server, invite links, reconnect. Owner confirmed online play works |
+| M5 Online multiplayer | Relay server, invite links, reconnect |
 | M6 Server clocks | Server keeps time, host picks the time control, flag falls |
 | M7 Accounts | Google and GitHub sign-in with a display name; guests can still play by link |
-| M8 Elo | Server-side ratings, first-move abort. Since 2026-12-27: a rating per speed and a new-player period (D-020) |
-| M9 Matchmaking | Rating-based queue. Owner confirmed pairing works |
+| M8 Elo | Server-side ratings per speed with a new-player period (D-020), first-move abort |
+| M9 Matchmaking | Rating-based queue |
 | M10 Online extras | Leaderboard, online history, draw offers, rematch, result window |
 | M11 Profiles | Profile pictures and public player pages |
-
-Known limit: the server blocks illegal moves but cannot reliably detect a player using a chess engine.
-
-## Open items
-
-- [ ] Redeploy the server and site, then check M10, M11 and the 2026-12-23 fixes in a real browser. **Done when:** two devices play a rated game, rematch, and see it in history.
-- [x] Replace or re-check puzzle p033, which no longer passes the miner's "clearly best move" margin. **Done when:** every material puzzle passes `buildPuzzle`.
-- [ ] Deploy the rating pools (D-020), then check in a real browser that an old account keeps its rating in every pool, a new account shows a provisional mark, and a blitz game changes only the Blitz rating. **Done when:** all three are seen on the live site.
-- [ ] Widen the gap between Strong and Master. **Done when:** a larger benchmark shows Master clearly ahead.
-
-## Proposed
-
-### M12: Online polish
-- [x] Move, capture and check sounds, captured pieces, typed moves and move announcements online.
-- [x] Right-click arrows and last-move history stepping during and after online games. **Done when:** a player can step back without losing their place in the live game.
-- [x] Premoves online. **Done when:** a queued move is sent the moment the turn arrives, if still legal.
-- [x] "Opponent disconnected" countdown that lets the other player claim the win. **Done when:** the server, not the client, decides the claim.
-
-### M13: Player progress
-- [x] Rating graph on the profile page, drawn as inline SVG. **Done when:** it matches the deltas in recent games.
-- [x] Accuracy trend and most-played openings from saved games. **Done when:** shown in the Stats tab with no server.
-- [x] Online achievements on the profile page.
-- [x] Device achievements (10 puzzle streak, beat Master). **Done when:** they survive a reload and are validated on load.
-
-### M14: Training
-- [x] Puzzle Rush: solve as many as you can in 3 minutes. **Done when:** best score is kept on this device.
-- [x] Retry my mistakes: turn blunders from a game review into puzzles. **Done when:** the position and best move can be replayed.
-- [x] Opening trainer built on the ECO table. **Done when:** a chosen line can be drilled from either side.
-
-### M15: Look and feel
-- [x] Light app theme alongside the dark one. **Done when:** all tabs stay readable.
-- [x] Capture and checkmate animations with a setting to turn them off. **Done when:** `prefers-reduced-motion` disables them.
-- [x] A third original piece set.
-
-### M16: Sharing and polish
-- [x] Download a game as an animated replay. **Done when:** the file plays outside the app.
-- [x] First-visit tour of the pages. **Done when:** it can be skipped and never returns.
-- [ ] Browser end-to-end tests (written and passing locally, not yet seen in CI) for routing, replay and training. **Done when:** they run in CI.
-
-## Later
-Endgame tablebases. Spectating. Chess960.
+| M12 Online polish | Sounds, typed moves, arrows, history stepping, premoves, claiming a win when the opponent leaves |
+| M13 Player progress | Rating graph, accuracy trend, openings, achievements |
+| M14 Training | Puzzle Rush, retry my mistakes, opening trainer |
+| M15 Look and feel | Light theme, capture and mate effects, Geometric pieces |
+| M16 Sharing and polish | Animated replay download, first-visit tour, browser tests running in CI |
+| M17 Dusk redesign | Own visual identity, new layout, phone setup, icon and share image (D-021) |

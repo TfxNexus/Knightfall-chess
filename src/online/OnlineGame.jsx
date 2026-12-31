@@ -8,7 +8,7 @@ import { ResultModal } from './ResultModal.jsx'
 import { shareUrl } from '../share.js'
 import { TimeControls } from '../ui/TimeControls.jsx'
 import { PieceSetContext } from '../ui/pieceSet.js'
-import { cleanAppearance } from '../ui/appearance.js'
+import { cleanAppearance, upgradeLook } from '../ui/appearance.js'
 import { load, save } from '../storage.js'
 import { playSound } from '../sound.js'
 import { MoveInput } from '../ui/MoveInput.jsx'
@@ -22,7 +22,7 @@ import { Position } from '../engine/position.js'
 import { ReplayBar } from '../ui/ReplayBar.jsx'
 import { seatToken, session } from './account.js'
 
-const DEFAULTS = { theme: 'green', pieceSet: 'classic', outlinePieces: false, sound: true, mode: 'dark', effects: true, hints: true, coords: true, premoves: true }
+const DEFAULTS = { theme: 'dusk', pieceSet: 'classic', outlinePieces: false, sound: true, mode: 'dark', effects: true, hints: true, coords: true, premoves: true }
 const NAMES = { w: 'White', b: 'Black' }
 
 export function OnlineGame({ server, room }) {
@@ -39,7 +39,7 @@ export function OnlineGame({ server, room }) {
   const [premove, setPremove] = useState(null)
   const queued = useRef(null) // the same premove, readable from the socket handler
   const queue = p => { queued.current = p; setPremove(p) }
-  const [look] = useState(() => cleanAppearance({ ...DEFAULTS, ...load('settings', {}) }, DEFAULTS))
+  const [look] = useState(() => cleanAppearance({ ...DEFAULTS, ...upgradeLook(load('settings', {})) }, DEFAULTS))
 
   useEffect(() => {
     let timer, done = false, wait = 1000

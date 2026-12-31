@@ -19,7 +19,7 @@ export function replaySvg(pgn, seconds = 1) {
   const game = Game.fromPgn(pgn)
   const fens = [game.startFen, ...game.history.map(h => h.fen)]
   const total = fens.length * seconds
-  const squares = Array.from({ length: 64 }, (_, i) => `<rect x="${(i % 8) * SIZE}" y="${Math.floor(i / 8) * SIZE}" width="${SIZE}" height="${SIZE}" fill="${(i + Math.floor(i / 8)) % 2 ? '#769656' : '#eeeed2'}"/>`).join('')
+  const squares = Array.from({ length: 64 }, (_, i) => `<rect x="${(i % 8) * SIZE}" y="${Math.floor(i / 8) * SIZE}" width="${SIZE}" height="${SIZE}" fill="${(i + Math.floor(i / 8)) % 2 ? '#56808d' : '#e6dccb'}"/>`).join('')
   const frames = fens.map((fen, i) => `<g class="frame" style="animation-delay:${i * seconds}s">${pieces(fen)}</g>`).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480">
 <style>text{font-size:46px;text-anchor:middle;paint-order:stroke;stroke-width:2}.w{fill:#fff;stroke:#222}.b{fill:#222;stroke:#ddd}

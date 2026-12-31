@@ -25,6 +25,7 @@ import { useRoute } from './useRoute.js'
 import { ReplayBar } from './ui/ReplayBar.jsx'
 import { Train } from './ui/Train.jsx'
 import { MoveFx } from './ui/MoveFx.jsx'
+import { Skyline } from './ui/Skyline.jsx'
 import './chess.css'
 
 export const APP_NAME = 'Knightfall'
@@ -42,12 +43,15 @@ function statusLine(app) {
   return `${game.turn === WHITE ? 'White' : 'Black'} to move`
 }
 
+const PageHead = ({ title, children }) => <header className="kf-pagehead"><h2>{title}</h2><p>{children}</p></header>
+
 export default function ChessApp({ embedded = false, friend = null, account = null, rated = null, community = null, profile = null }) {
   const app = useChessApp()
   const { settings, setup, session, game, phase, mode, orientation, actions } = app
   const [route, setTab] = useRoute()
   const tab = route.tab === 'profile' && !profile ? 'play' : route.tab
   const watching = tab === 'games' && route.id
+  const home = tab === 'play' && phase === 'setup' && mode !== 'puzzle'
   const [editor, setEditor] = useState(null) // { fen } while the board editor is open
   const [confirm, setConfirm] = useState(null)
   const [statsView, setStatsView] = useState('computer')
@@ -109,7 +113,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
   return (
     <div className={`kf${embedded ? ' embedded' : ''}`} data-mode={settings.mode} data-theme={settings.theme} data-pieces={settings.pieceSet} data-piece-style={settings.outlinePieces ? 'outline' : 'solid'} data-eval={showEval ? 'on' : 'off'}>
       <PieceSetContext.Provider value={settings.pieceSet}>
-      <nav className="kf-side" aria-label="Main">
+      <nav className="kf-top" aria-label="Main">
         {!embedded && (
           <div className="kf-home">
             <Piece type="n" color="w" className="kf-logo" />
@@ -126,7 +130,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
         {!embedded && account}
       </nav>
 
-      <div className="kf-layout">
+      <div className={`kf-layout${home && !editor ? ' home' : ''}`}>
         {editor ? (
           <BoardEditor
             initialFen={editor.fen}
@@ -139,10 +143,10 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
         ) : tab === 'profile' && profile ? (
           <main className="kf-profilepage">{cloneElement(profile, { local: { stats: app.stats, puzzles: app.puzzleStats } })}</main>
         ) : tab === 'train' ? (
-          <main className="kf-profilepage"><Train archive={app.archive} settings={settings} /></main>
+          <main className="kf-profilepage"><PageHead title="Training room">Race the clock, replay your own mistakes, or drill an opening until it sticks.</PageHead><Train archive={app.archive} settings={settings} /></main>
         ) : tab === 'games' && !route.id ? (
           <main className="kf-profilepage">
-            <h2>Your games</h2>
+            <PageHead title="Your games">Every finished game is kept on this device. Watch it again, or have the engine review it.</PageHead>
             <GamesPanel
               archive={app.archive}
               game={game}
@@ -159,14 +163,15 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
           </main>
         ) : tab === 'stats' ? (
           <main className="kf-profilepage">
-            {tab === 'stats' && community && (
+            <PageHead title="Your progress">How you are doing against the computer and online.</PageHead>
+            {community && (
               <div className="kf-seg kf-statseg" role="radiogroup" aria-label="Stats view">
                 {[['computer', 'Vs computer'], ['online', 'Online']].map(([id, label]) => (
                   <button key={id} type="button" role="radio" aria-checked={statsView === id} className={statsView === id ? 'on' : ''} onClick={() => setStatsView(id)}>{label}</button>
                 ))}
               </div>
             )}
-            {tab === 'stats' && (community && statsView === 'online' ? community : <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} archive={app.archive} puzzles={app.puzzleStats} />)}
+            {community && statsView === 'online' ? community : <StatsPanel stats={app.stats} onReset={() => setConfirm('stats')} archive={app.archive} puzzles={app.puzzleStats} />}
           </main>
         ) : (<>
         <section className="kf-stage" aria-label="Game board">
@@ -215,17 +220,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
         </section>
 
         <aside className="kf-panel">
-          {tab === 'play' && phase === 'setup' && mode !== 'puzzle' && (
-            <div className="kf-hero">
-              <div className="kf-banner">
-                <h1>Your move.</h1>
-                <Piece type="n" color="w" />
-              </div>
-              {rated}
-              {friend}
-              <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}><Icon name="bulb" size={22} />Solve puzzles</button>
-            </div>
-          )}
+          {home && <Skyline><h1>Your move.</h1></Skyline>}
           <div className="kf-status" role="status" aria-live="polite">{tab === 'play' ? statusLine(app) : ''}</div>
 
           <div className="kf-tabbody">
@@ -256,7 +251,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
             ))}
             {watching && (
               <>
-                <button type="button" onClick={() => setTab('games')}>← All games</button>
+                <button type="button" className="kf-back" onClick={() => setTab('games')}><Icon name="prev" />All games</button>
                 <MovePanel
                   game={game} shownPly={app.shownPly} phase={phase} mode={mode} opening={opening}
                   canUndo={false} onGoTo={actions.goTo} onFlip={actions.flip} onUndo={actions.undo}
@@ -286,6 +281,13 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
             )}
             {tab === 'settings' && <SettingsPanel settings={settings} onChange={actions.updateSettings} />}
           </div>
+          {home && (
+            <div className="kf-people">
+              {rated}
+              {friend}
+              <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}><Icon name="bulb" />Solve puzzles</button>
+            </div>
+          )}
         </aside>
         </>)}
       </div>
