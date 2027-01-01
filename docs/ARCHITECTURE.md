@@ -32,6 +32,9 @@ A `best` request with `watch: true` also reports each finished depth (`{depth, n
 ## Build
 Vite builds to `dist/`; a small plugin then runs `scripts/pwa.js` to fill the service worker file list.
 
+## Explaining the engine
+`explain(pos)` in `evaluate.js` runs the normal evaluation with a `parts` object that collects what each idea adds, so the page can never disagree with the search. A new evaluation term must also add to a part; a test checks that the parts add up. The page (`#engine`, `src/ui/Explainer.jsx`) is the board editor with its `panel` prop. Its search demo is the `explore` request, which also counts the unpruned tree (`tree.js`, capped at a million).
+
 ## Styling
 One file, `src/chess.css`, scoped under `.kf`. The tokens come first (dark, then the light theme, then board themes), followed by shared controls, then one block per page, then the breakpoints at 1180, 960, 400 and 350px. See D-021.
 

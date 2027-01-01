@@ -221,8 +221,8 @@ html:has(.kf[data-mode='light']:not(.embedded)) { background: #e4ebed; }
 .kf-coord { position: absolute; font-size: clamp(9px, calc(var(--bsize) * 0.02), 13px); font-weight: 700; line-height: 1; pointer-events: none; z-index: 1; }
 .kf-coord.rank { top: 5%; left: 5%; }
 .kf-coord.file { bottom: 5%; right: 5%; }
-.kf-sq.light .kf-coord { color: color-mix(in srgb, var(--sq-dark) 75%, #000); }
-.kf-sq.dark .kf-coord { color: var(--sq-light); }
+:is(.kf-sq, .kf-esq).light .kf-coord { color: color-mix(in srgb, var(--sq-dark) 75%, #000); }
+:is(.kf-sq, .kf-esq).dark .kf-coord { color: var(--sq-light); }
 
 .kf-pieces { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .kf-pc { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; }
@@ -436,6 +436,31 @@ html:has(.kf[data-mode='light']:not(.embedded)) { background: #e4ebed; }
 .kf-fieldset input { accent-color: var(--kf-accent); }
 .kf-fenform { display: flex; flex-direction: column; gap: 8px; }
 
+/* the page that explains the evaluation: the board stays in view while the panel scrolls with the page */
+.kf-layout.explain .kf-panel { height: auto; }
+.kf-layout.explain .kf-stage { position: sticky; top: calc(var(--nav-h) + 12px); }
+.kf-explain { display: flex; flex-direction: column; gap: 18px; }
+.kf-explain h2 { margin-bottom: 6px; font-size: 28px; }
+.kf-explain .kf-field p { margin-top: 6px; }
+.kf-explain-total { display: flex; align-items: center; gap: 16px; }
+.kf-explain-total strong { font: 600 44px/1 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+.kf-explain-total span { font-weight: 600; }
+.kf-explain small { display: block; color: var(--kf-muted); font-size: 13px; font-weight: 400; line-height: 1.35; }
+.kf-explain table { width: 100%; border-collapse: collapse; }
+.kf-explain tr { border-top: 1px solid var(--kf-line); }
+.kf-explain th { padding: 8px 0; text-align: left; font-weight: 600; }
+.kf-explain td { width: 54px; text-align: right; font: 600 17px var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+.kf-explain td.bar { position: relative; width: 92px; background: linear-gradient(var(--kf-muted), var(--kf-muted)) center / 1px 18px no-repeat; }
+.kf-explain td.bar i { position: absolute; top: calc(50% - 5px); height: 10px; transition: width 0.2s; }
+.kf-explain td.bar i.white { left: 50%; border-radius: 0 3px 3px 0; background: var(--kf-accent); }
+.kf-explain td.bar i.black { right: 50%; border-radius: 3px 0 0 3px; background: var(--sq-dark); }
+.kf-explain tr.zero td { color: var(--kf-muted); }
+.kf-explain-search { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; border-top: 1px solid var(--kf-line); }
+.kf-explain-search p { font-size: 14px; }
+.kf-explain-search dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 10px; }
+.kf-explain-search dt { color: var(--kf-muted); font-size: 13px; }
+.kf-explain-search dd { margin: 0; font: 600 22px/1.2 var(--serif); font-variant-numeric: tabular-nums lining-nums; }
+
 /* ---------- full pages ---------- */
 .kf-profilepage { flex: 1; min-width: 0; width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 28px; padding: 20px 0 32px; }
 .kf-pagehead h2 { font-size: 36px; }
@@ -619,6 +644,7 @@ html:has(.kf[data-mode='light']:not(.embedded)) { background: #e4ebed; }
   .kf-layout { flex-direction: column; align-items: center; gap: 12px; padding: 8px 12px 16px; }
   /* choosing a game needs no empty board above it */
   .kf-layout.home .kf-stage { display: none; }
+  .kf-layout.explain .kf-stage { position: static; }
   .kf-panel { width: calc(var(--bsize) + var(--eval-w)); height: auto; min-height: 0; }
   .kf-layout.home .kf-panel { width: min(100%, 640px); }
   .kf-movelist { max-height: 200px; }

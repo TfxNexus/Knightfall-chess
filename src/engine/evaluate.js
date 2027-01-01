@@ -130,7 +130,8 @@ function pawnShield(b, ks, white, mine, theirs) {
 const PSQ = new Int16Array(32), PTY = new Int8Array(32), PWH = new Uint8Array(32)
 
 // Static evaluation in centipawns from the side to move's point of view.
-export function evaluate(pos) {
+// `parts` is optional: an object from `explain` that collects how much each idea adds for White.
+export function evaluate(pos, parts = null) {
   const b = pos.board
   let score = 0
   let npm = 0 // non-pawn material of both sides, decides the game phase
@@ -152,6 +153,10 @@ export function evaluate(pos) {
     if (type === KING) continue
     const v = VALUE[type] + PST[type][idx]
     score += white ? v : -v
+    if (parts) {
+      parts.material += white ? VALUE[type] : -VALUE[type]
+      parts.placement += white ? PST[type][idx] : -PST[type][idx]
+    }
     material[white ? 0 : 1] += VALUE[type]
     if (type !== PAWN && npieces < 32) {
       PSQ[npieces] = s; PTY[npieces] = type; PWH[npieces] = white ? 1 : 0; npieces++
@@ -173,6 +178,7 @@ export function evaluate(pos) {
     const idx = side === 0 ? (7 - (s >> 4)) * 8 + (s & 7) : (s >> 4) * 8 + (s & 7)
     const v = Math.round(KING_MID[idx] * phase + KING_END[idx] * (1 - phase))
     score += side === 0 ? v : -v
+    if (parts) parts.placement += side === 0 ? v : -v
   }
 
   // mobility, rooks on open files and attackers near each king
@@ -181,14 +187,18 @@ export function evaluate(pos) {
     const s = PSQ[i], type = PTY[i], white = PWH[i] === 1
     const sign = white ? 1 : -1
     const [typical, weight] = MOBILITY[type]
-    score += sign * (mobility(b, s, type, white) - typical) * weight
+    const room = sign * (mobility(b, s, type, white) - typical) * weight
+    score += room
+    if (parts) parts.activity += room
     if (type === ROOK) {
+      const before = score
       const own = pawnFiles[white ? 0 : 1][s & 7], enemy = pawnFiles[white ? 1 : 0][s & 7]
       if (!own) score += sign * (enemy ? ROOK_SEMI : ROOK_OPEN)
       // on the seventh rank a rook attacks pawns or boxes the king in
       const rank = white ? s >> 4 : 7 - (s >> 4)
       const theirKing = kingSq[white ? 1 : 0] >> 4
       if (rank === 6 && (pawnRanks[white ? 1 : 0].some(([, adv]) => adv === 1) || theirKing === (white ? 7 : 0))) score += sign * ROOK_SEVENTH
+      if (parts) parts.rooks += score - before
     }
     const ek = kingSq[white ? 1 : 0] // the king this piece is aiming at
     const dist = Math.max(Math.abs((s & 7) - (ek & 7)), Math.abs((s >> 4) - (ek >> 4)))
@@ -199,12 +209,15 @@ export function evaluate(pos) {
     const safety = pawnShield(b, kingSq[side], white, pawnFiles[side], pawnFiles[1 - side]) - danger[side]
     const v = Math.round(safety * phase)
     score += white ? v : -v
+    if (parts) parts.king += white ? v : -v
   }
 
   if (bishops[0] >= 2) score += 30
   if (bishops[1] >= 2) score -= 30
+  if (parts) parts.bishops = (bishops[0] >= 2 ? 30 : 0) - (bishops[1] >= 2 ? 30 : 0)
 
   // pawn structure
+  const beforePawns = score
   for (const side of [0, 1]) {
     const sign = side === 0 ? 1 : -1
     const mine = pawnFiles[side], theirs = pawnFiles[1 - side]
@@ -232,14 +245,26 @@ export function evaluate(pos) {
     }
   }
 
+  if (parts) parts.pawns = score - beforePawns
+
   // mop up: against a king with no pawns, push it to the edge and bring our own king closer
   for (const side of [0, 1]) {
     const other = 1 - side
     if (pawnRanks[other].length || material[side] - material[other] < 500) continue
     const k = kingSq[other]
     const fromCentre = Math.max(3 - (k & 7), (k & 7) - 4) + Math.max(3 - (k >> 4), (k >> 4) - 4)
-    score += (side === 0 ? 1 : -1) * (10 * fromCentre + 4 * (7 - distance(kingSq[0], kingSq[1])))
+    const push = (side === 0 ? 1 : -1) * (10 * fromCentre + 4 * (7 - distance(kingSq[0], kingSq[1])))
+    score += push
+    if (parts) parts.chase += push
   }
 
   return pos.turn === WHITE ? score : -score
+}
+
+// The same evaluation split into the ideas behind it, in centipawns from White's point of view.
+// The parts always add up to the score.
+export function explain(pos) {
+  const parts = { material: 0, placement: 0, activity: 0, rooks: 0, king: 0, bishops: 0, pawns: 0, chase: 0 }
+  const score = evaluate(pos, parts)
+  return { score: pos.turn === WHITE ? score : -score, parts }
 }

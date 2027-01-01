@@ -26,6 +26,8 @@ import { ReplayBar } from './ui/ReplayBar.jsx'
 import { Train } from './ui/Train.jsx'
 import { MoveFx } from './ui/MoveFx.jsx'
 import { Skyline } from './ui/Skyline.jsx'
+import { Explainer } from './ui/Explainer.jsx'
+import { EXAMPLES } from './ui/explainExamples.js'
 import { EngineRoom } from './ui/EngineRoom.jsx'
 import './chess.css'
 
@@ -131,13 +133,15 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
         {!embedded && account}
       </nav>
 
-      <div className={`kf-layout${home && !editor ? ' home' : ''}`}>
-        {editor ? (
+      <div className={`kf-layout${home && !editor ? ' home' : ''}${tab === 'engine' && !editor ? ' explain' : ''}`}>
+        {editor || tab === 'engine' ? (
           <BoardEditor
-            initialFen={editor.fen}
+            key={editor ? 'editor' : 'engine'}
+            initialFen={editor ? editor.fen : session && mode !== 'puzzle' ? app.viewPos.fen() : EXAMPLES[0].fen}
+            panel={editor ? null : (result, load) => <Explainer result={result} load={load} />}
             canStart={!(phase === 'playing' && mode !== 'analysis' && mode !== 'puzzle')}
             notify={actions.notify}
-            onClose={() => setEditor(null)}
+            onClose={() => { setEditor(null); if (tab === 'engine') setTab('play') }}
             onPlay={fen => { actions.startGame({ ...setup, mode: 'computer', fen }); setEditor(null); setTab('play') }}
             onAnalyse={fen => { const r = actions.importFen(fen); if (r.ok) { setEditor(null); setTab('play') } }}
           />
@@ -247,7 +251,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
                 onReview={actions.startReview}
                 onCancelReview={actions.cancelReview}
                 moveInput={{ onSubmit: actions.playTyped, inputRef: app.moveInputRef }}
-                engine={mode === 'computer' && <EngineRoom open={!!settings.engineRoom} onToggle={v => actions.updateSettings({ engineRoom: v })} thought={app.thought} thinking={app.aiToMove} />}
+                engine={mode === 'computer' && <EngineRoom open={!!settings.engineRoom} onToggle={v => actions.updateSettings({ engineRoom: v })} thought={app.thought} thinking={app.aiToMove} onExplain={() => setTab('engine')} />}
                 hint={{ enabled: mode === 'computer' || mode === 'local', available: app.hintInfo.available, left: app.hintInfo.left, onClick: actions.requestHint }}
               />
             ))}
@@ -288,6 +292,7 @@ export default function ChessApp({ embedded = false, friend = null, account = nu
               {rated}
               {friend}
               <button type="button" className="kf-daily" onClick={() => setTab('puzzles')}><Icon name="bulb" />Solve puzzles</button>
+              <button type="button" className="kf-daily" onClick={() => setTab('engine')}><Icon name="chart" />See how the engine scores</button>
             </div>
           )}
         </aside>

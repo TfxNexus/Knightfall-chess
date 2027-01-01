@@ -25,13 +25,13 @@ function body(thought, thinking) {
 }
 
 // What the computer is looking at while it searches. Not a live region: it changes many times a second.
-export function EngineRoom({ open, onToggle, thought, thinking }) {
+export function EngineRoom({ open, onToggle, thought, thinking, onExplain }) {
   return (
     <section className="kf-engine">
       <button type="button" aria-expanded={open} aria-controls="kf-engine-body" onClick={() => onToggle(!open)}>
         <Icon name="gear" />Engine room<Icon name="next" />
       </button>
-      <div id="kf-engine-body" hidden={!open}>{open && body(thought, thinking)}</div>
+      <div id="kf-engine-body" hidden={!open}>{open && <>{body(thought, thinking)}<button type="button" className="link" onClick={onExplain}>How does it score a position?</button></>}</div>
     </section>
   )
 }

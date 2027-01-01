@@ -16,7 +16,8 @@ const nameOf = letter => `${letter === letter.toUpperCase() ? 'White' : 'Black'}
 const squareName = i => FILES[i & 7] + (8 - (i >> 3))
 const pieceOf = letter => <Piece type={letter.toLowerCase()} color={letter === letter.toUpperCase() ? 'w' : 'b'} />
 
-export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, notify }) {
+// `panel(result, load)` replaces the heading, for a page that shows something about the position.
+export function BoardEditor({ initialFen, panel, canStart, onAnalyse, onPlay, onClose, notify }) {
   const init = useMemo(() => {
     try { return squaresFromFen(initialFen || START_FEN) } catch { return squaresFromFen(START_FEN) }
   }, [initialFen])
@@ -147,7 +148,7 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
         <div className="kf-boardline">
           <div className="kf-board-frame">
             <div className="kf-board kf-edit-board" ref={boardRef} role="group" aria-label="Board editor, 64 squares" onKeyDown={onKeyDown}>
-              {order.map(i => {
+              {order.map((i, k) => {
                 const dark = ((i & 7) + (i >> 3)) % 2 === 1
                 const letter = squares[i]
                 const lifted = ghost && ghost.from === i
@@ -162,6 +163,8 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
                     onFocus={() => setFocusIdx(i)}
                     onPointerDown={letter && tool === 'hand' ? e => startDrag(e, letter, i) : undefined}
                   >
+                    {k % 8 === 0 && <span className="kf-coord rank" aria-hidden="true">{8 - (i >> 3)}</span>}
+                    {k >= 56 && <span className="kf-coord file" aria-hidden="true">{FILES[i & 7]}</span>}
                     {letter && !lifted && pieceOf(letter)}
                   </button>
                 )
@@ -173,7 +176,7 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
 
       <aside className="kf-panel kf-editor">
         <div className="kf-editor-body">
-          <h3><Icon name="hand" />Board editor</h3>
+          {panel ? panel(result, load) : <h3><Icon name="hand" />Board editor</h3>}
           <p className="kf-note">Drag a piece from the tray onto the board, drag pieces around, or pick a piece and click squares. Drop a piece off the board to remove it. Arrow keys move between squares.</p>
 
           <div className="kf-tray" role="group" aria-label="Pieces">
@@ -222,7 +225,7 @@ export function BoardEditor({ initialFen, canStart, onAnalyse, onPlay, onClose, 
             {fenError && <p className="kf-error" role="alert">{fenError}</p>}
           </form>
 
-          {!result.ok && <p className="kf-error" role="alert">{result.message}</p>}
+          {!result.ok && !panel && <p className="kf-error" role="alert">{result.message}</p>}
           {result.ok && !canStart && <p className="kf-note" role="status">Finish or resign your current game first to play or analyse this position.</p>}
 
           <div className="kf-row">

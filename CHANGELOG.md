@@ -2,6 +2,13 @@
 
 History before these docs were added is in `git log`.
 
+## 2027-01-01 (How the engine scores)
+
+- New page that splits the engine's score into material, placement, activity, king safety, pawns, rooks, bishop pair and chasing the king. Move any piece and the score updates, with a note on what your change did. Six examples to try.
+- It also shows how few positions the engine looks at compared with every possible line.
+- Open it from the home page or from the Engine room during a game, where it starts with your position.
+- The board editor now shows coordinates.
+
 ## 2027-01-01 (Engine room)
 
 - New *Engine room* in games against the computer: open it to watch the depth, positions searched, score and expected line change while it thinks. It is closed at first and remembers your choice.

@@ -4,12 +4,13 @@ _Last reviewed: 2027-01-01._
 
 ## Verified
 
-- `npm run lint`, `npm test` (40 files) and `npm run build` pass, and so do the three browser tests.
+- `npm run lint`, `npm test` (41 files) and `npm run build` pass, and so do the three browser tests.
 - The Dusk redesign (M17) was checked in Chromium at 1440, 1024, 768, 390 and 320px, dark and light: every page, a computer game, a review, the board editor, Puzzle Rush, the tour, the dialogs and an online game.
 - Two browser pages played a guest game through a local `wrangler dev`: moves, clocks, resignation and the result window.
 - The rating pool upgrade (D-020) was rehearsed on `wrangler dev`: a rated game on the old server, then the new server on the same data. Ratings carried into every pool and a blitz game moved only Blitz.
 - Owner confirmed online play and matchmaking (up to M9) work.
 - The Engine room (M18, first half) in Chromium against Master, desktop dark and phone light.
+- The page that explains the evaluation (`#engine`) in Chromium at 1440, 1024, 390 and 320px. The split evaluation makes searches about 1.5% slower (one run) and searches the same positions.
 
 ## Not verified
 
@@ -26,7 +27,7 @@ _Last reviewed: 2027-01-01._
 
 ## Next up
 
-The *Now* list in `ROADMAP.md`, then the second half of M18: a page that explains the evaluation.
+The *Now* list in `ROADMAP.md`, then M19. M18 is done.
 
 ## Session log
 
@@ -57,3 +58,4 @@ The *Now* list in `ROADMAP.md`, then the second half of M18: a page that explain
 | 2026-12-27 | Rating pools (D-020): Bullet, Blitz and Rapid ratings, K 48 for the first 15 games in a pool, migration from the single rating, per-pool leaderboard and profile tabs. Unit tested and pushed to main; server and site not redeployed. |
 | 2027-01-01 | M17 Dusk redesign (D-021), new icon and share image, jsdom upgrade. Rating pool upgrade rehearsed locally. Roadmap rewritten as M18 to M21. Game server deployed with the rating pools. |
 | 2027-01-01 | M18, first half: the Engine room shows the computer's search live. |
+| 2027-01-01 | M18 finished: a page that splits the engine's score into its parts. |
