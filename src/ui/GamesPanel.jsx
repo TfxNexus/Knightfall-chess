@@ -5,15 +5,7 @@ import { Icon } from './Icon.jsx'
 import { resultBadge } from './format.js'
 import { levelById } from '../engine/levels.js'
 import { shareUrl, LONG_LINK } from '../share.js'
-
-function download(name, text, type = 'application/x-chess-pgn') {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
+import { download } from '../download.js'
 
 async function copy(text, notify, label) {
   try {

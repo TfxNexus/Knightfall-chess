@@ -1,5 +1,6 @@
 import { Icon } from './Icon.jsx'
 import { Piece } from './pieces.jsx'
+import { BackupPanel } from './BackupPanel.jsx'
 import { THEMES, PIECE_SETS } from './appearance.js'
 
 function Toggle({ id, label, hint, checked, onChange }) {
@@ -45,6 +46,7 @@ export function SettingsPanel({ settings, onChange }) {
       <Toggle id="kf-sound" label="Sound effects" checked={settings.sound} onChange={v => onChange({ sound: v })} />
       <Toggle id="kf-premoves" label="Premoves" hint="Queue a move while the computer is thinking" checked={settings.premoves} onChange={v => onChange({ premoves: v })} />
       <Toggle id="kf-autoflip" label="Flip board each turn" hint="In pass and play, face the player who is moving" checked={settings.autoFlip} onChange={v => onChange({ autoFlip: v })} />
+      <BackupPanel />
       <h3><Icon name="keyboard" />Shortcuts</h3>
       <dl className="kf-keys">
         <dt>← →</dt><dd>Step through moves</dd>

@@ -24,7 +24,7 @@ No big chess site shows its engine being built. This one can.
 - [ ] Soften the step from Casual to Club. Casual lost all 200 games, so a player who outgrows it hits a wall. **Done when:** every level scores between 75% and 95% against the one below, over 200 games.
 
 ### M20: Keep players coming back
-- [ ] Back up and restore everything on this device (games, stats, puzzles, settings) as one file. Today clearing the browser loses it all. **Done when:** a file from one browser restores in another and a damaged file is refused.
+- [x] Back up and restore games, stats, puzzle progress and settings as one file (Settings, *Backup*). A browser test moves a file between two browsers, and damaged files are refused.
 - [ ] Grow to 300 puzzles, including skewers. Puzzle Rush runs through the same 100. **Done when:** every puzzle passes the existing proof tests.
 - [ ] Bring back missed puzzles after 1, 3 and 7 days. **Done when:** a missed puzzle returns on the right day and leaves after three clean solves.
 - [ ] Daily puzzle streak on the home page.

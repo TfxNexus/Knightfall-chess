@@ -2,6 +2,11 @@
 
 History before these docs were added is in `git log`.
 
+## 2027-01-01 (Backup)
+
+- Settings has *Save backup* and *Restore backup* for finished games, stats, puzzle progress and settings. Sign-in and the game in progress are not included.
+- A damaged or foreign file is refused, and if the browser runs out of room everything is put back.
+
 ## 2027-01-01 (Level benchmark)
 
 - Fixed the benchmark that compares the computer levels: both sides shared one search memory, which made Strong look almost as good as Master. Master really scores 88% against Strong over 200 games.
