@@ -97,5 +97,10 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 
 ## D-022: The level benchmark gives each side its own search memory
 - **Decision:** `levels-match.js` uses one searcher per side. Results from before 2027-01-01 were thrown away and measured again, 200 games for each pair of neighbours.
-- **Reason:** Both sides shared one transposition table, so the weaker side reused the stronger side's deeper analysis, which never happens in the app. In a test at 5% of real time, Master scored 44% against Strong with a shared table and 88% with separate ones. The levels themselves were never changed.
+- **Reason:** Both sides shared one transposition table, so the weaker side reused the stronger side's deeper analysis, which never happens in the app. In a test at 5% of real time, Master scored 44% against Strong with a shared table and 88% with separate ones. The levels were not changed for this; D-023 tunes them.
 - **Consequences:** Start a new `--out` file after changing `LEVELS` or the engine: results at the same time scale are added together. Keep `--jobs` below the number of processor cores.
+
+## D-023: Even steps between the levels, with Beginner and Master fixed
+- **Decision:** (owner asked to fix the jump) Casual blunders less (5% instead of 8%), Club is slightly less exact (1% random moves) and Strong searches 4 half-moves instead of 5. Beginner and Master are unchanged. Hints use their own preset (`HINT_LEVEL`), equal to the old Strong.
+- **Reason:** Casual lost all 200 games against Club. Tuning only Casual and Club moved the wall to Club against Strong, because Beginner to Master spans more strength than four small steps can cover.
+- **Consequences:** Each step is still big, 94% to 99%. Smaller steps need a harder Beginner or a sixth level. Changing `LEVELS` means measuring again; only the pairings with a changed level need new games.

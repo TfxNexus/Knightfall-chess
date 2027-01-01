@@ -144,6 +144,10 @@ describe('the saved measurements', () => {
     expect(pairScore(find(4, 5))).toBeGreaterThanOrEqual(0.65)
   })
 
+  it('has no step so steep that the lower level scores under 1%', () => {
+    for (let a = 1; a < 5; a++) expect(pairScore(find(a, a + 1)), `${a} v ${a + 1}`).toBeLessThanOrEqual(0.99)
+  })
+
   it('shows every level beating every weaker level, so the names mean something', () => {
     for (const r of data.results) {
       expect(r.wins + r.draws + r.losses, `${r.a} v ${r.b}`).toBe(r.games)

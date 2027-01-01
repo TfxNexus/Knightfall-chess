@@ -2,6 +2,11 @@
 
 History before these docs were added is in `git log`.
 
+## 2027-01-01 (Even levels)
+
+- The step from Casual to Club is no longer a wall. Casual blunders less, and Club and Strong are slightly easier. Beginner and Master did not change.
+- Hints are as strong as before; they no longer depend on the Strong level.
+
 ## 2027-01-01 (Backup)
 
 - Settings has *Save backup* and *Restore backup* for finished games, stats, puzzle progress and settings. Sign-in and the game in progress are not included.

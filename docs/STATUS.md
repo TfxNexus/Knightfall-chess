@@ -11,7 +11,7 @@ _Last reviewed: 2027-01-01._
 - Owner confirmed online play and matchmaking (up to M9) work.
 - The Engine room (M18, first half) in Chromium against Master, desktop dark and phone light.
 - The page that explains the evaluation (`#engine`) in Chromium at 1440, 1024, 390 and 320px. The split evaluation makes searches about 1.5% slower (one run) and searches the same positions.
-- All ten level pairings measured again (200 games for neighbours, 30% time). Master scores 88% against Strong.
+- All ten level pairings measured again (200 games for neighbours, 30% time). The steps are 99%, 96%, 94% and 96%.
 
 ## Not verified
 
@@ -22,13 +22,13 @@ _Last reviewed: 2027-01-01._
 ## Known issues
 
 1. Many puzzles have no tactic tag. No puzzle is tagged skewer.
-2. The step from Casual to Club is too steep: Casual lost all 200 games.
+2. Every step between levels is big: the higher level scores 94% to 99%. Smaller steps need a sixth level or a harder Beginner (D-023).
 3. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
 4. On the leaderboard, players carried over from the single rating show no question mark until their next rated game.
 
 ## Next up
 
-The *Now* list in `ROADMAP.md`, then the open item in M19.
+The *Now* list in `ROADMAP.md`, then the rest of M20.
 
 ## Session log
 
@@ -62,3 +62,4 @@ The *Now* list in `ROADMAP.md`, then the open item in M19.
 | 2027-01-01 | M18 finished: a page that splits the engine's score into its parts. |
 | 2027-01-01 | M19: fixed the level benchmark (D-022) and measured every pairing again. |
 | 2027-01-01 | M20, first item: back up and restore as one file. |
+| 2027-01-01 | M19 finished: Casual, Club and Strong tuned for more even steps (D-023), hints got their own preset. |

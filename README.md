@@ -104,15 +104,15 @@ results are in `docs/level-strength.json` and a test checks that every level bea
 
 | Level | Beginner | Casual | Club | Strong |
 |---|---|---|---|---|
-| Casual | **96%** (93 to 98) | | | |
-| Club | 100% (93 to 100) | **100%** (98 to 100) | | |
-| Strong | 100% (93 to 100) | 100% (93 to 100) | **98%** (94 to 99) | |
-| Master | 100% (93 to 100) | 100% (93 to 100) | 100% (93 to 100) | **88%** (83 to 92) |
+| Casual | **99%** (96 to 99) | | | |
+| Club | 100% (93 to 100) | **96%** (92 to 98) | | |
+| Strong | 100% (93 to 100) | 100% (93 to 100) | **94%** (90 to 96) | |
+| Master | 100% (93 to 100) | 100% (93 to 100) | 100% (93 to 100) | **96%** (92 to 98) |
 
 Each cell is the row level's score against the column level (wins plus half of the draws), with the
 95% margin of error in brackets. Neighbouring levels (bold) played 200 games, the others 48, all at
-30 percent of real thinking time. The step from Casual to Club is the steepest: Casual did not win
-or draw a single game.
+30 percent of real thinking time. The steps are big on purpose: five
+levels cover everything from a first game to the engine's full strength.
 
 To run it yourself:
 

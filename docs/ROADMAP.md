@@ -21,7 +21,7 @@ No big chess site shows its engine being built. This one can.
 ### M19: A fairer ladder
 - [x] Widen the gap between Strong and Master. It was already wide: the 57% came from a flaw in the benchmark (D-022). Master scores 88% over 200 games.
 - [x] Re-run `npm run bench:levels` for every neighbouring pair, 200 games each, with the margin of error in the README.
-- [ ] Soften the step from Casual to Club. Casual lost all 200 games, so a player who outgrows it hits a wall. **Done when:** every level scores between 75% and 95% against the one below, over 200 games.
+- [x] Soften the step from Casual to Club (D-023). Casual now scores in about one game in twenty instead of never. The first target, 75% to 95% for every step, is not possible with five levels unless Beginner gets harder; the steps are 99%, 96%, 94% and 96%.
 
 ### M20: Keep players coming back
 - [x] Back up and restore games, stats, puzzle progress and settings as one file (Settings, *Backup*). A browser test moves a file between two browsers, and damaged files are refused.

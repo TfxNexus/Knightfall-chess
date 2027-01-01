@@ -4,6 +4,7 @@ import ChessApp from '../src/ChessApp.jsx'
 import { HINTS_PER_SIDE } from '../src/hooks/useChessApp.js'
 import { handleRequest } from '../src/engine/request.js'
 import { createSearcher } from '../src/engine/search.js'
+import { HINT_LEVEL } from '../src/engine/levels.js'
 import { START_FEN } from '../src/engine/constants.js'
 
 beforeEach(() => localStorage.clear())
@@ -67,14 +68,16 @@ describe('hints', () => {
 })
 
 describe('hint engine request', () => {
-  it('level 4 returns a legal best move for the start position (from the book)', () => {
-    const r = handleRequest(createSearcher(), { type: 'best', startFen: START_FEN, moves: [], level: 4 })
+  const hint = { type: 'best', level: 'hint', levels: { hint: HINT_LEVEL }, moves: [] }
+
+  it('returns a legal best move for the start position (from the book)', () => {
+    const r = handleRequest(createSearcher(), { ...hint, startFen: START_FEN })
     expect(r.move).toBeTruthy()
   })
 
-  it('level 4 searches when the position is out of book', () => {
-    const r = handleRequest(createSearcher(), { type: 'best', startFen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', moves: [], level: 4 })
+  it('searches at full depth when the position is out of book', () => {
+    const r = handleRequest(createSearcher(), { ...hint, startFen: '4k3/8/8/8/8/8/4P3/4K3 w - - 0 1' })
     expect(r.move).toBeTruthy()
-    expect(r.depth).toBeGreaterThan(0)
+    expect(r.depth).toBe(5)
   }, 10000)
 })

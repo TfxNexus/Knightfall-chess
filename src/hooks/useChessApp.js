@@ -11,7 +11,7 @@ import { PUZZLES, cleanPuzzleStats, cleanTheme, judgeMove, pickPuzzle, recordGav
 import { cleanAppearance, upgradeLook, LOOK } from '../ui/appearance.js'
 import { openingFor } from '../engine/openings.js'
 import { START_FEN, WHITE, BLACK, F_KCASTLE, F_QCASTLE, F_PROMO } from '../engine/constants.js'
-import { levelById } from '../engine/levels.js'
+import { HINT_LEVEL, levelById } from '../engine/levels.js'
 import { AiClient } from '../ai.js'
 import { load, save, remove } from '../storage.js'
 import { playSound } from '../sound.js'
@@ -281,8 +281,7 @@ export function useChessApp() {
     const fen = game.fen
     setHintBusy(true)
     try {
-      // level 4 searches deeply but without noise, so the hint is a genuinely good move
-      const r = await evalRef.current.request({ type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: 4 })
+      const r = await evalRef.current.request({ type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: 'hint', levels: { hint: HINT_LEVEL } })
       if (token !== hintToken.current) return
       const m = r.move && game.pos.findMove(r.move.from, r.move.to, r.move.promo)
       if (!m) { notify('No hint is available here'); return }
