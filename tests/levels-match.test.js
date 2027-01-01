@@ -1,12 +1,18 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { Position } from '../src/engine/position.js'
+import { createSearcher } from '../src/engine/search.js'
 import { LEVELS } from '../src/engine/levels.js'
 import { START_FEN } from '../src/engine/constants.js'
 import {
-  eloFromScore, fitElo, formatReport, material, openingFor, pairScore, playGame, playPair, scaledLevels, seededRandom,
+  eloFromScore, fitElo, formatReport, material, openingFor, pairScore, playGame, playPair, scaledLevels, scoreRange, seededRandom,
 } from '../scripts/levels-match.js'
+
+vi.mock('../src/engine/search.js', async original => {
+  const real = await original()
+  return { ...real, createSearcher: vi.fn(real.createSearcher) }
+})
 
 describe('helpers', () => {
   it('counts material in pawns from White\'s point of view', () => {
@@ -51,6 +57,18 @@ describe('Elo maths', () => {
     expect(Number.isFinite(eloFromScore(0))).toBe(true)
   })
 
+  it('gives a margin of error that shrinks with more games and survives a clean sweep', () => {
+    const [low, high] = scoreRange({ games: 20, wins: 8, draws: 7, losses: 5 })
+    expect(low).toBeLessThan(0.5) // the old Master v Strong result: 20 games could not separate them
+    expect(high).toBeGreaterThan(0.57)
+    const many = scoreRange({ games: 200, wins: 80, draws: 70, losses: 50 })
+    expect(many[1] - many[0]).toBeLessThan((high - low) / 2)
+    const sweep = scoreRange({ games: 24, wins: 24, draws: 0, losses: 0 })
+    expect(sweep[0]).toBeGreaterThan(0.8)
+    expect(sweep[0]).toBeLessThan(0.9)
+    expect(sweep[1]).toBe(1)
+  })
+
   it('recovers the order and rough gaps of a made-up ladder', () => {
     // a beats b 76% of the time (about 200 Elo), b beats c 76%, a beats c 96%
     const mk = (a, b, wins, draws, losses) => ({ a, b, games: wins + draws + losses, wins, draws, losses })
@@ -82,6 +100,13 @@ describe('playing games', () => {
     expect(r.plies).toBeLessThanOrEqual(24)
   })
 
+  it('gives each side its own search memory, as in the app', () => {
+    // with one shared memory the weaker side reuses the stronger side's deeper analysis
+    createSearcher.mockClear()
+    playGame({ levelWhite: 1, levelBlack: 2, maxPlies: 2, levels: fast })
+    expect(createSearcher).toHaveBeenCalledTimes(2)
+  })
+
   it('rejects an illegal opening', () => {
     expect(() => playGame({ levelWhite: 1, levelBlack: 1, opening: ['e5'], levels: fast })).toThrow(/Illegal opening/)
   })
@@ -108,6 +133,15 @@ describe('the saved measurements', () => {
 
   it('has every pairing of the five levels', () => {
     for (let a = 1; a <= 5; a++) for (let b = a + 1; b <= 5; b++) expect(find(a, b), `${a} v ${b}`).toBeTruthy()
+  })
+
+  it('separates neighbouring levels with 200 games each, beyond the margin of error', () => {
+    for (let a = 1; a < 5; a++) {
+      const r = find(a, a + 1)
+      expect(r.games, `${a} v ${a + 1}`).toBeGreaterThanOrEqual(200)
+      expect(scoreRange(r)[0], `${a} v ${a + 1}`).toBeGreaterThan(0.5)
+    }
+    expect(pairScore(find(4, 5))).toBeGreaterThanOrEqual(0.65)
   })
 
   it('shows every level beating every weaker level, so the names mean something', () => {

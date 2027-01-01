@@ -94,3 +94,8 @@ D-001 onward were **reconstructed from the code and README** on 2026-12-22. The 
 - **Decision:** (owner asked for it) The name is taken literally: nightfall. Petrol and apricot tokens, a top bar, the board on the right, a serif for headings, clocks and moves, and a home picture drawn from our own pieces (`Skyline.jsx`). Only system fonts are used.
 - **Reason:** The green board, warm grey panels, 3D green buttons and icon sidebar read as a copy of chess.com, which the project scope rules out.
 - **Consequences:** Colours are tokens at the top of `chess.css`; themes replace tokens and nothing else. Apricot marks the one next action, green and rose mean win and loss only. `LOOK` in `appearance.js` moves devices with the old default board to Dusk once.
+
+## D-022: The level benchmark gives each side its own search memory
+- **Decision:** `levels-match.js` uses one searcher per side. Results from before 2027-01-01 were thrown away and measured again, 200 games for each pair of neighbours.
+- **Reason:** Both sides shared one transposition table, so the weaker side reused the stronger side's deeper analysis, which never happens in the app. In a test at 5% of real time, Master scored 44% against Strong with a shared table and 88% with separate ones. The levels themselves were never changed.
+- **Consequences:** Start a new `--out` file after changing `LEVELS` or the engine: results at the same time scale are added together. Keep `--jobs` below the number of processor cores.

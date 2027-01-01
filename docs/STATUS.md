@@ -11,6 +11,7 @@ _Last reviewed: 2027-01-01._
 - Owner confirmed online play and matchmaking (up to M9) work.
 - The Engine room (M18, first half) in Chromium against Master, desktop dark and phone light.
 - The page that explains the evaluation (`#engine`) in Chromium at 1440, 1024, 390 and 320px. The split evaluation makes searches about 1.5% slower (one run) and searches the same positions.
+- All ten level pairings measured again (200 games for neighbours, 30% time). Master scores 88% against Strong.
 
 ## Not verified
 
@@ -21,13 +22,13 @@ _Last reviewed: 2027-01-01._
 ## Known issues
 
 1. Many puzzles have no tactic tag. No puzzle is tagged skewer.
-2. Master scores only 57% against Strong (20 games), too few to separate them.
+2. The step from Casual to Club is too steep: Casual lost all 200 games.
 3. The portfolio frames the live app, so a broken deploy here breaks its chess page too.
 4. On the leaderboard, players carried over from the single rating show no question mark until their next rated game.
 
 ## Next up
 
-The *Now* list in `ROADMAP.md`, then M19. M18 is done.
+The *Now* list in `ROADMAP.md`, then the open item in M19.
 
 ## Session log
 
@@ -59,3 +60,4 @@ The *Now* list in `ROADMAP.md`, then M19. M18 is done.
 | 2027-01-01 | M17 Dusk redesign (D-021), new icon and share image, jsdom upgrade. Rating pool upgrade rehearsed locally. Roadmap rewritten as M18 to M21. Game server deployed with the rating pools. |
 | 2027-01-01 | M18, first half: the Engine room shows the computer's search live. |
 | 2027-01-01 | M18 finished: a page that splits the engine's score into its parts. |
+| 2027-01-01 | M19: fixed the level benchmark (D-022) and measured every pairing again. |

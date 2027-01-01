@@ -102,23 +102,22 @@ The five levels are measured, not guessed. `npm run bench:levels` plays the leve
 other through the same code path the app uses, then prints win rates and an Elo fit. The saved
 results are in `docs/level-strength.json` and a test checks that every level beats every weaker one.
 
-| Level | Beginner | Casual | Club | Strong | Master |
-|---|---|---|---|---|---|
-| Casual | 92% | | | |
-| Club | 100% | 92% | | |
-| Strong | 100% | 100% | 94% | |
-| Master | 100% | 100% | 100% | 57% |
+| Level | Beginner | Casual | Club | Strong |
+|---|---|---|---|---|
+| Casual | **96%** (93 to 98) | | | |
+| Club | 100% (93 to 100) | **100%** (98 to 100) | | |
+| Strong | 100% (93 to 100) | 100% (93 to 100) | **98%** (94 to 99) | |
+| Master | 100% (93 to 100) | 100% (93 to 100) | 100% (93 to 100) | **88%** (83 to 92) |
 
-Each cell is the row level's score against the column level (wins plus half of the draws).
-Each pairing is 24 games with time limits cut to a tenth, except Master against Strong, which is 20
-games at 30 percent of real time because a tenth hides the gap between them. That pairing is close:
-57% over 20 games is too few to separate the two with confidence. The fitted Elo numbers are only
-meaningful relative to each other and cannot be compared with human ratings.
+Each cell is the row level's score against the column level (wins plus half of the draws), with the
+95% margin of error in brackets. Neighbouring levels (bold) played 200 games, the others 48, all at
+30 percent of real thinking time. The step from Casual to Club is the steepest: Casual did not win
+or draw a single game.
 
 To run it yourself:
 
 ```
-npm run bench:levels -- --games 8 --time-scale 0.1 --pairs 2v3,3v4 --seed 1 --out docs/level-strength.json
+npm run bench:levels -- --games 200 --time-scale 0.3 --pairs 3v4,4v5 --jobs 6 --seed 1 --out new-levels.json
 npm run bench:levels -- --report docs/level-strength.json
 ```
 

@@ -2,6 +2,12 @@
 
 History before these docs were added is in `git log`.
 
+## 2027-01-01 (Level benchmark)
+
+- Fixed the benchmark that compares the computer levels: both sides shared one search memory, which made Strong look almost as good as Master. Master really scores 88% against Strong over 200 games.
+- `npm run bench:levels` can play several games at once (`--jobs`) and shows a margin of error.
+- The levels themselves did not change.
+
 ## 2027-01-01 (How the engine scores)
 
 - New page that splits the engine's score into material, placement, activity, king safety, pawns, rooks, bishop pair and chasing the king. Move any piece and the score updates, with a note on what your change did. Six examples to try.

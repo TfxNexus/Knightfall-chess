@@ -1,94 +1,94 @@
 {
   "results": [
     {
-      "a": 4,
-      "b": 5,
-      "games": 20,
-      "wins": 8,
-      "draws": 7,
-      "losses": 5,
+      "a": 1,
+      "b": 2,
+      "games": 200,
+      "wins": 192,
+      "draws": 1,
+      "losses": 7,
+      "timeScale": 0.3
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "games": 200,
+      "wins": 200,
+      "draws": 0,
+      "losses": 0,
+      "timeScale": 0.3
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "games": 200,
+      "wins": 194,
+      "draws": 2,
+      "losses": 4,
       "timeScale": 0.3
     },
     {
       "a": 1,
-      "b": 2,
-      "games": 24,
-      "wins": 22,
-      "draws": 0,
-      "losses": 2,
-      "timeScale": 0.1
-    },
-    {
-      "a": 1,
       "b": 3,
-      "games": 24,
-      "wins": 24,
+      "games": 48,
+      "wins": 48,
       "draws": 0,
       "losses": 0,
-      "timeScale": 0.1
-    },
-    {
-      "a": 2,
-      "b": 3,
-      "games": 24,
-      "wins": 22,
-      "draws": 0,
-      "losses": 2,
-      "timeScale": 0.1
-    },
-    {
-      "a": 3,
-      "b": 4,
-      "games": 24,
-      "wins": 22,
-      "draws": 1,
-      "losses": 1,
-      "timeScale": 0.1
+      "timeScale": 0.3
     },
     {
       "a": 1,
       "b": 4,
-      "games": 24,
-      "wins": 24,
+      "games": 48,
+      "wins": 48,
       "draws": 0,
       "losses": 0,
-      "timeScale": 0.1
+      "timeScale": 0.3
     },
     {
       "a": 2,
       "b": 4,
-      "games": 24,
-      "wins": 24,
+      "games": 48,
+      "wins": 48,
       "draws": 0,
       "losses": 0,
-      "timeScale": 0.1
+      "timeScale": 0.3
     },
     {
       "a": 1,
       "b": 5,
-      "games": 24,
-      "wins": 24,
+      "games": 48,
+      "wins": 48,
       "draws": 0,
       "losses": 0,
-      "timeScale": 0.1
+      "timeScale": 0.3
     },
     {
       "a": 2,
       "b": 5,
-      "games": 24,
-      "wins": 24,
+      "games": 48,
+      "wins": 48,
       "draws": 0,
       "losses": 0,
-      "timeScale": 0.1
+      "timeScale": 0.3
     },
     {
       "a": 3,
       "b": 5,
-      "games": 24,
-      "wins": 24,
+      "games": 48,
+      "wins": 48,
       "draws": 0,
       "losses": 0,
-      "timeScale": 0.1
+      "timeScale": 0.3
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "games": 200,
+      "wins": 165,
+      "draws": 23,
+      "losses": 12,
+      "timeScale": 0.3
     }
   ]
 }

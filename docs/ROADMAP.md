@@ -19,8 +19,9 @@ No big chess site shows its engine being built. This one can.
 - [x] A page that explains the engine with live examples (`#engine`): legal moves, pruning, and the evaluation split into its parts as you change the position.
 
 ### M19: A fairer ladder
-- [ ] Widen the gap between Strong and Master (57% over 20 games is too close). **Done when:** Master scores at least 65% over 200 games.
-- [ ] Re-run `npm run bench:levels` for every neighbouring pair with enough games to separate them. **Done when:** the README table states the number of games and the margin of error.
+- [x] Widen the gap between Strong and Master. It was already wide: the 57% came from a flaw in the benchmark (D-022). Master scores 88% over 200 games.
+- [x] Re-run `npm run bench:levels` for every neighbouring pair, 200 games each, with the margin of error in the README.
+- [ ] Soften the step from Casual to Club. Casual lost all 200 games, so a player who outgrows it hits a wall. **Done when:** every level scores between 75% and 95% against the one below, over 200 games.
 
 ### M20: Keep players coming back
 - [ ] Back up and restore everything on this device (games, stats, puzzles, settings) as one file. Today clearing the browser loses it all. **Done when:** a file from one browser restores in another and a damaged file is refused.

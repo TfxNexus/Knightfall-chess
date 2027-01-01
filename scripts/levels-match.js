@@ -1,15 +1,17 @@
 // Plays the five difficulty levels against each other and reports win rates and Elo estimates,
 // so the level names are backed by data. Plain Node, no dependencies.
 //
-//   npm run bench:levels -- --games 8 --time-scale 0.1 --pairs 1v2,2v3 --out data/levels.json
+//   npm run bench:levels -- --games 8 --time-scale 0.1 --pairs 1v2,2v3 --jobs 6 --out data/levels.json
 //   npm run bench:levels -- --report data/levels.json
 //
 // Every move goes through the same code path the app uses (handleRequest), so the book, noise
 // and blunder settings of each level are all in play. Results are merged into --out, so a long
-// run can be split into several short ones.
+// run can be split into several short ones. --jobs plays that many games at once; keep it below the
+// number of processor cores, or the time-limited levels get less thinking time than they should.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { Game } from '../src/engine/game.js'
 import { LEVELS } from '../src/engine/levels.js'
 import { createSearcher } from '../src/engine/search.js'
@@ -52,13 +54,14 @@ export function scaledLevels(timeScale = 1) {
 export function playGame({ levelWhite, levelBlack, opening = [], maxPlies = 200, levels = LEVELS }) {
   const game = new Game()
   for (const san of opening) if (!game.playSan(san)) throw new Error(`Illegal opening move ${san}`)
-  const searcher = createSearcher()
+  // one each: sharing a searcher would let the weaker side read the stronger side's deeper analysis
+  const searchers = { [WHITE]: createSearcher(), [-WHITE]: createSearcher() }
   const byId = Object.fromEntries(levels.map(l => [l.id, l]))
   let up = 0 // consecutive plies with a decisive material lead, to end hopeless games early
   let upSide = 0
   while (!game.result && game.history.length < maxPlies) {
     const id = game.turn === WHITE ? levelWhite : levelBlack
-    const r = handleRequest(searcher, { type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: id, levels: byId })
+    const r = handleRequest(searchers[game.turn], { type: 'best', startFen: game.startFen, moves: game.history.map(h => h.uci), level: id, levels: byId })
     if (!r.move) break
     const m = game.pos.findMove(r.move.from, r.move.to, r.move.promo)
     if (!m) throw new Error('Engine returned an illegal move')
@@ -105,6 +108,15 @@ export function playPair(a, b, games, { levels, maxPlies, seedOffset = 0 } = {})
 
 export const pairScore = r => (r.wins + r.draws / 2) / r.games
 
+// The range the true score is in with 95% confidence (Wilson interval). Counting a draw as half a
+// win makes it slightly too wide, which is the safe side, and it still works for a clean sweep.
+export function scoreRange(r, z = 1.96) {
+  const p = pairScore(r), n = r.games, k = 1 + z * z / n
+  const mid = (p + z * z / (2 * n)) / k
+  const half = (z / k) * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+  return [Math.max(0, mid - half), Math.min(1, mid + half)]
+}
+
 // Elo difference for an expected score, kept finite when one side wins everything.
 export function eloFromScore(score, games = 20) {
   const s = Math.min(Math.max(score, 0.5 / games), 1 - 0.5 / games)
@@ -139,7 +151,7 @@ export function formatReport(results, levels = LEVELS) {
   const name = id => levels.find(l => l.id === id).name
   const lines = ['Head to head (score of the higher level):', '']
   for (const r of [...results].sort((x, y) => x.a - y.a || x.b - y.b)) {
-    lines.push(`  ${name(r.b).padEnd(9)} vs ${name(r.a).padEnd(9)} ${String(r.wins).padStart(3)}W ${String(r.draws).padStart(3)}D ${String(r.losses).padStart(3)}L  ${Math.round(pairScore(r) * 100)}% over ${r.games} games${r.timeScale ? `, time x${r.timeScale}` : ''}`)
+    lines.push(`  ${name(r.b).padEnd(9)} vs ${name(r.a).padEnd(9)} ${String(r.wins).padStart(3)}W ${String(r.draws).padStart(3)}D ${String(r.losses).padStart(3)}L  ${Math.round(pairScore(r) * 100)}% (${scoreRange(r).map(x => Math.round(x * 100)).join(' to ')}%) over ${r.games} games${r.timeScale ? `, time x${r.timeScale}` : ''}`)
   }
   const elo = fitElo(results, levels.map(l => l.id))
   lines.push('', 'Estimated strength (Elo, Beginner = 0):', '')
@@ -179,7 +191,27 @@ function merge(results, add) {
   return out
 }
 
-function main() {
+const addUp = list => list.reduce((x, y) => ({ ...x, games: x.games + y.games, wins: x.wins + y.wins, draws: x.draws + y.draws, losses: x.losses + y.losses }))
+
+// Splits a pairing over worker threads. Each one starts at a different opening and random seed.
+function playPairInParallel(a, b, games, { timeScale, seed, seedOffset, jobs }) {
+  const size = 2 * Math.ceil(games / jobs / 2) // whole pairs of games, so every opening is played from both sides
+  const parts = []
+  for (let from = 0; from < games; from += size) parts.push({ from, count: Math.min(size, games - from) })
+  return Promise.all(parts.map(({ from, count }) => new Promise((resolve, reject) => {
+    const job = { a, b, games: count, timeScale, seed: seed && seed + seedOffset + from, seedOffset: seedOffset + from }
+    const worker = new Worker(fileURLToPath(import.meta.url), { workerData: { levelsMatch: job } })
+    worker.once('message', resolve)
+    worker.once('error', reject)
+  }))).then(addUp)
+}
+
+function runJob({ a, b, games, timeScale, seed, seedOffset }) {
+  if (seed) Math.random = seededRandom(seed)
+  return playPair(a, b, games, { levels: scaledLevels(timeScale), seedOffset })
+}
+
+async function main() {
   const args = parseArgs(process.argv.slice(2))
   if (args.report) {
     console.log(formatReport(load(args.report).results))
@@ -189,14 +221,17 @@ function main() {
   const timeScale = Number(args['time-scale'] || 0.1)
   const levels = scaledLevels(timeScale)
   const ids = LEVELS.map(l => l.id)
+  const jobs = Math.max(1, Number(args.jobs || 1))
   const pairs = args.pairs ? String(args.pairs).split(',').map(p => p.split('v').map(Number)) : allPairs(ids)
-  if (args.seed) Math.random = seededRandom(Number(args.seed))
   let data = load(args.out)
   for (const [a, b] of pairs) {
     const t0 = Date.now()
     // carry on through the openings, so a run split into pieces does not replay the same ones
     const played = data.results.find(r => r.a === Math.min(a, b) && r.b === Math.max(a, b) && r.timeScale === timeScale)
-    const r = { ...playPair(Math.min(a, b), Math.max(a, b), games, { levels, seedOffset: played ? played.games : 0 }), timeScale }
+    const r = {
+      ...await playPairInParallel(Math.min(a, b), Math.max(a, b), games, { timeScale, jobs, seed: Number(args.seed || 0), seedOffset: played ? played.games : 0 }),
+      timeScale,
+    }
     data.results = merge(data.results, r)
     console.log(`${levels[b - 1].name} vs ${levels[a - 1].name}: ${r.wins}W ${r.draws}D ${r.losses}L (${((Date.now() - t0) / 1000).toFixed(0)}s)`)
     if (args.out) {
@@ -207,4 +242,5 @@ function main() {
   console.log('\n' + formatReport(data.results))
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
+if (!isMainThread && workerData?.levelsMatch) parentPort.postMessage(runJob(workerData.levelsMatch))
+else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
